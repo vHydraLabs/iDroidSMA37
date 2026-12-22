@@ -52,7 +52,7 @@ permissions:
 env:
   RVG_COMMITTED_METALLIBS: 1
   NDK_VERSION: 29.0.14206865
-  XCODE_VERSION: ${{ github.ref == 'refs/heads/ios-16.5' && '26.6' || '27.2' }}
+  XCODE_VERSION: ${{ github.ref == 'refs/heads/ios-16.5' && '26.3' || '27.2' }}
 
 jobs:
   ios-kept:
@@ -83,7 +83,7 @@ jobs:
   ios:
     needs: ios-kept
     if: needs.ios-kept.outputs.hit != 'true'
-    runs-on: ${{ github.ref == 'refs/heads/ios-16.5' && 'macos-26' || 'xcode-27' }}
+    runs-on: ${{ github.ref == 'refs/heads/ios-16.5' && 'macos-15-intel' || 'xcode-27' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -135,21 +135,12 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  build:
-    needs: [ios-kept, ios]
-    # ios skipped is the kept parts found; without this a skipped need skips this.
-    if: >-
-      !cancelled() && needs.ios-kept.result == 'success'
-      && (needs.ios.result == 'success' || needs.ios.result == 'skipped')
+  # Cross-compile the Android side independently of the availability of a Mac.
+  android-native:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    outputs:
-      signed: ${{ steps.key.outputs.signed }}
-      version: ${{ steps.apk.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0   # all of the history and its tags: the app's version (scripts/build-apk.sh)
 
       - name: Toolchains
         run: |
@@ -162,11 +153,6 @@ jobs:
           [ -f "$JAR" ] || yes | "$SDKMANAGER" "platforms;android-37.0" >/dev/null
           test -f "$JAR"
           command -v ninja >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ninja-build; }
-
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: tools/fwprep/go.mod
-          cache-dependency-path: tools/fwprep/go.sum
 
       # The built GPU library, compile helper and headers (build/gpu/dist, ~10 MB with DWARF
       # stripped): kept per pinned sources, patches and build script. Where it hits (most runs),
@@ -241,30 +227,6 @@ jobs:
       - name: ikernel
         run: scripts/build.sh
 
-      # What `ios` has just made, or the kept one, which is kept here: saved and read on Linux
-      # alike, and only after `ios` passed. Kept parts that went between ios-kept's look and this
-      # (GitHub drops old caches) leave no artifact to take either, and the download fails: run
-      # it again.
-      - uses: actions/cache/restore@v6
-        id: kept
-        with:
-          path: build/ios
-          key: ${{ needs.ios-kept.outputs.key }}
-      - uses: actions/download-artifact@v8
-        if: steps.kept.outputs.cache-hit != 'true'
-        with:
-          name: ios
-          path: build/ios
-      - uses: actions/cache/save@v6
-        if: steps.kept.outputs.cache-hit != 'true'
-        with:
-          path: build/ios
-          key: ${{ needs.ios-kept.outputs.key }}
-      - name: Camera provider, mirroring encoder, speaker driver, IPA installer, DNS bridge and Metal bundles (from ios)
-        run: |
-          tar -xf build/ios/ios.tar -C build
-          tar -tf build/ios/ios.tar | cut -d/ -f1-3 | sort -u
-
       - name: GPU library
         if: steps.gpu-dist.outputs.cache-hit != 'true'
         run: |
@@ -310,6 +272,78 @@ jobs:
         with:
           path: build/gpu/driver
           key: ${{ steps.driver.outputs.cache-primary-key }}
+
+      - name: Pack Android binaries
+        run: tar -cf native.tar -C build android/ikernel gpu/host gpu/driver
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-native
+          path: native.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  build:
+    needs: [ios-kept, ios, android-native]
+    # ios skipped is the kept parts found; without this a skipped need skips this.
+    if: >-
+      !cancelled() && needs.ios-kept.result == 'success' && needs.android-native.result == 'success'
+      && (needs.ios.result == 'success' || needs.ios.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+      version: ${{ steps.apk.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # all of the history and its tags: the app's version (scripts/build-apk.sh)
+
+      - name: Toolchains
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          NDK="$ANDROID_HOME/ndk/$NDK_VERSION"
+          [ -d "$NDK" ] || yes | "$SDKMANAGER" "ndk;$NDK_VERSION" >/dev/null
+          test -d "$NDK"
+          echo "ANDROID_NDK=$NDK" >> "$GITHUB_ENV"
+          JAR="$ANDROID_HOME/platforms/android-37.0/android.jar"
+          [ -f "$JAR" ] || yes | "$SDKMANAGER" "platforms;android-37.0" >/dev/null
+          test -f "$JAR"
+          command -v ninja >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ninja-build; }
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: tools/fwprep/go.mod
+          cache-dependency-path: tools/fwprep/go.sum
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-native
+      - name: Unpack Android binaries
+        run: mkdir -p build && tar -xf native.tar -C build
+
+      # What `ios` has just made, or the kept one, which is kept here: saved and read on Linux
+      # alike, and only after `ios` passed. Kept parts that went between ios-kept's look and this
+      # (GitHub drops old caches) leave no artifact to take either, and the download fails: run
+      # it again.
+      - uses: actions/cache/restore@v6
+        id: kept
+        with:
+          path: build/ios
+          key: ${{ needs.ios-kept.outputs.key }}
+      - uses: actions/download-artifact@v8
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          name: ios
+          path: build/ios
+      - uses: actions/cache/save@v6
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          path: build/ios
+          key: ${{ needs.ios-kept.outputs.key }}
+      - name: Camera provider, mirroring encoder, speaker driver, IPA installer, DNS bridge and Metal bundles (from ios)
+        run: |
+          tar -xf build/ios/ios.tar -C build
+          tar -tf build/ios/ios.tar | cut -d/ -f1-3 | sort -u
 
       - name: Signing key
         id: key
