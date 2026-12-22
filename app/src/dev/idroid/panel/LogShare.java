@@ -147,6 +147,26 @@ final class LogShare {
         a.startActivity(Intent.createChooser(send, a.getString(R.string.exit_title)));
     }
 
+    /** Collect off the UI thread. The caller can decline the chooser if its view is gone. */
+    static void collectAndShare(Activity activity, java.util.function.Predicate<String> finished) {
+        Context app = activity.getApplicationContext();
+        new Thread(() -> {
+            File zip = null;
+            String error = null;
+            try {
+                zip = collect(app);
+            } catch (IOException | RuntimeException e) {
+                error = app.getString(R.string.logs_failed, String.valueOf(e.getMessage()));
+            }
+            File archive = zip;
+            String message = error;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (finished.test(message) && archive != null) share(activity, archive);
+            });
+        }, "logs").start();
+    }
+
     /** The share sheet, for an archive collect made. */
     static void share(Activity a, File zip) {
         android.net.Uri uri = LogProvider.uri(zip);
@@ -270,7 +290,7 @@ final class LogShare {
     private static void logcat(ZipOutputStream out) throws IOException {
         Process p;
         try {
-            p = new ProcessBuilder("logcat", "-d", "-v", "threadtime").redirectErrorStream(true).start();
+            p = new ProcessBuilder("/system/bin/logcat", "-d", "-v", "threadtime").redirectErrorStream(true).start();
         } catch (IOException e) {
             text(out, "logcat.txt", "logcat did not start: " + e + "\n");
             return;

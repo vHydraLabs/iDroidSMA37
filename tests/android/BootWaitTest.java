@@ -66,9 +66,23 @@ public class BootWaitTest {
             throw new AssertionError("a fresh boot must wait again");
     }
 
+    private static void phonePictures() {
+        if (BootWait.phonePicture(false, 0, 0))
+            throw new AssertionError("no image yet");
+        if (!BootWait.phonePicture(true, 0, 0))
+            throw new AssertionError("first CPU bitmap");
+        if (!BootWait.phonePicture(false, 17, 16))
+            throw new AssertionError("first committed GPU frame");
+        if (BootWait.phonePicture(false, 17, 17) || BootWait.phonePicture(false, 0, 17))
+            throw new AssertionError("stale or hidden GPU layer");
+        if (!BootWait.phonePicture(true, 0, 17))
+            throw new AssertionError("CPU after GPU boot");
+    }
+
     public static void main(String[] args) throws InterruptedException, IOException {
         panelLoss();
         reconnectWithoutMarker();
+        phonePictures();
         Child helper = new Child();
         helper.exitAt = 6;
         if (!BootWait.exited(helper, 30) || helper.waits != 6) throw new AssertionError();

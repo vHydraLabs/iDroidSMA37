@@ -227,6 +227,19 @@ jobs:
       - name: ikernel
         run: scripts/build.sh
 
+      - name: iOS 16.5 registered ports (arm64)
+        if: github.ref == 'refs/heads/ios-16.5'
+        run: |
+          if ! command -v qemu-aarch64 >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q --no-install-recommends qemu-user
+          fi
+          CXX="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++"
+          "$CXX" --target=aarch64-linux-android33 -std=gnu++20 -O2 -fno-exceptions -fno-rtti \
+            -ffunction-sections -fdata-sections -pthread -static -Wl,--gc-sections \
+            tests/host/threadinfotest.cpp kernel/mig.cpp kernel/signals.cpp -o build/threadinfotest
+          qemu-aarch64 build/threadinfotest --registered-ports
+
       - name: GPU library
         if: steps.gpu-dist.outputs.cache-hit != 'true'
         run: |
@@ -373,6 +386,8 @@ jobs:
           # Every part is in it: build-apk.sh only warns about a missing one.
           if grep '^build-apk.sh: no' build/apk.log; then exit 1; fi
           unzip -l build/apk/idroid.apk > build/apk-contents.txt
+          grep -Fq 'assets/daemons/idroid-installd' build/apk-contents.txt ||
+            { echo "::error::Missing iOS Home Screen readiness daemon"; exit 1; }
           for lib in libidroid_vulkan.so libvulkan_freedreno.so libvulkan_panfrost.so \
                      libgpuhost.so libreims_vgpu.so libreims_vgpu_compile.so libikernel.so libfwprep.so; do
             grep -q "lib/arm64-v8a/$lib\$" build/apk-contents.txt ||
@@ -397,6 +412,16 @@ jobs:
             sed 's/dev\.idroid\.panel/dev.vhydra.a37/g' "tests/host/${test}Test.java" > "build/hid-tests/${test}Test.java"
             javac --release 8 -Xlint:-options -cp "$CP" -d build/hid-tests "build/hid-tests/${test}Test.java"
             java -cp "build/hid-tests:$CP" "dev.vhydra.a37.${test}Test"
+          done
+
+      - name: iPhone boot and display readiness
+        run: |
+          CP="build/apk/classes:$ANDROID_HOME/platforms/android-37.0/android.jar"
+          mkdir -p build/boot-tests
+          for test in BootWait BootStats ExitSummary; do
+            sed 's/dev\.idroid\.panel/dev.vhydra.a37/g' "tests/android/${test}Test.java" > "build/boot-tests/${test}Test.java"
+            javac --release 8 -Xlint:-options -cp "$CP" -d build/boot-tests "build/boot-tests/${test}Test.java"
+            java -cp "build/boot-tests:$CP" "dev.vhydra.a37.${test}Test"
           done
 
       - name: GPU driver selection

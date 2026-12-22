@@ -12,6 +12,12 @@ import java.util.function.BooleanSupplier;
 final class BootWait {
     private BootWait() {}
 
+    // The phone can show the guest's own boot screen before SpringBoard announces Home.
+    // The CPU bitmap is discarded at each boot. The native frame counter is process-wide.
+    static boolean phonePicture(boolean hasBitmap, long committedLayerFrames, long layerFramesAtStart) {
+        return hasBitmap || committedLayerFrames > layerFramesAtStart;
+    }
+
     // A boot shown through the readiness timeout may never have a home-ready marker.
     // A replacement connection to that boot should show it immediately.
     static boolean panelReady(boolean connected, boolean ready, boolean bootShown,

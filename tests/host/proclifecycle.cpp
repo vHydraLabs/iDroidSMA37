@@ -1410,6 +1410,20 @@ int main(int argc, char** argv) {
         "root special and registered rights");
   retained_port = ipc::entry(name)->port;
   baseline_refs = ipc::g->ports[retained_port].srights;
+  {
+    const uint32_t replacement[3] = {0, name, name};
+    const uint32_t invalid[3] = {name, 0, 0xff012303};
+    const uint32_t original[3] = {name, 0, 0};
+    uint32_t names[3] = {};
+    check(!ipc::registered_replace(0, replacement), "register two copies of a send right");
+    refs(baseline_refs + 1);
+    check(ipc::registered_replace(0, invalid) == 17, "reject invalid registered right");
+    check(!ipc::registered_lookup(0, names) && !memcmp(names, replacement, sizeof names),
+          "failed registration did not change the stash");
+    check(!ipc::port_deallocate(names[1]) && !ipc::port_deallocate(names[2]), "release both lookup rights");
+    check(!ipc::registered_replace(0, original), "restore registered send right");
+    refs(baseline_refs);
+  }
   const char* group = argc > 1 ? argv[1] : "all";
   if (!strcmp(group, "all") || !strcmp(group, "pending")) {
     idle_children();

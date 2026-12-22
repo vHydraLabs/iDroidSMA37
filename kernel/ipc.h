@@ -59,7 +59,8 @@ int special_port_set(int task, int which, uint32_t name);
 int host_special_get(int which, uint32_t* name);
 int host_special_set(int which, uint32_t name);
 // Registered ports (mach_ports_register/lookup, posix_spawn PSPA_REGISTERED_PORTS).
-int registered_get(int task, int which, uint32_t* name);
+int registered_lookup(int task, uint32_t (&names)[3]);
+int registered_replace(int task, const uint32_t (&names)[3]);
 int registered_set(int task, int which, uint32_t name);
 
 // Exception ports (host/task/thread get, set, swap).

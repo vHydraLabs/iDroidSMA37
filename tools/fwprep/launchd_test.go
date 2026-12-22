@@ -57,8 +57,20 @@ func TestPreferMacLoginJPEG(t *testing.T) {
 	}
 }
 
+func stageTestInstaller(t *testing.T, root string) {
+	t.Helper()
+	path := filepath.Join(root, "usr/libexec/idroid-installd")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("installer"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestEnsureOwnJobs(t *testing.T) {
 	root := t.TempDir()
+	stageTestInstaller(t, root)
 	xpc := filepath.Join(root, "System/Library/xpc")
 	if err := os.MkdirAll(xpc, 0o755); err != nil {
 		t.Fatal(err)
@@ -101,6 +113,58 @@ func TestEnsureOwnJobs(t *testing.T) {
 	if !after.ModTime().Equal(before.ModTime()) {
 		t.Error("the cache was written again")
 	}
+}
+
+func TestInstallerJobTracksDaemon(t *testing.T) {
+	root := t.TempDir()
+	xpc := filepath.Join(root, "System/Library/xpc")
+	if err := os.MkdirAll(xpc, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cache := filepath.Join(xpc, "launchd.plist")
+	const native = "/System/Library/LaunchDaemons/com.apple.lsd.plist"
+	job := map[string]any{"Label": "com.apple.lsd", "Program": "/usr/libexec/lsd"}
+	raw, err := plist.Marshal(map[string]any{"LaunchDaemons": map[string]any{
+		native: job, installerJobKey: installerJob(),
+	}}, plist.BinaryFormat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writeLaunchdCache(cache, raw); err != nil {
+		t.Fatal(err)
+	}
+	st, err := os.Stat(cache)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stamp := filepath.Join(xpc, ".launchd.own")
+	old := strings.Replace(ownJobsStamp(root, st), "own-v2 installer=false", "own-v1", 1)
+	if err := os.WriteFile(stamp, []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	check := func(want bool) {
+		t.Helper()
+		if err := ensureOwnJobs(root); err != nil {
+			t.Fatal(err)
+		}
+		jobs, ok := binaryLaunchdJobs(cache)
+		if !ok || !reflect.DeepEqual(jobs[native], job) {
+			t.Fatalf("lost firmware job: %#v", jobs)
+		}
+		if _, got := jobs[installerJobKey]; got != want {
+			t.Fatalf("installer job present = %t, want %t", got, want)
+		}
+	}
+	check(false) // Upgrade a CPU root with a stale KeepAlive job.
+	if got, err := os.ReadFile(stamp); err != nil || !strings.HasPrefix(string(got), ownJobsStampVersion+" installer=false ") {
+		t.Fatalf("installer stamp = %q, %v", got, err)
+	}
+	stageTestInstaller(t, root)
+	check(true)
+	if err := os.Chmod(filepath.Join(root, installerPath), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	check(false)
 }
 
 func TestEnsureOwnJobsNoCache(t *testing.T) {
@@ -185,6 +249,7 @@ func TestJobRepruneOldRoot(t *testing.T) {
 // pruneLaunchdCache alone, as a failure after it would leave the cache: iDroid's jobs are in it.
 func TestPruneKeepsOwnJobs(t *testing.T) {
 	root := t.TempDir()
+	stageTestInstaller(t, root)
 	xpc := filepath.Join(root, "System/Library/xpc")
 	if err := os.MkdirAll(xpc, 0o755); err != nil {
 		t.Fatal(err)
@@ -252,6 +317,7 @@ func TestPruneRejectsIncompleteFirstBackup(t *testing.T) {
 
 func repruneRoot(t *testing.T, stamp string, fresh, brokenApp bool) {
 	root := t.TempDir()
+	stageTestInstaller(t, root)
 	xpc := filepath.Join(root, "System/Library/xpc")
 	db := filepath.Join(root, "private/var/db/com.apple.xpc.launchd")
 	for _, d := range []string{xpc, db} {
@@ -621,6 +687,7 @@ func TestPruneLaunchdCacheRebuildsZeroedOrMissing(t *testing.T) {
 
 func TestPruneLaunchdCacheRebuildsInteriorCorruption(t *testing.T) {
 	root := t.TempDir()
+	stageTestInstaller(t, root)
 	xpc := filepath.Join(root, "System/Library/xpc")
 	if err := os.MkdirAll(xpc, 0o755); err != nil {
 		t.Fatal(err)

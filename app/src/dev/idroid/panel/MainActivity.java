@@ -1294,7 +1294,7 @@ public final class MainActivity extends Activity {
      * (a guest process trapped, a daemon crash-looped until the system gave up) and the panel
      * never answers. The panel used to keep the boot screen, and the reason stayed in
      * the guest’s ikernel.log, where only adb found it. This watches the system this app process
-     * started for five minutes and, when it ends, says so with the log's last word on it
+     * started and, when it ends, says so with the log's last word on it
      * (Kernel.why: the guest process and its signal, launchd's status).
      */
     private void watchBoot(android.content.Context app) {
@@ -1304,11 +1304,13 @@ public final class MainActivity extends Activity {
         if (bootWatch != null && bootWatch.isAlive() && bootWatched == boot) return;
         bootWatched = boot;
         // A recreated activity may watch the same boot. Keep watching for the service,
-        // but do not hold this activity and its panel for the full five minutes.
+        // but do not hold this activity and its panel through a long first boot.
         final java.lang.ref.WeakReference<MainActivity> owner = self;
         bootWatch = new Thread(() -> {
-            for (int i = 0; i < 150; i++) {
-                android.os.SystemClock.sleep(2000);
+            // watchEnd signals the end even if launchd took over five minutes to give up.
+            // Use that notification instead of waking every two seconds to poll the child.
+            while (owner.get() != null && !Thread.currentThread().isInterrupted()) {
+                Kernel.awaitPhantomKill(boot, 30_000);
                 if (boot != Kernel.generation()) return;
                 if (!Kernel.ended()) continue;
                 Kernel.report(boot, () -> {  // this boot's system is gone

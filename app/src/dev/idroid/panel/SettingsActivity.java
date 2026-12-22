@@ -3192,27 +3192,14 @@ public final class SettingsActivity extends Activity {
             logsDetail.setText(R.string.logs_collecting);
             logsDetail.setTextColor(GREY);
         }
-        final android.content.Context app = getApplicationContext();
-        new Thread(() -> {
-            java.io.File zip = null;
-            String error = null;
-            try {
-                zip = LogShare.collect(app);
-            } catch (IOException | RuntimeException e) {
-                error = String.valueOf(e.getMessage());
+        LogShare.collectAndShare(this, error -> {
+            collecting = false;
+            if (logsDetail != null) {
+                logsDetail.setText(error == null ? getString(R.string.settings_logs_detail) : error);
+                logsDetail.setTextColor(error == null ? GREY : RED);
             }
-            final java.io.File z = zip;
-            final String err = error;
-            runOnUiThread(() -> {
-                collecting = false;
-                if (isFinishing() || isDestroyed()) return;
-                if (logsDetail != null) {
-                    logsDetail.setText(z != null ? getString(R.string.settings_logs_detail) : getString(R.string.logs_failed, err));
-                    logsDetail.setTextColor(z != null ? GREY : RED);
-                }
-                if (z != null) LogShare.share(this, z);
-            });
-        }, "logs").start();
+            return true;
+        });
     }
 
     private void feedback() {

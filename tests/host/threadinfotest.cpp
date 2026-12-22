@@ -86,8 +86,17 @@ uint64_t semaphore_destroy(uint32_t) { return 0; }
 void eventlink_create(uint32_t[2]) {}
 uint64_t eventlink_destroy(uint32_t) { return 0; }
 uint64_t eventlink_associate(uint32_t, uint8_t) { return 0; }
-int registered_get(int, int, uint32_t*) { return 4; }
-int registered_set(int, int, uint32_t) { return 0; }
+static uint32_t registered[3];
+int registered_lookup(int task, uint32_t (&names)[3]) {
+  if (task != 0) return 4;
+  memcpy(names, registered, sizeof names);
+  return 0;
+}
+int registered_replace(int task, const uint32_t (&names)[3]) {
+  if (task != 0) return 4;
+  memcpy(registered, names, sizeof names);
+  return 0;
+}
 static int exc_calls = 0;
 static ExcTarget exc_last_target = ExcTarget::kHost;
 static uint64_t exc_last_tid = 0;
@@ -310,6 +319,8 @@ bool region_from_maps_fd(int, uint64_t, Region*) { return false; }
 
 namespace identity {
 static bool g_mac = false;
+static bool g_phone = false;
+bool phone() { return g_phone; }
 bool ios() { return !g_mac; }
 bool mac() { return g_mac; }
 }  // namespace identity
@@ -341,6 +352,11 @@ void dump_state() {}
 namespace trap {
 void dispatch(Ctx&, int) {}
 void task_counters(int, uint8_t (&)[96], bool) {}
+bool copy_in(void* dst, uint64_t src, size_t n) {
+  if (!src) return false;
+  memcpy(dst, reinterpret_cast<void*>(src), n);
+  return true;
+}
 bool copy_out(uint64_t dst, const void* src, size_t n) {
   if (!vm::range_in_guest(dst, n)) return false;
   iovec local{const_cast<void*>(src), n}, remote{reinterpret_cast<void*>(dst), n};
@@ -597,7 +613,63 @@ static void check_host_vm_info() {
         "host_statistics64 returns legacy HOST_VM_INFO as 32-bit words");
 }
 
-int main() {
+// The iOS 16.5 launchd_cache_loader calls mach_ports_lookup with space for
+// a 56-byte message and an 8-byte trailer. Three inline ports exceed that cap.
+static void check_registered_ports() {
+  uint32_t reply[18] = {};
+  auto invoke = [&](uint32_t id, const uint32_t* body, uint32_t bytes, uint32_t cap) {
+    mig::Request rq{};
+    rq.bits = bytes ? 0x80000000u : 0;
+    rq.id = id;
+    rq.size = 24 + bytes;
+    rq.body = reinterpret_cast<const uint8_t*>(body);
+    if (!mig::parse(rq)) return 0u;
+    trap::Ctx ctx{};
+    uint64_t notifier = 0;
+    uint32_t size = 0;
+    memset(reply, 0, sizeof reply);
+    mig::serve(ctx, mig::Kobj::kTask, rq, reinterpret_cast<uint8_t*>(reply), cap, &size, &notifier);
+    return size;
+  };
+  identity::g_phone = true;
+  uint32_t names[] = {0x1003, 0, 0x2003};
+  uint32_t body[] = {1, 0, 0, 0x02130100, 3, 0, 1, 3};
+  uint64_t addr = reinterpret_cast<uint64_t>(names);
+  memcpy(body + 1, &addr, 8);
+  auto set = [&](uint32_t count, uint32_t inline_count) {
+    body[4] = count;
+    body[7] = inline_count;
+    return invoke(3403, body, sizeof body, 64) == 36 && reply[8] == 0;
+  };
+  auto get = [&](uint32_t a, uint32_t b, uint32_t c) {
+    if (invoke(3404, body, 0, 64) != 56 || reply[1] != 56 || reply[5] != 3504 ||
+        !(reply[0] & 0x80000000u) || reply[6] != 1 || reply[9] != 0x02110100 ||
+        reply[10] != 3 || reply[13] != 3 || reply[15] != 8) return false;
+    uint64_t ptr;
+    memcpy(&ptr, reply + 7, 8);
+    const auto* ports = reinterpret_cast<const uint32_t*>(ptr);
+    return ports && ports[0] == a && ports[1] == b && ports[2] == c;
+  };
+  check(set(3, 3) && get(names[0], 0, names[2]), "16.5 stashed ports fit the MIG receive buffer");
+  check(!set(1, 3) && !set(4, 4) && get(names[0], 0, names[2]), "bad counts leave stashed ports alone");
+  check(set(1, 1) && get(names[0], 0, 0), "short registration clears the other slots");
+  body[1] = body[2] = 0;
+  check(!set(1, 1) && get(names[0], 0, 0), "invalid OOL address leaves stashed ports alone");
+  check(set(0, 0) && get(0, 0, 0), "empty registration clears all three slots");
+  identity::g_phone = false;
+  const uint32_t inline_body[] = {3, names[0], 0, 19 << 16, 0, 0, 19 << 16, names[2], 0, 19 << 16};
+  check(invoke(3403, inline_body, sizeof inline_body, 72) == 36 && !reply[8] &&
+            invoke(3404, body, 0, 72) == 64 && reply[6] == 3 && reply[7] == names[0] &&
+            reply[10] == 0 && reply[13] == names[2] && reply[17] == 8,
+        "newer guests still use three inline ports");
+}
+
+int main(int argc, char** argv) {
+  check_registered_ports();
+  if (argc == 2 && !strcmp(argv[1], "--registered-ports")) {
+    puts(failures ? "FAILED" : "done");
+    return failures != 0;
+  }
   check_method_replies();
   check_resident_pages();
   check_host_vm_info();

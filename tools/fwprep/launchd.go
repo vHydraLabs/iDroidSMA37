@@ -816,14 +816,20 @@ func pruneLaunchdDocWith(doc map[string]any, watch, appCryptex bool) {
 
 // GuestFiles installs the bundled daemons in /usr/libexec before launchd starts.
 const installerJobKey = "/System/Library/LaunchDaemons/dev.idroid.installd.plist"
+const installerPath = "/usr/libexec/idroid-installd"
 const dnsJobKey = "/System/Library/LaunchDaemons/dev.idroid.dns.plist"
 const locationJobKey = "/System/Library/LaunchDaemons/dev.idroid.location.plist"
 const mdnsJobKey = "/System/Library/LaunchDaemons/com.apple.mDNSResponder.plist"
 
+func hasInstallerDaemon(root string) bool {
+	st, err := os.Lstat(filepath.Join(root, installerPath))
+	return err == nil && st.Mode().IsRegular() && st.Mode().Perm()&0o111 != 0
+}
+
 func installerJob() map[string]any {
 	return map[string]any{
 		"Label":            "dev.idroid.installd",
-		"ProgramArguments": []any{"/usr/libexec/idroid-installd"},
+		"ProgramArguments": []any{installerPath},
 		"UserName":         "root",
 		"RunAtLoad":        true,
 		"KeepAlive":        true,
@@ -843,7 +849,7 @@ func locationJob() map[string]any {
 }
 
 // Bump whenever installerJob, locationJob, or the DNS job definition changes.
-const ownJobsStampVersion = "own-v1"
+const ownJobsStampVersion = "own-v2"
 
 func ownJobsStamp(root string, st os.FileInfo) string {
 	_, dnsErr := os.Stat(filepath.Join(root, "usr/libexec/idroid-dns"))
@@ -852,8 +858,8 @@ func ownJobsStamp(root string, st os.FileInfo) string {
 	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
 		ino = sys.Ino
 	}
-	return fmt.Sprintf("%s dns=%t loc=%t size=%d mtime=%d ino=%d\n",
-		ownJobsStampVersion, dnsErr == nil, locErr == nil, st.Size(), st.ModTime().UnixNano(), ino)
+	return fmt.Sprintf("%s installer=%t dns=%t loc=%t size=%d mtime=%d ino=%d\n",
+		ownJobsStampVersion, hasInstallerDaemon(root), dnsErr == nil, locErr == nil, st.Size(), st.ModTime().UnixNano(), ino)
 }
 
 // ensureOwnJobs puts iDroid's daemons into /System/Library/xpc/launchd.plist where they are
@@ -905,13 +911,18 @@ func ensureOwnJobs(root string) error {
 	return nil
 }
 
-// ownJobs puts iDroid's jobs into a cache's LaunchDaemons: the installer always, the DNS
-// stand-in where its binary is (and mDNSResponder then gives up its service). Says whether
-// anything changed.
+// ownJobs updates LaunchDaemons for the bundled binaries present in this root.
+// CPU builds can omit the installer, so drop its KeepAlive job on upgrades too.
 func ownJobs(root string, lds map[string]any) bool {
-	want := installerJob()
-	changed := !reflect.DeepEqual(lds[installerJobKey], want)
-	lds[installerJobKey] = want
+	changed := false
+	if hasInstallerDaemon(root) {
+		want := installerJob()
+		changed = !reflect.DeepEqual(lds[installerJobKey], want)
+		lds[installerJobKey] = want
+	} else if _, ok := lds[installerJobKey]; ok {
+		delete(lds, installerJobKey)
+		changed = true
+	}
 	mdns, _ := lds[mdnsJobKey].(map[string]any)
 	services, _ := mdns["MachServices"].(map[string]any)
 	const service = "com.apple.dnssd.service"

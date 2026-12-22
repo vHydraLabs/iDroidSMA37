@@ -1275,10 +1275,21 @@ uint64_t serve(trap::Ctx& c, Kobj kind, const Request& rq, uint8_t* out, uint32_
                                         : vm::protect(arg<uint64_t>(rq, 0), arg<uint64_t>(rq, 8), arg<int32_t>(rq, 20) & 7));
       return 0;
     case gen::MIG_mach_ports_lookup: {
-      // _kernelrpc_mach_ports_lookup3 (same id): three port descriptors
-      uint32_t names[3] = {0, 0, 0}, disp[3] = {MACH_MSG_TYPE_MOVE_SEND, MACH_MSG_TYPE_MOVE_SEND, MACH_MSG_TYPE_MOVE_SEND};
-      for (int k = 0; k < 3; ++k) ipc::registered_get(static_cast<int>(rq.kobj_data), k, &names[k]);
-      n = r.ports(names, disp, 3);
+      // XNU 8796 osfmk/mach/task.defs: the same ID as the newer lookup3,
+      // but an OOL array. The 16.5 stub has 64 bytes including its trailer.
+      // kernel_send copies the names only after serve() returns.
+      static thread_local uint32_t names[3];
+      int kr = kind == Kobj::kTask ? ipc::registered_lookup(static_cast<int>(rq.kobj_data), names)
+                                  : KERN_INVALID_ARGUMENT;
+      if (kr) {
+        n = r.simple(kr);
+      } else if (identity::phone()) {
+        constexpr uint32_t count = 3;
+        n = r.ool_ports(names, count, MACH_MSG_TYPE_MOVE_SEND, &count, sizeof count);
+      } else {
+        const uint32_t disp[3] = {MACH_MSG_TYPE_MOVE_SEND, MACH_MSG_TYPE_MOVE_SEND, MACH_MSG_TYPE_MOVE_SEND};
+        n = r.ports(names, disp, 3);
+      }
       return 0;
     }
     case gen::MIG_host_get_io_main: {
@@ -1369,11 +1380,41 @@ uint64_t serve(trap::Ctx& c, Kobj kind, const Request& rq, uint8_t* out, uint32_
       // (which, port descriptor)
       n = r.simple(ipc::host_special_set(arg<int32_t>(rq, 0), rq.nports ? rq.ports[0] : 0));
       return 0;
-    case gen::MIG_mach_ports_register:  // _kernelrpc_mach_ports_register3: three ports
-      for (uint32_t k = 0; k < 3 && k < rq.nports; ++k)
-        ipc::registered_set(static_cast<int>(rq.kobj_data), static_cast<int>(k), rq.ports[k]);
-      n = r.simple(KERN_SUCCESS);
+    case gen::MIG_mach_ports_register: {
+      if (kind != Kobj::kTask || !(rq.bits & MACH_MSGH_BITS_COMPLEX)) {
+        n = r.simple(KERN_INVALID_ARGUMENT);
+        return 0;
+      }
+      // XNU 8796: a single mach_msg_ool_ports_descriptor_t, NDR and
+      // init_port_setCnt. Unused slots are cleared, including a zero-count reset.
+      uint32_t names[3] = {};
+      if (identity::phone()) {
+        if (rq.size != 56 || rq.data_size != 4 || rq.nports != 0) {
+          n = r.simple(KERN_INVALID_ARGUMENT);
+          return 0;
+        }
+        const uint8_t* d = rq.body + 4;
+        uint32_t descriptors, count;
+        uint64_t addr;
+        memcpy(&descriptors, rq.body, 4);
+        memcpy(&addr, d, 8);
+        memcpy(&count, d + 12, 4);
+        if (descriptors != 1 || d[11] != 2 || d[10] != MACH_MSG_TYPE_COPY_SEND ||
+            count > 3 || count != arg<uint32_t>(rq, 0) ||
+            (count && !trap::copy_in(names, addr, count * sizeof names[0]))) {
+          n = r.simple(KERN_INVALID_ARGUMENT);
+          return 0;
+        }
+      } else {
+        if (rq.nports != 3) {
+          n = r.simple(KERN_INVALID_ARGUMENT);
+          return 0;
+        }
+        memcpy(names, rq.ports, sizeof names);
+      }
+      n = r.simple(ipc::registered_replace(static_cast<int>(rq.kobj_data), names));
       return 0;
+    }
     case gen::MIG_host_set_atm_diagnostic_flag:
       n = r.simple(KERN_SUCCESS);
       return 0;

@@ -64,7 +64,7 @@ final class BootHelp {
             dialog.setTitle(title);
             dialog.setMessage(BootDiagnostics.summary(activity, boot));
             // Never stop a preparation that may still be changing files in the firmware.
-            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setEnabled(waiting != BootStats.Waiting.PREPARATION);
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setEnabled(boot.canRestart(now));
         }
     }
 
@@ -77,7 +77,21 @@ final class BootHelp {
     private void inspect(BootStats boot) {
         if (!current(boot) || (dialog != null && dialog.isShowing())) return;
         confirming = false;
-        dialog = Dialogs.builder(activity).setTitle(R.string.diag_title).setMessage("")
+        Button logs = new Button(activity);
+        logs.setAllCaps(false);
+        logs.setText(R.string.settings_logs);
+        logs.setOnClickListener(v -> {
+            if (!current(boot)) return;
+            logs.setEnabled(false);
+            logs.setText(R.string.logs_collecting);
+            LogShare.collectAndShare(activity, error -> {
+                logs.setEnabled(true);
+                logs.setText(error == null ? activity.getString(R.string.settings_logs) : error);
+                // Do not pop a share sheet over a new boot or a dismissed dialog.
+                return current(boot) && logs.isAttachedToWindow();
+            });
+        });
+        dialog = Dialogs.builder(activity).setTitle(R.string.diag_title).setMessage("").setView(logs)
                 .setNegativeButton(R.string.boot_wait, null)
                 .setNeutralButton(R.string.boot_hide, (d, w) -> {
                     if (current(boot)) { boot.dismissHelp(); hide(); }

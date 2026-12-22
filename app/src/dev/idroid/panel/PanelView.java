@@ -48,11 +48,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * over the rim of this screen is at the panel's edge (how iOS tells edge swipes such as
  * the one that goes Home). If iOS turns the panel off, a touch is the side button.
  *
- * While iOS is not there the panel shows the boot animation instead. It starts when iOS
- * has been missing for a moment (so not when the app comes back to a running system), plays
- * its story once and holds its last picture, and stays until iOS's Home Screen is up, so
- * iOS's own boot screen (the Apple logo) never shows; then the panel fades in over it. A touch
- * then cuts the story short.
+ * The animation covers the wait for the first picture. On the phone, the guest may show
+ * its own boot screen while SpringBoard is still starting. Only the separate home-ready
+ * marker tells the app that startup is complete. On iPad the animation waits for Home.
  *
  * When the Home Screen is up: iOS says it has finished starting (onReady), and the Apple logo
  * still stands, still, for a second or so. Then iOS takes it away, moving: the frames that
@@ -83,6 +81,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         }
     };
     private final float defaultAspect;
+    private final boolean phone;
     /**
      * A watch: its panel is small, as a watch's is, with round corners, in a case (WatchCase).
      * It is drawn a whole number of times its own pixels, the most that leaves WATCH_FILL of
@@ -171,6 +170,12 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             if (link != source) return;
             if (fresh || stats != boot) {
                 bootShown = false;
+                if (phone) {
+                    frame = null;
+                    committedLayerFrames = 0;
+                    splashFade = 0;
+                    ready = false;
+                }
                 post(this::keepMoving);
             }
             if (stats != boot) color.set(null);
@@ -224,6 +229,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
     // seen and when, and when the first after it came (0: none yet).
     private long readyAt, framesAtReady, framesSeen, lastFrameAt, firstFrameAt;
     private long linkFrames;           // guarded by lock: the ones the link brought
+    private long committedLayerFrames; // guarded by lock: native count while this phone owns a visible buffer
     // The host pictures' size the rectangle was made for (0 where it is not made for them: the
     // link's frames, a watch, no link). Main thread's; the link's reads it and posts back.
     private volatile long laidOutSize;
@@ -336,6 +342,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
     PanelView(Context context) {
         super(context);
         Device device = Device.current(context);
+        phone = device == Device.PHONE;
         watch = device == Device.WATCH;
         mac = device == Device.MAC;
         int slop = ViewConfiguration.get(context).getScaledTouchSlop();
@@ -989,9 +996,11 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             SurfaceHolder target;
             boolean showTrackpad;
             boolean layerOnScreen = DisplayLink.onScreen(this);
+            long layerFrames = phone && layerOnScreen ? DisplayLink.frames() : 0;
             synchronized (lock) {
                 target = externalHolder != null ? externalHolder : (surfaceReady ? getHolder() : null);
                 if (target == null) return;
+                committedLayerFrames = layerFrames;
                 if (layerOnScreen) frame = null;
                 showTrackpad = externalHolder != null && surfaceReady;
                 byFrame = frame == null;  // the link's pictures, not the GPU's, are the panel here
@@ -1334,7 +1343,8 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             hadFrame = frame != null;
             frame = null;
         }
-        if (hadFrame) draw();
+        // The first native frame can be the only one while the guest waits at boot.
+        if (hadFrame || phone) draw();
     }
 
     /** Keeps the picture moving while the animation tells its story or fades, or may soon start. */
@@ -1366,8 +1376,13 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             splashFade = 0;
             if (!bootShown && splashStart == 0 && now - downSince >= SPLASH_AFTER_MS) splashStart = now;
         } else if (splashStart != 0) {
-            if (splashFade == 0 && homeShown(now) && now - splashStart >= (long) (BootAnimation.INTRO * 1000))
+            if (splashFade == 0 && (phone || (homeShown(now)
+                    && now - splashStart >= (long) (BootAnimation.INTRO * 1000)))) {
                 splashFade = now;
+                // A single CPU bitmap or GPU transaction may arrive after the intro stopped
+                // ticking. Finish the fade even if no second frame ever arrives.
+                if (phone) post(this::keepMoving);
+            }
             if (splashFade != 0 && now - splashFade >= SPLASH_FADE_MS) splashStart = splashFade = 0;
         }
         // The panel disappears several seconds before launchd finishes Power Off.
@@ -1389,8 +1404,13 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         return now - lastFrameAt >= QUIET_MS || now - firstFrameAt >= MOVING_MS;
     }
 
-    /** iOS is there with its Home Screen (or should be by now). Holds lock. */
+    /** Whether the guest can be shown. Holds lock. */
     private boolean up(long now) {
+        if (phone) {
+            if (!connected || bootShown) return connected;
+            return BootWait.phonePicture(frame != null, committedLayerFrames,
+                    stats == null ? 0 : stats.layerFramesAtStart);
+        }
         if (mac) return connected && (DisplayLink.frames() + linkFrames > 0 || now - connectedAt >= readyAtLatest);
         return BootWait.panelReady(connected, ready, bootShown, now - connectedAt, readyAtLatest);
     }
@@ -1686,7 +1706,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         synchronized (lock) {
             if (link != source) return;
             previous = readyRedraw;
-            next = isConnected ? new ReadyRedraw(this) : null;
+            next = isConnected && !phone ? new ReadyRedraw(this) : null;
             readyRedraw = next;
             long now = SystemClock.uptimeMillis();
             boolean wasUp = up(now);
@@ -1703,7 +1723,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             int q;
             synchronized (lock) { q = quarterTurns; }
             source.setDisplayQuarterTurns(q);
-            postDelayed(next, readyAtLatest);
+            if (next != null) postDelayed(next, readyAtLatest);
         }
         if (!isConnected) {
             DisplayLink.cursorPos(this, 0, 0, 0, 0, 0, 0, false);
@@ -1736,6 +1756,12 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
                 readyAt = now;
                 framesAtReady = framesSeen = DisplayLink.frames() + linkFrames;
                 firstFrameAt = 0;
+                // The phone may have shown a picture and sent rotation before SpringBoard
+                // was listening. Re-send when it reports that it has finished starting.
+                if (phone && orientationSynced) {
+                    respringResync = true;
+                    orientationResyncPosted = true;
+                }
             } else if (isReady && ready && markerStamp != 0 && markerStamp != readyStamp) {
                 // idroid-installd atomically rewrites home-ready on every
                 // com.apple.springboard.finishedstartup (respring). SpringBoard starts in

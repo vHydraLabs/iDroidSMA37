@@ -2586,32 +2586,44 @@ int host_special_set(int which, uint32_t name) {
   return 0;
 }
 
-int registered_get(int t, int which, uint32_t* name) {
+int registered_lookup(int t, uint32_t (&names)[3]) {
   IpcHold h;
-  *name = 0;
-  if (t < 0 || t >= kMaxTasks || which < 0 || which >= 3) return 4;
-  uint32_t id = g->tasks[t].registered[which];
-  if (!id) return 0;
-  if (id == kDead || !g->ports[id].alive) { *name = kDead; return 0; }
-  g->ports[id].srights++;
-  *name = insert(id, R_SEND);
+  if (t < 0 || t >= kMaxTasks || !g->tasks[t].used) return 4;
+  for (int i = 0; i < 3; ++i) {
+    uint32_t id = g->tasks[t].registered[i];
+    if (!id) names[i] = 0;
+    else if (id == kDead || !g->ports[id].alive) names[i] = kDead;
+    else {
+      g->ports[id].srights++;
+      names[i] = insert(id, R_SEND);
+    }
+  }
   return 0;
 }
 
-int registered_set(int t, int which, uint32_t name) {
+static int register_ports(int t, unsigned first, const uint32_t* names, unsigned count) {
   IpcHold h;
-  if (t < 0 || t >= kMaxTasks || which < 0 || which >= 3) return 4;
-  uint32_t id = 0;
-  if (name && name != kDead) {
-    Entry* e = entry(name);
+  if (t < 0 || t >= kMaxTasks || !g->tasks[t].used || first >= 3 || count > 3 - first) return 4;
+  // Validate the whole replacement before dropping any of the old rights.
+  uint32_t ids[3] = {};
+  for (unsigned i = 0; i < count; ++i) {
+    if (!names[i] || names[i] == kDead) continue;
+    Entry* e = entry(names[i]);
     if (!e || (!e->send_urefs && !e->recv)) return 17;
-    id = e->port;
-    g->ports[id].srights++;
+    ids[i] = e->port;
   }
-  drop_send(g->tasks[t].registered[which]);
-  g->tasks[t].registered[which] = id;
+  for (unsigned i = 0; i < count; ++i) {
+    if (ids[i]) g->ports[ids[i]].srights++;
+    auto& slot = g->tasks[t].registered[first + i];
+    drop_send(slot);
+    slot = ids[i];
+  }
   return 0;
 }
+
+int registered_replace(int t, const uint32_t (&names)[3]) { return register_ports(t, 0, names, 3); }
+
+int registered_set(int t, int which, uint32_t name) { return register_ports(t, which, &name, 1); }
 
 namespace {
 

@@ -12,15 +12,18 @@ public class BootStatsTest {
         BootStats phone = new BootStats(100, 70);
         expect(phone, 999999, null);  // other devices and custom programs never opt in
         phone.watchPhone(false);
+        expect(phone, 15099, null);
+        expect(phone, 15100, BootStats.Waiting.PREPARATION);
+        phone.launched = 16000;
+        expect(phone, 17000, BootStats.Waiting.PANEL);
+        phone.connection(18000);
+        phone.sample(19000, 70, 60);  // frames of an earlier guest do not count
+        expect(phone, 19000, BootStats.Waiting.FRAME);
+        phone.sample(20000, 71, 60);
+        if (phone.ready != -1 || phone.layerFramesAtStart != 70)
+            throw new AssertionError("a picture must not signal Home or move the boot baseline");
         expect(phone, 60099, null);
-        expect(phone, 60100, BootStats.Waiting.PREPARATION);
-        phone.launched = 61000;
-        expect(phone, 62000, BootStats.Waiting.PANEL);
-        phone.connection(63000);
-        phone.sample(64000, 70, 60);  // frames of an earlier guest do not count
-        expect(phone, 64000, BootStats.Waiting.FRAME);
-        phone.sample(65000, 71, 60);
-        expect(phone, 65000, BootStats.Waiting.HOME);
+        expect(phone, 60100, BootStats.Waiting.HOME);
         phone.home(66000);
         phone.sample(300000, 71, 60);  // a static Home Screen
         expect(phone, 300000, null);
@@ -28,9 +31,14 @@ public class BootStatsTest {
         BootStats first = new BootStats(100, 0);
         first.watchPhone(true);
         first.launched = 1000;
+        expect(first, 15099, null);
+        expect(first, 15100, BootStats.Waiting.PANEL);
+        first.connection(16000);
+        first.sample(17000, 1, 60);
         first.resume(179000, 99);
+        if (first.layerFramesAtStart != 0) throw new AssertionError("resume changed boot baseline");
         expect(first, 180099, null);
-        expect(first, 180100, BootStats.Waiting.PANEL);
+        expect(first, 180100, BootStats.Waiting.HOME);
         if (!first.beginRestart(180100) || first.beginRestart(180100)) throw new AssertionError();
         expect(first, 180101, null);
         BootStats replacement = new BootStats(181000, 0);
@@ -39,7 +47,7 @@ public class BootStatsTest {
         if (replacement.beginRestart(241000)) throw new AssertionError("cannot stop preparation");
         expect(first, 241000, null);
         first.endRestart();
-        expect(first, 241001, BootStats.Waiting.PANEL);
+        expect(first, 241001, BootStats.Waiting.HOME);
         first.dismissHelp();
         expect(first, 500000, null);
 
@@ -48,6 +56,17 @@ public class BootStatsTest {
         expect(next, 560000, BootStats.Waiting.PREPARATION);
         next.failed = true;
         expect(next, 560001, null);
+
+        BootStats noPicture = new BootStats(0, 0);
+        noPicture.watchPhone(false);
+        noPicture.launched = 100;
+        noPicture.connection(200);
+        noPicture.home(300);
+        expect(noPicture, 15000, BootStats.Waiting.FRAME);
+        if (noPicture.canRestart(15000) || noPicture.beginRestart(15000))
+            throw new AssertionError("Home without a picture must not enable a restart");
+        noPicture.sample(15100, 1, 60);
+        expect(noPicture, 15100, null);
     }
 
     private static void checkPanelSpec(String base, java.util.List<String> extra, String expected) {

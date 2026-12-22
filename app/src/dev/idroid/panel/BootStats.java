@@ -5,6 +5,7 @@ package dev.idroid.panel;
 /** One local boot. All timestamps are elapsedRealtime milliseconds. */
 final class BootStats {
     final long start;
+    final long layerFramesAtStart;
     long launched = -1, connected = -1, ready = -1, first = -1, last = -1;
     long sampled = -1, fps = -1;
     int displayHz;
@@ -26,7 +27,12 @@ final class BootStats {
     }
 
     synchronized Waiting waiting(long now) {
-        if (offerAt < 0 || now < offerAt || ready >= 0 || ended()) return null;
+        if (offerAt < 0 || ended()) return null;
+        // A missing picture warrants an early look, even if SpringBoard signalled Home.
+        // Once there is a picture, give the normal first-boot work time to finish.
+        if (first < 0) {
+            if (now - start < 15_000) return null;
+        } else if (ready >= 0 || now < offerAt) return null;
         if (launched < 0) return Waiting.PREPARATION;
         if (connected < 0) return Waiting.PANEL;
         return first < 0 ? Waiting.FRAME : Waiting.HOME;
@@ -37,9 +43,13 @@ final class BootStats {
         return restarting ? null : waiting(now);
     }
 
-    synchronized boolean beginRestart(long now) {
+    synchronized boolean canRestart(long now) {
         Waiting stage = help(now);
-        if (stage == null || stage == Waiting.PREPARATION) return false;
+        return ready < 0 && stage != null && stage != Waiting.PREPARATION;
+    }
+
+    synchronized boolean beginRestart(long now) {
+        if (!canRestart(now)) return false;
         restarting = true;
         return true;
     }
@@ -195,7 +205,7 @@ final class BootStats {
 
     BootStats(long now, long baseline) {
         start = since = now;
-        frames = baseline;
+        layerFramesAtStart = frames = baseline;
     }
 
     synchronized void sample(long now, long count, int hz) {
