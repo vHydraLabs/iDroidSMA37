@@ -239,6 +239,10 @@ build_bundle() {
         "$RVG/crates/reims-vgpu-graphics/include/reims_graphics_wire.h")
     # iOS bundles are flat: the plist and the executable side by side.
     sed -e 's/MacOSX/iPhoneOS/' "$SRC/Info.plist" > "$B/Info.plist"
+    # The upstream plist targets the Mac. Match the iPhone bundle's metadata
+    # to the deployment target of its Mach-O before signing the bundle.
+    plutil -remove LSMinimumSystemVersion "$B/Info.plist"
+    plutil -insert MinimumOSVersion -string "$MIN" "$B/Info.plist"
     : > "$B/wire-version-$WIRE"
     codesign --force --sign - "$B"
     echo "built $B (wire $WIRE)"

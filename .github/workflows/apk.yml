@@ -41,7 +41,7 @@ on:
 # for itself. Pushes to main while one builds wait, the newest only: it is the next beta.
 concurrency:
   group: apk-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ios-16.5') }}
 
 permissions:
   contents: read
@@ -52,7 +52,7 @@ permissions:
 env:
   RVG_COMMITTED_METALLIBS: 1
   NDK_VERSION: 29.0.14206865
-  XCODE_VERSION: "27.2"
+  XCODE_VERSION: ${{ github.ref == 'refs/heads/ios-16.5' && '26.6' || '27.2' }}
 
 jobs:
   ios-kept:
@@ -83,7 +83,7 @@ jobs:
   ios:
     needs: ios-kept
     if: needs.ios-kept.outputs.hit != 'true'
-    runs-on: xcode-27
+    runs-on: ${{ github.ref == 'refs/heads/ios-16.5' && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
