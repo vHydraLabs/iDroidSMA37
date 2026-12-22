@@ -329,15 +329,26 @@ jobs:
       - name: APK
         id: apk
         run: |
+          # Fork builds can have no version tags. Keep the application ID and
+          # use an increasing code above the locally signed CPU build (code 1).
+          if [[ "$GITHUB_REF" == refs/heads/ios-16.5 ]]; then
+            export VERSION_NAME="16.5-gpu.${GITHUB_RUN_NUMBER}"
+            export VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))
+          fi
           scripts/build-apk.sh | tee build/apk.log
           # Every part is in it: build-apk.sh only warns about a missing one.
           if grep '^build-apk.sh: no' build/apk.log; then exit 1; fi
           unzip -l build/apk/idroid.apk > build/apk-contents.txt
-          for lib in libidroid_vulkan.so libvulkan_freedreno.so libvulkan_panfrost.so; do
+          for lib in libidroid_vulkan.so libvulkan_freedreno.so libvulkan_panfrost.so \
+                     libgpuhost.so libreims_vgpu.so libreims_vgpu_compile.so libikernel.so libfwprep.so; do
             grep -q "lib/arm64-v8a/$lib\$" build/apk-contents.txt ||
               { echo "::error::APK has no lib/arm64-v8a/$lib"; exit 1; }
           done
           echo "version=$(sed -n 's/^build-apk.sh: version \([^ ]*\) .*/\1/p' build/apk.log)" >> "$GITHUB_OUTPUT"
+          for part in reims-graphics Info.plist; do
+            grep -Fq "assets/gpu/reims-graphics.bundle/$part" build/apk-contents.txt ||
+              { echo "::error::Missing iPhone Metal bundle component $part"; exit 1; }
+          done
           NAME=Hydra16-${GITHUB_REF_NAME//\//-}
           [[ "$GITHUB_REF" == refs/tags/* ]] || NAME=Hydra16-$(git rev-parse --short HEAD)
           mkdir -p out && cp build/apk/idroid.apk "out/$NAME.apk"
