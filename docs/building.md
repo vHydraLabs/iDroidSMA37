@@ -41,6 +41,13 @@ normalization commit is needed.
 
 ## Building the APK
 
+The source files retain upstream's Java namespace for source-level tests.
+`scripts/stage-android.py` relocates the Android package, Java sources, providers,
+shortcuts and JNI exports to `dev.vhydra.a37` in the ignored build directory.
+Use `scripts/build-apk.sh` for the fork. The 16.5 deployment target is independent
+of the installed Xcode version. Start from a clean build directory so that optional
+guest programs built for newer iOS releases are not carried over.
+
 Build each component and pack the APK:
 
 ```sh
@@ -86,7 +93,7 @@ scripts/demo.sh stop        # stop iOS and the app
 
 What `scripts/demo.sh` does:
 
-- Installs `build/apk/idroid.apk` over `adb` and launches `dev.idroid.panel`.
+- Installs `build/apk/idroid.apk` over `adb` and launches `dev.vhydra.a37`.
 - If the app does not have a root yet, stages one into the app's data directory (the debug
   build is debuggable, so `run-as` can write there): copies the System volume from
   `/data/local/tmp/idroid/root` and creates a fresh Data volume from
@@ -100,19 +107,19 @@ Marker files in the app's `files/` directory (useful during development):
 
 | File | Effect |
 | --- | --- |
-| `files/setup-by-script` | Written by `demo.sh`; skips the first-run setup guide and boots directly |
-| `files/setup-ignore-space` | Allows the first-run guide to proceed without the required free storage check |
-| `files/no-gpu` | Forces CPU rendering even on a GPU-capable build/device |
+| `files/20F66/setup-by-script` | Written by `demo.sh`; skips the first-run setup guide and boots directly |
+| `files/20F66/setup-ignore-space` | Allows the first-run guide to proceed without the required free storage check |
+| `files/20F66/no-gpu` | Forces CPU rendering even on a GPU-capable build/device |
 
 ## Host-side firmware files (`work/`)
 
-Some host scripts expect the firmware (`iOS 27.2.1` / `24B156` for `iPhone14,7`) under the
+Some host scripts expect the firmware (`iOS 16.5` / `20F66` for `iPhone14,7`) under the
 git-ignored `work/` directory:
 
 | Path | What | Used by |
 | --- | --- | --- |
-| `work/fw/24B156-iPhone14,7/…/dyld_shared_cache_arm64e*` | The shared cache as shipped in the IPSW | `scripts/sym.sh` |
-| `work/cache/24B156/` | The prepared shared cache: `build/host/fwprep cache -from CACHE_DIR work/cache/24B156` (build host `fwprep` via `scripts/build-fwprep.sh host`) | `fwprep cache -patch-only` |
+| `work/fw/20F66-iPhone14,7/…/dyld_shared_cache_arm64e*` | The shared cache as shipped in the IPSW | `scripts/sym.sh` |
+| `work/cache/20F66/` | The prepared shared cache: `build/host/fwprep cache -from CACHE_DIR work/cache/20F66` (build host `fwprep` via `scripts/build-fwprep.sh host`) | `fwprep cache -patch-only` |
 | `work/fw/dt/d27ap.dtree` | The phone's device tree | `scripts/boot.sh`, `scripts/demo.sh` |
 | `work/rootfs/` | The unpacked root filesystem | `scripts/demo.sh` (when staging a root) |
 

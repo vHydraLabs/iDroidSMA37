@@ -42,8 +42,8 @@ Two locations on a device can hold the firmware, selected via `IDROID_TARGET`
 - **`shell` (default):** `/data/local/tmp/idroid`, run as `adb`'s shell user. Logs go to
   `/data/local/tmp/idroid/boot.log` and any `ikernel` option can be passed directly to
   `scripts/boot.sh`.
-- **`app`:** the Android app's own data directory (`/data/user/0/dev.idroid.panel/files`),
-  accessed as the app's user via `run-as dev.idroid.panel`.
+- **`app`:** the Android app's own data directory (`/data/user/0/dev.vhydra.a37/files/20F66`),
+  accessed as the app's user via `run-as dev.vhydra.a37`.
 
 - **`local`:** this arm64 Linux machine (5.13 or later with PAuth, 4.19 or later
   without PAuth), with no device and no `adb`. `ikernel` is a static binary that
@@ -63,7 +63,7 @@ IDROID_TARGET=app scripts/run.sh /usr/local/bin/foundation
 IDROID_TARGET=app scripts/test-guest.sh
 ```
 
-Under `IDROID_TARGET=app`, your newly built `ikernel` is pushed to the app's `files/dev/`
+Under `IDROID_TARGET=app`, your newly built `ikernel` is pushed to the app's `files/20F66/dev/`
 and executed from there with its own `--scratch` directory (`run-as` is permitted to execute
 files in the app's data directory even though the app process itself cannot), so testing a
 kernel change requires no APK rebuild.
@@ -92,12 +92,12 @@ IDROID_TARGET=local scripts/test-guest.sh
 
 - **View iOS log in the app:**
   ```sh
-  adb shell run-as dev.idroid.panel cat files/ikernel.log
+  adb shell run-as dev.vhydra.a37 cat files/20F66/ikernel.log
   ```
 - **Pass `ikernel` flags to the app's next boot:** write one argument per line in
-  `files/ikernel.args`.
+  `files/20F66/ikernel.args`.
 - **Run a different guest binary instead of `launchd` in the app:** put the guest executable
-  path in `files/ikernel.run`.
+  path in `files/20F66/ikernel.run`.
 
 ### Checking Mac app registration
 
@@ -114,7 +114,7 @@ the old reference resolves before the new lookup. Use the value from the same in
 ## `ikernel` CLI options
 
 Options accepted by `ikernel` (via `scripts/boot.sh [options]`, `scripts/run.sh`, or
-`files/ikernel.args` one per line):
+`files/20F66/ikernel.args` one per line):
 
 | Option | Effect |
 | --- | --- |
@@ -151,7 +151,7 @@ Options accepted by `ikernel` (via `scripts/boot.sh [options]`, `scripts/run.sh`
 into a boot; connecting earlier hangs waiting for the listener). Serves multiple clients at
 once. A system booted from the shell (`scripts/boot.sh`) serves it on TCP. The app's system
 serves it only on its private socket (`files/panel.sock`), which `adb forward` cannot
-reach; for `tools/panel.py` add `--panel-port 27042` to `files/ikernel.args` (one option
+reach; for `tools/panel.py` add `--panel-port 27042` to `files/20F66/ikernel.args` (one option
 per line) and restart iOS, which opens TCP as well.
 
 ```sh
@@ -193,7 +193,7 @@ host scripts. To add a new patch to the shared cache:
 2. Apply it incrementally to an already-prepared cache without re-unpacking the firmware:
    ```sh
    scripts/build-fwprep.sh host
-   build/host/fwprep cache -patch-only work/cache/24B156
+   build/host/fwprep cache -patch-only work/cache/20F66
    ```
    On a device, point `-patch-only` at
    `root/private/preboot/Cryptexes/OS/System/Library/Caches/com.apple.dyld`.

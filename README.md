@@ -1,71 +1,32 @@
-<p align="center">
-  <img src="assets/idroid-logo.svg" alt="iDroid" width="96" height="96">
-</p>
+# Hydra 16
 
-<h1 align="center">iDroid</h1>
+An experimental [iDroid](https://github.com/tiann/iDroid) fork for the Samsung Galaxy A37.
+The iPhone 14 profile targets **iOS 16.5 (20F66) only**. A complete boot to the
+Home Screen on the A37 has yet to be verified. Performance measurements, device
+compatibility reports and demos from upstream describe a different iOS build.
 
-<p align="center">
-  Run unmodified iOS natively on Android, inside an ordinary app.<br>
-  No flashing. No root. No CPU emulation.
-</p>
+## Try the iPhone profile
 
-<p align="center">
-  <a href="https://idroid.run/">Website</a> ·
-  <a href="https://github.com/tiann/iDroid/releases/latest">Download APK</a> ·
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">Demo Video</a> ·
-  <a href="KNOWN-ISSUES.md">Known Issues</a> ·
-  <a href="https://github.com/tiann/iDroid/discussions">Discussions</a>
-</p>
+1. Build the Android app with [the build instructions](docs/building.md) or use a
+   Hydra 16 APK built from this branch. The Android package is `dev.vhydra.a37`,
+   so it can coexist with the upstream app. No flashing or root is needed.
+2. Select **iPhone 14** and follow the setup guide. Allow at least 30 GB of free
+   space. If your build lacks the GPU bundle, choose CPU rendering in the guide.
+   Guest components built with the iOS SDK, including audio and the IPA installer,
+   are optional and may be absent from a development build.
+3. Download the four required components from Apple (6.35 GB) or select the original
+   `iPhone14,7_16.5_20F66_Restore.ipsw` (6,764,973,801 bytes). Local imports
+   verify the full SHA-256 before extraction. This project contains no Apple firmware.
+4. Start iOS. The phone uses `files/20F66/` for its download, installation and
+   logs. Earlier installations are left in place. There is no in-place downgrade
+   or automatic import of data from a newer iOS release.
 
----
-
-iDroid runs an unmodified iOS system on Android — up to the Home Screen and apps — natively
-on your phone's arm64 CPU, inside an ordinary app, without root or flashing. There is no CPU
-emulation and no hypervisor: a small program, `ikernel`, stands in for Apple's XNU kernel.
-
-> **Work in progress.** Expect rough edges and missing features. iDroid contains no Apple
-> software: the app downloads the firmware directly from Apple's servers onto your device.
-
-## Demo
-
-<p align="center">
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">
-    <img src="https://img.youtube.com/vi/Af5EwiU-crM/maxresdefault.jpg" alt="iOS 27.2 running on Android in an ordinary app" width="600">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">Watch on YouTube Shorts: iOS 27.2 running on Android in an ordinary app</a>
-  · Interactive preview at <a href="https://idroid.run/">idroid.run</a>
-</p>
-
-## What it can do
-
-- **Ordinary app, no flashing or root.** Your Android system and data stay untouched.
-  Switching away keeps iOS running in the background; force-stopping or uninstalling the app
-  shuts it down cleanly.
-- **Native speed.** iOS code runs directly on your phone's CPU with no instruction
-  translation. After initial setup, iOS boots to the Home Screen in under a minute.
-- **Hardware-accelerated graphics (up to 120 FPS).** Metal runs on your phone's GPU via
-  Vulkan at up to your screen's refresh rate. Devices without a supported GPU are not
-  supported; CPU rendering can be chosen there, and is slow.
-- **Full-screen touch, gestures, keys, and sound.** Displays edge-to-edge around camera
-  cutouts, supports iOS edge swipes (Home, Control Center) and Android volume keys, and
-  plays iOS audio through your speaker.
-- **Internet access.** iOS apps share your Android device's outbound network connection,
-  while internal listening services stay confined to loopback.
-- **Install `.ipa` apps.** Share an `.ipa` file to iDroid or open it with *"Install in
-  iOS"* to install unencrypted builds onto the Home Screen. (App Store downloads are
-  encrypted and will not run.) The same installer accepts IPA-format `.tipa` files.
-  For downloads inside iOS, install **iDroid Assistant** in Android settings
-  within iDroid, then share a file from Files to iDroid and confirm in iOS.
-  This does not provide TrollStore privileges.
-- **Browse an Android folder in Files (experimental).** Choose *Shared Android folder*
-  in iDroid settings and grant read access to one folder. In the iOS assistant, tap
-  *Connect or refresh Android folder*, then enable *iDroid* in *Files → Browse → … → Edit*.
-  Update the assistant in iDroid settings after upgrading the bundled provider.
-  Refresh from the assistant after changes. Stopping sharing blocks new reads but
-  does not erase copies already downloaded to iOS.
+If setup or boot stops, open **Settings → Feedback and diagnostics → Share logs**
+before restarting. Keep `fwprep.log` and `ikernel.log` from that attempt.
+The upstream [known issues](KNOWN-ISSUES.md) and the feature descriptions below
+are background for development. Bluetooth transport and video acceleration hooks
+specific to the newer iPhone cache are unavailable in this profile. iPadOS, macOS
+and watchOS remain separate profiles.
 
 ## How it works
 
@@ -86,37 +47,7 @@ Android phones and iPhones share the arm64 architecture, so iDroid replaces only
 For technical details, see [docs/architecture.md](docs/architecture.md) and
 [gpu/README.md](gpu/README.md).
 
-## Requirements
-
-The in-app setup guide checks your device automatically. See
-[KNOWN-ISSUES.md](KNOWN-ISSUES.md) for current device and GPU compatibility.
-
-| Requirement | Details |
-| --- | --- |
-| **Processor** | arm64 with LSE atomics |
-| **Kernel** | Linux 4.19+ without pointer authentication. With it, Linux 5.13+ or a kernel with PAC key control backported (e.g. Android 5.10 GKI). |
-| **Memory** | 6 GB RAM for iOS, 8 GB recommended. Support for 4 GB is experimental. Enable memory expansion if available. |
-| **Free storage** | 50 GB free (less when using a local IPSW file) |
-| **GPU** | Android 11 or later and a supported GPU ([KNOWN-ISSUES.md](KNOWN-ISSUES.md#gpu)). Other devices are not supported: iOS starts there only once you choose CPU rendering, which is slow. |
-| **Firmware** | iOS 27.2.1 for iPhone 14, downloaded from Apple's servers during setup (Apple's software, under Apple's license; complying with that license is up to you) |
-
-## Getting started
-
-1. Download the latest `iDroid-*.apk` from
-   [Releases](https://github.com/tiann/iDroid/releases/latest), install it, and open it.
-   Untested builds of the latest code, made at every change, are the
-   [beta](https://github.com/tiann/iDroid/releases/tag/beta) pre-release; turn on
-   **Settings → About and updates → Beta builds** to be offered them in the app.
-2. Follow the first-run setup guide:
-   - **Check device:** checks processor, kernel, memory, storage, and GPU.
-   - **Allow processes:** lifts Android's child-process ("phantom process") limit
-     (Developer options on Android 13+, ADB on Android 12) and allows background running.
-   - **Get firmware:** downloads the required firmware (~11 GB, resumable) from Apple's
-     servers, or lets you pick a local IPSW file already on your phone.
-   - **Prepare:** unpacks and prepares the firmware on the phone (about two minutes).
-3. **Boot iOS.** The first boot takes a few minutes at the Apple logo, like setting up a
-   newly restored iPhone. Later boots take under a minute and go straight to the Home Screen
-   (there is no lock screen, and the side button does not lock).
+## Upstream features to test on 16.5
 
 ### External keyboards
 
@@ -170,34 +101,13 @@ DualSense trigger resistance, HD audio haptics or vendor configuration editor.
 For local builds, run `scripts/build-gamepad.sh` before `scripts/build-apk.sh` to include
 the feedback plug-in. No USB takeover or root is needed.
 
-### Running in Docker
+## Local Linux build
 
-You can also run iDroid on an `arm64` Linux host (Linux 5.13+) or an Apple Silicon Mac
-(via OrbStack, Docker Desktop, or Colima) with at least 8 GB of RAM available to Docker
-(on macOS, allocate at least 8 GB to the Docker VM) and ~40 GB free disk:
-
-```sh
-docker run --rm -it \
-  --platform linux/arm64 \
-  --security-opt seccomp=unconfined \
-  -p 127.0.0.1:8080:8080 \
-  -v idroid-data:/data \
-  ghcr.io/tiann/idroid:latest
-```
-
-The image contains no Apple firmware: on first start, it downloads the required iOS
-firmware (~11 GB) from Apple's servers into the `idroid-data` volume and prepares the
-rootfs; subsequent runs reuse that volume. Once booted, open http://127.0.0.1:8080 for the
-interactive web viewer. See [Dockerfile](Dockerfile) and
-[docker-compose.yml](docker-compose.yml) to build locally or mount optional guest
-components.
-
-### Troubleshooting & bug reports
-
-Read [KNOWN-ISSUES.md](KNOWN-ISSUES.md) before opening an issue. Right after the problem,
-before reopening the app (each boot overwrites the log), long-press iDroid's icon →
-**Settings** → **Feedback and diagnostics** → **Share logs**. Attach the ZIP to a
-[bug report](https://github.com/tiann/iDroid/issues/new/choose).
+Run `docker compose up --build` on an arm64 Linux host with at least 8 GB of
+RAM available to Docker. The compose file builds the current branch. It prepares
+the iPhone under `/data/20F66/root` in the data volume and serves the panel at
+[localhost:8080](http://127.0.0.1:8080). Optional components are described in
+[docker-compose.yml](docker-compose.yml).
 
 ## Documentation
 

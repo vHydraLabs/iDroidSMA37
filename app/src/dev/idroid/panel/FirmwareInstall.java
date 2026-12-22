@@ -20,9 +20,9 @@ import java.io.InputStreamReader;
 
 /**
  * The downloaded firmware made into the root iOS boots: libfwprep.so (tools/fwprep, a
- * program named as a library like ikernel) decrypts the two images as it reads them,
- * unpacks them, prepares the shared cache, writes the IOKit registry and makes the Data
- * volume, in files/root.new; that becomes files/root when it is all there. An install
+ * program named as a library like ikernel) unpacks the images, prepares the shared cache,
+ * writes the IOKit registry and makes the Data volume in the device's root.new directory.
+ * This becomes root when it is all there. An install
  * that stops part way starts over. Run by DownloadService after the download.
  */
 final class FirmwareInstall {
@@ -113,6 +113,8 @@ final class FirmwareInstall {
         String lastError = null;
         File socketPath = local == null ? null : new File(home, "ipsw-" + UUID.randomUUID().toString().substring(0, 12) + ".sock");
         try (ParcelFileDescriptor fd = local == null ? null : context.getContentResolver().openFileDescriptor(local, "r")) {
+            if (device == Device.PHONE && root.exists())
+                throw new IOException("Existing iPhone data kept at " + root);
             if (local != null && fd == null) throw new IOException("Cannot open local IPSW");
             ProcessBuilder b = new ProcessBuilder(libs + "/libfwprep.so", "install",
                     "-firmware", FirmwareDownload.dir(context).getPath(),
@@ -158,9 +160,14 @@ final class FirmwareInstall {
                 return false;
             }
             if (exit != 0 || !finished) throw new IOException(lastError != null ? lastError : "fwprep exited with " + exit);
+            if (device == Device.PHONE) {
+                if (!PhoneFirmware.ready(staging) || !new File(staging, "sbin/launchd").isFile())
+                    throw new IOException("Incomplete iOS " + PhoneFirmware.VERSION + " installation");
+            }
             AndroidFolder.stop(device);
             GuestFiles.cancelAppCryptexBackfill(root);
-            if (root.exists() && !deleteTree(root)) throw new IOException("cannot remove the old " + root);
+            if (root.exists() && (device == Device.PHONE || !deleteTree(root)))
+                throw new IOException("Cannot replace existing system at " + root);
             if (!staging.renameTo(root)) throw new IOException("cannot rename " + staging);
             status.done = total();
             status.phase = Phase.DONE;
@@ -190,6 +197,8 @@ final class FirmwareInstall {
 
     private String integrityError(Device device, String error) {
         if (error == null) return null;
+        if (local != null && error.startsWith("invalid IPSW checksum"))
+            return context.getString(R.string.install_corrupt_local);
         String[] causes = error.split(": ");
         for (int i = 0; i + 1 < causes.length; i++) {
             String cause = causes[i + 1];

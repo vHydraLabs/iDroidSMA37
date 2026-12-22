@@ -133,7 +133,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
     private static final float GESTURE_EXCLUSION_HEIGHT_DP = 200f;
     private static final float GESTURE_EXCLUSION_WIDTH_DP = 48f;
     private static final long SPLASH_AFTER_MS = 300, SPLASH_FADE_MS = 500;
-    /** How wide the robot is, of the panel. */
+    /** Width of the splash mark as a fraction of the short edge. */
     private static final float SPLASH_WIDTH = 0.22f;
     /** How long iOS may take to say it is ready, once there (the first boot of a Data volume takes minutes). */
     private static final long READY_AT_LATEST_MS = 120_000;

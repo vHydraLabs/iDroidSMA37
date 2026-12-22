@@ -5,7 +5,7 @@ deeper references under `docs/` and `gpu/` only when your task touches those are
 
 ## Project overview
 
-iDroid runs the user space of an unmodified iOS firmware (`iOS 27.2.1` / `24B156` for
+iDroid runs the user space of an unmodified iOS firmware (`iOS 16.5` / `20F66` for
 `iPhone14,7`) natively on arm64 Android inside an ordinary app, without root or CPU
 emulation:
 
@@ -14,7 +14,7 @@ emulation:
   pthread workqueues, and IOKit.
 - **Processes & state:** each iOS process is a Linux process (`fork`); shared kernel state
   (ports, messages, process table, surfaces) lives in one shared memory arena.
-- **Firmware preparation:** `tools/fwprep` (Go) unpacks the IPSW's AEA/APFS images,
+- **Firmware preparation:** `tools/fwprep` (Go) unpacks the IPSW's DMG/APFS images,
   prepares the dyld shared cache, builds the IOKit registry from the device tree, and
   initializes the Data volume.
 - **Hardware rendering:** Metal runs on Android Vulkan through `reims-vgpu` + `metal2vulkan`
@@ -60,17 +60,17 @@ emulation:
   `scripts/gpu-sources.sh save` to export the patches and update `series`
   ([gpu/README.md](gpu/README.md), "The patches"). Never commit anything under `work/` or
   `build/`.
-- **Android app execution model.** `app/` (`dev.idroid.panel`) is plain Java with no Gradle
+- **Android app execution model.** `app/` (`dev.vhydra.a37`) is plain Java with no Gradle
   (`scripts/build-apk.sh`). The app itself can only execute binaries packaged as native
-  libraries (`lib/arm64/lib*.so`); however, `adb shell run-as dev.idroid.panel` can execute
-  binaries placed in `files/dev/` for fast iteration without rebuilding the APK.
+  libraries (`lib/arm64/lib*.so`); however, `adb shell run-as dev.vhydra.a37` can execute
+  binaries placed in `files/20F66/dev/` for fast iteration without rebuilding the APK.
 
 ## Repository map
 
 | Path | Role |
 | --- | --- |
 | `kernel/` | `ikernel` (C++20 static arm64 binary): traps, BSD, Mach/IPC/MIG, VM, IOKit, IOSurface, host links; `kernel/gen/` holds generated tables |
-| `app/` | Android app (`dev.idroid.panel`, plain Java + JNI, no Gradle): setup guide, boot, screen/display relay, touch, audio, IPA installer |
+| `app/` | Android app (`dev.vhydra.a37`, plain Java + JNI, no Gradle): setup guide, boot, screen/display relay, touch, audio, IPA installer |
 | `gpu/` | Hardware rendering: `gpu-host`, patches to `reims-vgpu`/`metal2vulkan`, iOS Metal bundle compat stubs, device records, GPU tests & perf scripts |
 | `guest/` | iDroid code running inside iOS (arm64e, iOS SDK): HEVC encoder for screen mirroring (`guest/airplay/`), speaker audio and haptics plugin (`guest/audio/`), Camera2 capture provider (`guest/camera/`), clipboard helper (`guest/clipboard/`), IPv4 DNS bridge (`guest/dns/`), GameController HID feedback plugin (`guest/gamepad/`), IPA installer daemon (`guest/installer/`), location daemon (`guest/location/`), Maps widget snapshot adapter (`guest/maps/`), Core Motion from host sensors (`guest/panel/`), IPA share sheet and Android Files provider (`guest/share/`) |
 | `tools/fwprep/` | Firmware preparation tool (Go + cgo LZFSE), built for both Android and host |
@@ -87,7 +87,7 @@ emulation:
 
 Target selection: `ANDROID_SERIAL` selects the device (default `emulator-5554`).
 `IDROID_TARGET` selects where iOS lives (`shell` = `/data/local/tmp/idroid`, default;
-`app` = app data dir via `run-as dev.idroid.panel` — runs tests in `files/dev/` beside a
+`app` = app data dir via `run-as dev.vhydra.a37` — runs tests in `files/20F66/dev/` beside a
 running app without killing it or rebuilding the APK; `local` = no device, this arm64 Linux
 machine with the firmware in `work/local/root`, for `run.sh`/`test-guest.sh`/`test-host.sh`).
 
@@ -154,7 +154,7 @@ Load only the document that matches your current task:
 | Android settings, user-facing text or translations | [docs/settings-and-translations.md](docs/settings-and-translations.md) |
 | `kernel/` internals, file-by-file breakdown, app internals, panel/audio links, `fwprep` pipeline | [docs/architecture.md](docs/architecture.md) |
 | Toolchains, building components, `demo.sh` staging, host-side `work/` firmware layout, `fwprep` CLI | [docs/building.md](docs/building.md) |
-| `ikernel` CLI flags (`--log`, `--probe`, `--poke`, `--scratch`, etc.), `files/ikernel.args`/`.run`, `IDROID_TARGET`, `panel.py`, `prepare-data.sh`, `fwprep cache -patch-only` | [docs/development.md](docs/development.md) |
+| `ikernel` CLI flags (`--log`, `--probe`, `--poke`, `--scratch`, etc.), `files/20F66/ikernel.args`/`.run`, `IDROID_TARGET`, `panel.py`, `prepare-data.sh`, `fwprep cache -patch-only` | [docs/development.md](docs/development.md) |
 | Hardware rendering (`reims-vgpu`, `metal2vulkan`, `gpu-host`, Metal bundle), GPU build/tests/FPS benchmarks, GPU debugging | [gpu/README.md](gpu/README.md) |
 | GPU root-cause analyses & driver workarounds (e.g. Adreno in-place attachment reads) | [docs/gpu/README.md](docs/gpu/README.md) |
 | Known user-facing bugs, device/kernel/CPU floors, GPU compatibility status | [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |

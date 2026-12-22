@@ -7,7 +7,7 @@ set -eu
 cd "$(dirname "$0")/.."
 out=build/guest-airplay/H264H7.videoencoder
 mkdir -p build/guest-airplay
-xcrun --sdk iphoneos clang -arch arm64e -miphoneos-version-min=27.0 -O2 -Wall \
+xcrun --sdk iphoneos clang -arch arm64e -miphoneos-version-min=16.5 -O2 -Wall \
     -dynamiclib -Wl,-not_for_dyld_shared_cache -fno-objc-arc -fno-objc-msgsend-selector-stubs \
     -framework Foundation -framework CoreMedia -framework CoreVideo -framework CoreFoundation -framework VideoToolbox \
     -Wl,-U,_CMBaseObjectGetDerivedStorage,-U,_CMDerivedObjectCreate \

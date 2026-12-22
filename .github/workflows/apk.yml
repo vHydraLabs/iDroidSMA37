@@ -4,7 +4,7 @@
 # once (not a pre-release), which the app's check for new versions offers (UpdateCheck.java).
 #
 # A build of main (a push, or a run by hand) is the beta: the pre-release "beta", its tag
-# moved to the commit, its APK always iDroid-beta.apk, its name "iDroid beta VERSION", from
+# moved to the commit, its APK always Hydra16-beta.apk, its name "Hydra 16 beta VERSION", from
 # which the app reads the version (UpdateCheck.java) where the user turned on beta builds in
 # the settings.
 #
@@ -338,27 +338,29 @@ jobs:
               { echo "::error::APK has no lib/arm64-v8a/$lib"; exit 1; }
           done
           echo "version=$(sed -n 's/^build-apk.sh: version \([^ ]*\) .*/\1/p' build/apk.log)" >> "$GITHUB_OUTPUT"
-          NAME=iDroid-${GITHUB_REF_NAME//\//-}
-          [[ "$GITHUB_REF" == refs/tags/* ]] || NAME=iDroid-$(git rev-parse --short HEAD)
+          NAME=Hydra16-${GITHUB_REF_NAME//\//-}
+          [[ "$GITHUB_REF" == refs/tags/* ]] || NAME=Hydra16-$(git rev-parse --short HEAD)
           mkdir -p out && cp build/apk/idroid.apk "out/$NAME.apk"
           (cd out && sha256sum "$NAME.apk" | tee "$NAME.apk.sha256")
           echo "NAME=$NAME" >> "$GITHUB_ENV"
 
       - name: Android HID tests
         run: |
-          CP="build/apk/classes:$ANDROID_HOME/platforms/android-36/android.jar"
+          CP="build/apk/classes:$ANDROID_HOME/platforms/android-37.0/android.jar"
           mkdir -p build/hid-tests
           for test in GamepadAudio GamepadInput GamepadPairing GamepadRumble GamepadTouch KeyboardUsage MouseState; do
-            javac --release 8 -Xlint:-options -cp "$CP" -d build/hid-tests "tests/host/${test}Test.java"
-            java -cp "build/hid-tests:$CP" "dev.idroid.panel.${test}Test"
+            sed 's/dev\.idroid\.panel/dev.vhydra.a37/g' "tests/host/${test}Test.java" > "build/hid-tests/${test}Test.java"
+            javac --release 8 -Xlint:-options -cp "$CP" -d build/hid-tests "build/hid-tests/${test}Test.java"
+            java -cp "build/hid-tests:$CP" "dev.vhydra.a37.${test}Test"
           done
 
       - name: GPU driver selection
         run: |
           CP="build/apk/classes:$ANDROID_HOME/platforms/android-37.0/android.jar"
           mkdir -p build/gpu-tests
-          javac --release 8 -Xlint:-options -cp "$CP" -d build/gpu-tests tests/android/GpuDriverTest.java
-          java -cp "build/gpu-tests:$CP" dev.idroid.panel.GpuDriverTest
+          sed 's/dev\.idroid\.panel/dev.vhydra.a37/g' tests/android/GpuDriverTest.java > build/gpu-tests/GpuDriverTest.java
+          javac --release 8 -Xlint:-options -cp "$CP" -d build/gpu-tests build/gpu-tests/GpuDriverTest.java
+          java -cp "build/gpu-tests:$CP" dev.vhydra.a37.GpuDriverTest
 
       - uses: actions/upload-artifact@v7
         with:
@@ -379,7 +381,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: iDroid-*   # the APK's, not ios's parts
+          pattern: Hydra16-*   # the APK's, not ios's parts
           path: out
           merge-multiple: true
       # A release this job publishes raises no release event (GitHub starts no workflow for
@@ -394,7 +396,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" out/*.apk --clobber
           else
-            gh release create "$TAG" out/*.apk --title "iDroid ${TAG#v}" --latest --generate-notes \
+            gh release create "$TAG" out/*.apk --title "Hydra 16 ${TAG#v}" --latest --generate-notes \
               --verify-tag
             gh workflow run issues.yml --ref "${{ github.event.repository.default_branch }}" -f release_tag="$TAG" \
               || echo "::warning::could not start the Issues workflow for $TAG"
@@ -417,7 +419,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: iDroid-*   # the APK's, not ios's parts
+          pattern: Hydra16-*   # the APK's, not ios's parts
           path: out
           merge-multiple: true
       - name: Beta
@@ -430,8 +432,8 @@ jobs:
           TAG=beta
           [ -n "$VERSION" ]
           mkdir beta
-          mv out/*.apk beta/iDroid-beta.apk
-          (cd beta && sha256sum iDroid-beta.apk | tee iDroid-beta.apk.sha256)
+          mv out/*.apk beta/Hydra16-beta.apk
+          (cd beta && sha256sum Hydra16-beta.apk | tee Hydra16-beta.apk.sha256)
           SHORT=${GITHUB_SHA:0:7}
           LATEST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
           LOG=""
@@ -465,9 +467,9 @@ jobs:
             gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" beta/iDroid-beta.apk beta/iDroid-beta.apk.sha256 --clobber
-            gh release edit "$TAG" --prerelease --latest=false --title "iDroid beta $VERSION" --notes-file notes.md
+            gh release upload "$TAG" beta/Hydra16-beta.apk beta/Hydra16-beta.apk.sha256 --clobber
+            gh release edit "$TAG" --prerelease --latest=false --title "Hydra 16 beta $VERSION" --notes-file notes.md
           else
-            gh release create "$TAG" beta/iDroid-beta.apk beta/iDroid-beta.apk.sha256 --verify-tag \
-              --prerelease --latest=false --title "iDroid beta $VERSION" --notes-file notes.md
+            gh release create "$TAG" beta/Hydra16-beta.apk beta/Hydra16-beta.apk.sha256 --verify-tag \
+              --prerelease --latest=false --title "Hydra 16 beta $VERSION" --notes-file notes.md
           fi

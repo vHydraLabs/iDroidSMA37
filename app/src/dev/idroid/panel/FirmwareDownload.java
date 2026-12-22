@@ -34,11 +34,12 @@ import java.util.zip.InflaterInputStream;
 import java.util.zip.ZipException;
 
 /**
- * The firmware, from Apple's servers: of the IPSW (a zip archive, the phone's 11.4 GB) only
+ * The firmware, from Apple's servers: of the IPSW (a ZIP archive) only
  * the members iDroid uses, read with byte ranges: the System volume's image, the OS cryptex's
- * (the shared cache; a watch has none) and the device tree. Which they are is the Device's. Each goes to files/firmware/NAME.part
+ * (the shared cache; a watch has none), the App cryptex and the device tree. Device lists
+ * the members. Each goes to the device's firmware/NAME.part
  * in chunks of CHUNK bytes, up to the number the user chose at a time (FirmwareConnections;
- * Apple's servers give one connection only so much speed); files/firmware/NAME.part.chunks
+ * Apple's servers give one connection only so much speed); firmware/NAME.part.chunks
  * says how much of each chunk is on the storage, so a download goes on from where it stopped.
  * When all are there, its CRC (the zip's) is checked and it is renamed NAME. Run by
  * DownloadService; the guide shows `status`.
@@ -168,8 +169,13 @@ final class FirmwareDownload {
         return n;
     }
 
+    private static boolean complete(Context c, String member) {
+        File f = file(c, member);
+        return f.isFile() && (Device.current(c) != Device.PHONE || PhoneFirmware.complete(member, f.length()));
+    }
+
     static boolean downloaded(Context c) {
-        for (String m : Device.current(c).members) if (!file(c, m).exists()) return false;
+        for (String m : Device.current(c).members) if (!complete(c, m)) return false;
         return true;
     }
 
@@ -178,7 +184,7 @@ final class FirmwareDownload {
         long n = 0;
         for (String m : Device.current(c).members) {
             long size = sizeOf(c, m);
-            n += file(c, m).exists() ? size : bytes(chunksGot(c, m, size));
+            n += complete(c, m) ? size : bytes(chunksGot(c, m, size));
         }
         return n;
     }
@@ -252,7 +258,7 @@ final class FirmwareDownload {
                 dir(context).mkdirs();
                 List<Member> plan = plan();
                 for (Member m : plan) {
-                    if (file(context, m.name).exists()) continue;
+                    if (complete(context, m.name)) continue;
                     fetch(m);
                     wait = 2;
                 }
@@ -345,6 +351,7 @@ final class FirmwareDownload {
         if (cdSize <= 0 || cdSize > (16 << 20)) throw new Failed("central directory of " + cdSize + " bytes", false);
         ByteBuffer cd = ByteBuffer.wrap(get(cdOffset, (int) cdSize)).order(ByteOrder.LITTLE_ENDIAN);
         List<Member> plan = new ArrayList<>();
+        Set<String> found = new HashSet<>();
         for (int p = 0; p + 46 <= cd.limit() && cd.getInt(p) == 0x02014b50; ) {
             Member m = new Member();
             m.method = cd.getShort(p + 10) & 0xffff;
@@ -368,14 +375,20 @@ final class FirmwareDownload {
             }
             for (int i = 0; i < device.members.length; i++)
                 if (device.members[i].equals(m.name) && (onlyMember == null || onlyMember.equals(m.name))) {
-                    if (m.compressedSize != device.sizes[i] || (m.method != 0 && m.method != 8))
+                    // Check before either download path. Only a matching 20F66 directory
+                    // entry may expand beyond the usual 256 MiB DEFLATE ceiling.
+                    boolean valid = device == Device.PHONE
+                            ? PhoneFirmware.matches(i, m.method, m.compressedSize, m.size, m.crc)
+                            : m.compressedSize == device.sizes[i] && (m.method == 0
+                                    ? m.size == m.compressedSize : m.method == 8 && m.size <= (256L << 20));
+                    if (!valid || !found.add(m.name))
                         throw new Failed(m.name + " is not as expected", false);
                     plan.add(m);
                 }
             p += 46 + nameLen + extraLen + commentLen;
         }
         int expected = onlyMember == null ? device.members.length : 1;
-        if (plan.size() != expected) throw new Failed("the archive lacks members iDroid needs", false);
+        if (plan.size() != expected) throw new Failed("the archive lacks required firmware members", false);
         // The smallest first: what goes wrong with the archive shows in seconds, not after gigabytes.
         java.util.Collections.sort(plan, (x, y) -> Long.compare(x.compressedSize, y.compressedSize));
         for (Member m : plan) {
@@ -400,7 +413,7 @@ final class FirmwareDownload {
 
     /**
      * Fetches and CRC-verifies one IPSW member into {@code dest} without touching
-     * {@link #status} or {@code files/firmware/}. Compressed bytes are saved to
+     * {@link #status} or {@code firmware/}. Compressed bytes are saved to
      * {@code dest + ".part"} so slow or interrupted transfers resume across attempts via HTTP
      * Range instead of restarting from byte 0. When {@code deadlineNanos != 0}, a watchdog
      * cancels active connections at expiry so blocking connects, metadata reads, and payload
@@ -443,8 +456,6 @@ final class FirmwareDownload {
             checkDeadline();
             if (stopped) throw new Stopped();
             Member m = plan(memberName).get(0);
-            if (m.method == 8 && m.size > (256L << 20))
-                throw new Failed("deflated member of " + m.size + " bytes", false);
             long have = part.isFile() ? part.length() : 0;
             if (have > m.compressedSize) {
                 part.delete();
@@ -522,8 +533,6 @@ final class FirmwareDownload {
     // ---- the members ----
 
     void fetch(Member m) throws IOException {
-        if (m.method == 8 && m.size > (256L << 20))
-            throw new Failed("deflated member of " + m.size + " bytes", false);
         File part = part(context, m.name), whole = file(context, m.name), list = chunks(context, m.name);
         long size = m.compressedSize;
         long[] got = chunksGot(context, m.name, size);
@@ -533,7 +542,10 @@ final class FirmwareDownload {
             list.delete();
         }
         long free = Setup.freeStorage(context);
-        if (!new File(Kernel.home(context), "setup-ignore-space").exists() && free < size - have + (256L << 20))
+        // Inflation streams to a second file. Both the compressed and expanded
+        // cryptex need to fit even after resuming a complete .part.
+        long needed = size - have + (m.method == 8 ? m.size : 0) + (256L << 20);
+        if (!new File(Kernel.home(context), "setup-ignore-space").exists() && free < needed)
             throw new Failed("not enough free storage", true);
         if (have < size) {
             List<Integer> todo = new ArrayList<>();

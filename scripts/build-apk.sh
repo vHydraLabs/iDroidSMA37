@@ -45,8 +45,11 @@ fi
 # The zip of the APK's entries; without it nothing can be added to base.apk.
 command -v zip >/dev/null || { echo "build-apk.sh: no zip: it packs the APK (install zip, or zip.exe on Windows)"; exit 1; }
 rm -rf "$O" && mkdir -p "$O/classes" "$O/hidden-classes" "$O/dex" "$O/gen"
-"$AAPT2" compile --dir app/res -o "$O/res.zip"
-"$AAPT2" link --debug-mode -o "$O/base.apk" -I "$JAR" --manifest app/AndroidManifest.xml --java "$O/gen" \
+# Keep the fork installable beside upstream. Relocate Java, manifest,
+# provider authorities, shortcuts and JNI exports together in the build tree.
+python3 scripts/stage-android.py "$O/app"
+"$AAPT2" compile --dir "$O/app/res" -o "$O/res.zip"
+"$AAPT2" link --debug-mode -o "$O/base.apk" -I "$JAR" --manifest "$O/app/AndroidManifest.xml" --java "$O/gen" \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" "$O/res.zip"
 if [ -d app/hidden-api ]; then
   javac --release 8 -Xlint:-options -cp "$JAR" -d "$O/hidden-classes" $(find app/hidden-api -name '*.java')
@@ -58,7 +61,7 @@ for rj in app/libs/runtime/*.jar; do
   [ -f "$rj" ] || continue
   JAVAC_CP="$JAVAC_CP:$rj"
 done
-javac --release 8 -Xlint:-options -cp "$JAVAC_CP" -d "$O/classes" $(find app/src "$O/gen" -name '*.java')
+javac --release 8 -Xlint:-options -cp "$JAVAC_CP" -d "$O/classes" $(find "$O/app/src" "$O/gen" -name '*.java')
 # d8 reads a file of its own arguments, which keeps the command line short: where the SDK's
 # wrapper is a batch file, the shell hands it to cmd.exe, which limits what a command line
 # may carry, and the app's classes are more than that.
@@ -85,7 +88,7 @@ cp build/android/ikernel "$O/lib/arm64-v8a/libikernel.so"
 # runs as the app's (tools/display-relay.c), a program named as a library so that it is unpacked.
 NDK="${ANDROID_NDK:-$SDK/ndk/29.0.14206865}"
 CC="$NDK/toolchains/llvm/prebuilt/$(ls "$NDK/toolchains/llvm/prebuilt" | head -1)/bin/aarch64-linux-android29-clang"
-"$CC" -O2 -Wall -Wextra -shared -fPIC -o "$O/lib/arm64-v8a/libidroidpanel.so" app/jni/display.c app/jni/video.c \
+"$CC" -O2 -Wall -Wextra -shared -fPIC -o "$O/lib/arm64-v8a/libidroidpanel.so" "$O/app/jni/display.c" "$O/app/jni/video.c" \
   -landroid -lnativewindow -llog -ldl
 "$CC" -O2 -Wall -Wextra -fPIE -pie -o "$O/lib/arm64-v8a/libidroidrelay.so" tools/display-relay.c
 (cd "$O" && zip -q base.apk lib/arm64-v8a/libikernel.so lib/arm64-v8a/libidroidpanel.so lib/arm64-v8a/libidroidrelay.so)

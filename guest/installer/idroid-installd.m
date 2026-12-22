@@ -937,9 +937,13 @@ static void repairDpkgStatusVirtualPackages(void) {
     [fixed addObject:line];
   }
   NSMutableString* out = [[fixed componentsJoinedByString:@"\n"] mutableCopy];
-  static NSString* const kPkgs[][3] = {
-      {@"firmware", @"27.2.1", @"Virtual iOS firmware version package"},
-      {@"cy+os.ios", @"27.2.1", @"Virtual iOS operating system package"},
+  // The phone and tablet have different system versions.
+  NSOperatingSystemVersion os = NSProcessInfo.processInfo.operatingSystemVersion;
+  NSString* version = [NSString stringWithFormat:@"%ld.%ld", (long)os.majorVersion, (long)os.minorVersion];
+  if (os.patchVersion) version = [version stringByAppendingFormat:@".%ld", (long)os.patchVersion];
+  NSString* const kPkgs[][3] = {
+      {@"firmware", version, @"Virtual iOS firmware version package"},
+      {@"cy+os.ios", version, @"Virtual iOS operating system package"},
       {@"cy+cpu.arm64", @"0", @"Virtual arm64 CPU architecture package"},
       {@"org.swift.libswift", @"5.0", @"Virtual Swift runtime package"},
       {@"libkrw0-plugin", @"1.0", @"Virtual libkrw plugin placeholder"},

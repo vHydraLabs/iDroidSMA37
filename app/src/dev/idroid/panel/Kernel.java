@@ -61,14 +61,14 @@ final class Kernel {
 
     private Kernel() { }
 
-    /** The directory of the device the app is now (Device): files/ for the phone. */
+    /** The directory of the device the app is now (Device): files/20F66/ for the phone. */
     static File home(Context c) {
         return Device.current(c).home(c);
     }
 
     /** Is the firmware's root file system in place (scripts/demo.sh puts it there)? */
     static boolean hasFirmware(Context c) {
-        return new File(home(c), "root/sbin/launchd").exists();
+        return Device.current(c).installed(c);
     }
 
     /** Boots iOS unless it is running already (from this or an earlier app process). */

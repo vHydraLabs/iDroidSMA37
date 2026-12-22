@@ -241,8 +241,8 @@ final class SileoBootstrap {
         String txt = repaired.toString();
 
         String[][] pkgs = {
-            {"firmware", "27.2.1", "Virtual iOS firmware version package"},
-            {"cy+os.ios", "27.2.1", "Virtual iOS operating system package"},
+            {"firmware", PhoneFirmware.VERSION, "Virtual iOS firmware version package"},
+            {"cy+os.ios", PhoneFirmware.VERSION, "Virtual iOS operating system package"},
             {"cy+cpu.arm64", "0", "Virtual arm64 CPU architecture package"},
             {"org.swift.libswift", "5.0", "Virtual Swift runtime package"},
             {"libkrw0-plugin", "1.0", "Virtual libkrw plugin placeholder"},

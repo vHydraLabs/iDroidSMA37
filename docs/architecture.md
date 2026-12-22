@@ -53,15 +53,15 @@ preparation step, compiled both as `libfwprep.so` for the Android app and as a h
 
 1. **Firmware download / import (`SetupActivity`, `FirmwareDownload.java`).** The app
    downloads the IPSW members it needs (the device tree, the System volume, the OS cryptex
-   and the small App cryptex — ~11 GB) from Apple's CDN via HTTP byte ranges, resumable and verified against
-   the ZIP's CRCs, into `files/firmware/` (or reads them directly from a local IPSW on the
-   phone).
-2. **Unpacking (`fwprep install`).** Reads the APFS images directly out of the AEA archives
-   (using the key from the URL Apple embeds in them) and unpacks the System volume and OS
-   cryptex into the root directory, and the App cryptex (Safari's settings pane and its
-   daemons) where `System/Cryptexes/App` points. The AEA reader passes authenticated plaintext buffers
-   directly to its cache. It recycles an evicted buffer only after the last reader has
-   finished copying from it. The APFS reader keeps parsed nodes with their validated
+   and the small App cryptex, 6.35 GB in total) from Apple's CDN via HTTP byte ranges.
+   The Android client checks the ZIP64 directory, method, lengths and CRC against
+   `PhoneFirmware.java`. Local imports verify the 20F66 IPSW's SHA-256.
+2. **Unpacking (`fwprep install`).** The 16.5 System volume is an APFS partition in
+   a compressed UDIF image stored directly in the ZIP. The two cryptexes are DEFLATE
+   streams. Each is expanded to disk in bounded buffers for random access. The installer
+   checks the System version and build before unpacking and the phone cache UUID before
+   preparing the Data volume. Other device profiles still use AEA archives.
+   The APFS reader keeps parsed nodes with their validated
    blocks and inflates complete zlib chunks directly into the worker's output buffer.
    One walker creates parent directories. Workers create
    empty directories and unpack files, writing each inode once before linking or copying
@@ -70,7 +70,9 @@ preparation step, compiled both as `libfwprep.so` for the Android app and as a h
 3. **Shared cache (`fwprep cache`).** During installation, each worker rebases a subcache
    at slide 0 and rewrites thread-pointer accesses and ISA compatibility instructions
    (`-ldar`, `-nopauth`, `-nolse2`) as soon as it finishes writing that file. This avoids reading
-   several GB back from storage. The cache step then uses the main file's UUID to select
+   several GB back from storage. The 20F66 cache uses slide info v3 and 44 subcaches.
+   The loader checks each UUID against the main file and writes the dyld v0 dynamic region.
+   The fixed addresses from 24B156 do not apply to 20F66. The cache step then uses the main file's UUID to select
    and apply the patches defined in `tools/fwprep/cache.go`. The standalone `fwprep cache`
    still does all of this on an extracted directory. Each executable mapping's
    `idroid-tsd-<address>` file identifies the original `TPIDRRO_EL0` reads by address
@@ -189,7 +191,7 @@ benchmarking, and [docs/gpu/README.md](gpu/README.md) for driver workaround deep
 
 ## The Android app (`app/`)
 
-`app/` (package `dev.idroid.panel`, plain Java + JNI, built without Gradle via
+`app/` (package `dev.vhydra.a37`, plain Java + JNI, built without Gradle via
 `scripts/build-apk.sh`):
 
 - **Display & input (`PanelView.java`, `DisplayLink.java`, `PanelLink.java`, `OrientationLockSync.java`).** Shows the
@@ -714,7 +716,7 @@ and malformed names. A standalone guest does not run the system daemons.
 | `guest/panel/` | Core Motion plugin that publishes Android sensor samples to iOS (`idroid-sensors.dylib`, `scripts/build-installer.sh`) |
 | `guest/share/` | IPA share sheet, Install app, and read-only Android folder in Files (`scripts/build-installer.sh`) |
 | `gpu/` | hardware rendering: `gpu-host`, patches to `reims-vgpu` and `metal2vulkan`, Metal bundle compat stubs, device records, tests & perf scripts ([gpu/README.md](../gpu/README.md)) |
-| `app/` | the Android app (`dev.idroid.panel`, plain Java + JNI) |
+| `app/` | the Android app (`dev.vhydra.a37`, plain Java + JNI) |
 | `scripts/` | build, run, boot, demo, test, and symbolication scripts; `device.sh` defines `IDROID_TARGET` (`shell`, `app` or `local`) |
 | `tests/guest/` | self-checking test programs that run as iOS processes (built with the iOS SDK, `arm64e`) |
 | `tests/host/` | tests of `ikernel`'s own parts, run on the device |

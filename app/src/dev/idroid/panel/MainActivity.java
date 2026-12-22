@@ -1293,7 +1293,7 @@ public final class MainActivity extends Activity {
      * A boot that ends after it started: ikernel is up, then its first process, launchd, exits
      * (a guest process trapped, a daemon crash-looped until the system gave up) and the panel
      * never answers. The panel used to keep the boot screen, and the reason stayed in
-     * files/ikernel.log, where only adb found it. This watches the system this app process
+     * the guest’s ikernel.log, where only adb found it. This watches the system this app process
      * started for five minutes and, when it ends, says so with the log's last word on it
      * (Kernel.why: the guest process and its signal, launchd's status).
      */
@@ -1323,7 +1323,8 @@ public final class MainActivity extends Activity {
                     if (a != null) a.panel.showFailure(
                             Device.current(app).words(a.getString(R.string.status_failed)).toString(),
                             phantom ? a.getString(R.string.status_failed_phantom)
-                                    : why != null ? why : a.getString(R.string.status_failed_detail));
+                                    : why != null ? why : a.getString(R.string.status_failed_detail,
+                                            "files/" + Kernel.home(app).getName() + "/ikernel.log"));
                 });
                 return;
             }

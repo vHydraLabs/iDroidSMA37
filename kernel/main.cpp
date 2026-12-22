@@ -258,6 +258,10 @@ int main(int argc, char** argv) {
   threads::qos_nice_init();
   if (scratch) path::set_shm_parent(scratch);
   path::set_root(root);
+  if (identity::phone() && !loader::check_phone_cache()) {
+    logf("ikernel: this phone needs the iPhone14,7 iOS 16.5 (20F66) shared cache");
+    return 2;
+  }
   if (bluetooth::socket_path) {
     // Keep the idle VM fallback for other roots or a developer's own transport.
     const auto& model = identity::get();
@@ -392,6 +396,18 @@ int main(int argc, char** argv) {
   iokit::init_input();
   // A GPU device recorded on a host: the accelerator Metal finds answers for it.
   if (gpu_host ? !gpu::use_host(gpu_host) : gpu_record && !gpu::use_record(gpu_record)) exit(2);
+  // QuartzCore in 20F66 has a native software-rendering switch. Use it
+  // when there is no Metal device instead of the 24B156 compositor patches.
+  if (identity::phone() && !gpu::present() && proc::g_nguest_env < 16) {
+    bool overridden = false;
+    for (int j = 0; j < proc::g_nguest_env; ++j)
+      if (!strncmp(proc::g_guest_env[j], "CA_NO_ACCEL=", sizeof("CA_NO_ACCEL=") - 1))
+        overridden = true;
+    if (!overridden) {
+      proc::g_guest_env_all[proc::g_nguest_env] = true;
+      proc::g_guest_env[proc::g_nguest_env++] = "CA_NO_ACCEL=1";
+    }
+  }
   // A boot: CoreVideo's rows at the alignment IOSurface's are, before cfprefsd starts.
   if (first_pid == 1) gpu::write_corevideo_alignment();
   vm::reserve_all();

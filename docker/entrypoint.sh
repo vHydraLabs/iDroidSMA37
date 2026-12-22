@@ -6,6 +6,14 @@ DATA="${IDROID_DATA:-/data}"
 DEVICE="${IDROID_DEVICE:-iPhone14,7}"
 FW_DIR="$DATA/firmware"
 ROOT_DIR="$DATA/root"
+# Do not reuse or overwrite a volume prepared by the upstream image.
+if [ "$DEVICE" = "iPhone14,7" ]; then
+  ROOT_DIR="$DATA/20F66/root"
+  if [ -f "$ROOT_DIR/.system-volume" ] && ! grep -qx 20F66 "$ROOT_DIR/.system-volume"; then
+    echo "[idroid] expected iOS 16.5 (20F66) in $ROOT_DIR" >&2
+    exit 1
+  fi
+fi
 PANEL_PORT="${IDROID_PANEL_PORT:-27042}"
 WEB_PORT="${IDROID_WEB_PORT:-8080}"
 REFRESH="${IDROID_REFRESH:-60}"

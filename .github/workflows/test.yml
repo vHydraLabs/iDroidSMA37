@@ -57,7 +57,7 @@ permissions:
 env:
   NDK_VERSION: 29.0.14206865
   XCODE_VERSION: "27.2"
-  IPSW_URL: https://updates.cdn-apple.com/2026FallFCS/c88fcdd7-5c0b-4f57-81f3-42fc081327fc/iPhone14,7_27.2.1_24B156_Restore.ipsw
+  IPSW_URL: https://updates.cdn-apple.com/2023SpringFCS/fullrestores/032-85186/492CE2DB-EEE7-4294-939F-2E9C5CB3A9DF/iPhone14,7_16.5_20F66_Restore.ipsw
 
 jobs:
   plan:
@@ -184,6 +184,7 @@ jobs:
         run: |
           mkdir -p build/host/java-classes
           javac --release 8 -encoding UTF-8 -Xlint:all -Xlint:-options -d build/host/java-classes \
+            app/src/dev/idroid/panel/PhoneFirmware.java tests/android/PhoneFirmwareTest.java \
             app/src/dev/idroid/panel/PhoneDisplay.java tests/android/PhoneDisplayTest.java \
             app/src/dev/idroid/panel/RealPath.java \
             app/src/dev/idroid/panel/SileoBootstrap.java app/src/dev/idroid/panel/SileoDownload.java \
@@ -231,7 +232,7 @@ jobs:
             app/src/dev/idroid/panel/ThermalSnapshot.java tests/android/ThermalSnapshotTest.java \
             app/src/dev/idroid/panel/NetworkSummary.java tests/host/NetworkSummaryTest.java \
             app/src/dev/idroid/panel/PhantomGuide.java tests/android/PhantomGuideTest.java
-          for cls in SileoBootstrapTest PhoneDisplayTest PosterCacheTest IconCacheTest MacDesktopTest ScrollPacingTest MacKeyMapTest \
+          for cls in SileoBootstrapTest PhoneFirmwareTest PhoneDisplayTest PosterCacheTest IconCacheTest MacDesktopTest ScrollPacingTest MacKeyMapTest \
                      ExternalTrackpadTest AvcProtocolTest BluetoothDiscoveryTest BluetoothAttributesTest \
                      BluetoothSinkTest TorchLinkTest FirmwareChunkLogTest \
                      FirmwareConnectionsTest IpaSpaceTest IpaPayloadTest \
@@ -537,7 +538,7 @@ jobs:
           key: ${{ needs.guest-kept.outputs.key }}
       - name: Room for the firmware
         run: |
-          # The IPSW (11.4 GB) and the root made of it (22 GB) are there together.
+          # The IPSW (6.8 GB) and the extracted root are there together.
           df -h /
           mkdir -p "$IDROID_LOCAL_DIR"
           [ "$(df --output=avail -BG "$IDROID_LOCAL_DIR" | tail -1 | tr -dc 0-9)" -ge 40 ]
@@ -572,8 +573,14 @@ jobs:
           time IDROID_PREPARE=skip scripts/test-guest.sh --no-host
       - name: Wallpaper preview and ABI tests
         run: |
-          # This job pins the iPhone cache. A missing overlay must fail the test.
-          test -s "$IDROID_LOCAL_DIR/root/private/preboot/Cryptexes/OS/System/Library/Caches/com.apple.dyld/idroid-cpu"
+          # Only the 20F66 cache is valid. Never load a 24B156 CPU overlay.
+          grep -qx 20F66 "$IDROID_LOCAL_DIR/root/.system-volume"
+          cache="$IDROID_LOCAL_DIR/root/private/preboot/Cryptexes/OS/System/Library/Caches/com.apple.dyld"
+          if [ ! -f "$cache/dyld_shared_cache_arm64e" ]; then
+            cache="$IDROID_LOCAL_DIR/root/private/preboot/Cryptexes/OS/System/Library/dyld"
+          fi
+          test -s "$cache/dyld_shared_cache_arm64e.44.dyldlinkedit"
+          test -s "$cache/idroid-tsd-180000000"
           POSTER_SCRATCH="$RUNNER_TEMP/poster-scratch"
           mkdir -p "$POSTER_SCRATCH"
           "$IDROID_LOCAL_DIR/ikernel" --root "$IDROID_LOCAL_DIR/root" --scratch "$POSTER_SCRATCH" \

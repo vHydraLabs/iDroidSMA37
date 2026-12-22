@@ -32,7 +32,7 @@
     <!-- iOS's haptics (HapticLink). -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Where the phone is, for iOS's Location Services (LocationLink), while iDroid is in
+    <!-- Where the phone is, for iOS's Location Services (LocationLink), while Hydra 16 is in
          front: asked at the first start, never in the background. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -44,7 +44,7 @@
 
     <application
         android:name=".IdroidApp"
-        android:label="iDroid"
+        android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:extractNativeLibs="true"
@@ -115,7 +115,7 @@
             android:name=".DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-        <!-- IPA files shared to iDroid or opened with it: installed in iOS (Installer).
+        <!-- IPA files shared to Hydra 16 or opened with it: installed in iOS (Installer).
              File managers give IPA files whatever type they like; these are the ones seen,
              and the activity looks at the name (Installer at the contents). -->
         <activity

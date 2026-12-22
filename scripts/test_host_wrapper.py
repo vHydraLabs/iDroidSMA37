@@ -18,6 +18,7 @@ TEST_HOST_SH = REPO_ROOT / "scripts" / "test-host.sh"
 
 EXPECTED_HOST_ORDER = [
     "machotest",
+    "phonecachetest",
     "loaderheadertest",
     "pathtest",
     "credtest",
@@ -204,7 +205,7 @@ class HostWrapperTest(unittest.TestCase):
 
     def test_missing_prebuilt_uses_native_fallback(self):
         root, log_path = self.make_workspace()
-        for name in ("memobjsparsetest", "tsdtest", "workqtest"):
+        for name in ("phonecachetest", "memobjsparsetest", "tsdtest", "workqtest"):
             (root / "build" / "host" / name).unlink()
         # The workqtest fallback links objects from the caller's temporary directory.
         tmpdir = root / "Build Temp"

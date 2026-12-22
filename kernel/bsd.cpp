@@ -68,6 +68,7 @@
 #include "memobj.h"
 #include "open_guard.h"
 #include "path.h"
+#include "pthread_registration.h"
 #include "rlimit.h"
 #include "sandbox.h"
 #include "shm.h"
@@ -3971,6 +3972,7 @@ Sys bsd(Ctx& c, int n, const uint64_t* a) {
     case B_sysctl: return sysctl(c, a);
     case B_sysctlbyname: return sysctlbyname(c, a);
     case B_bsdthread_register: {
+      if (a[3] && a[4] >= 56 && !vm::range_in_guest(a[3], 56)) return Sys::fail(d::EFAULT_);
       threads::g_reg.thread_start = a[0];
       threads::g_reg.wqthread = a[1];
       threads::g_reg.pthread_size = a[2];
@@ -3989,10 +3991,8 @@ Sys bsd(Ctx& c, int n, const uint64_t* a) {
         // QOS_CLASS_DEFAULT, never unspecified).
         const bool app = proc::spawned_as_app();
         uint64_t main_qos = 1u << (8 + (app ? 6 : 4) - 1) | 0xff, hint = 0x16f000000ull;
-        memcpy(data + 16, &main_qos, 8);
-        memcpy(data + 40, &hint, 8);   // stack_addr_hint
         uint32_t policy = 0x100 | 0;   // ulock-based mutexes, first-fit
-        memcpy(data + 48, &policy, 4);
+        threads::registration_reply(data, identity::phone(), main_qos, hint, policy);
         // An app's main thread draws its frames: the GPU's host gives it the frame's
         // performance hint (gpu.h).
         if (app) gpu::frame_thread();

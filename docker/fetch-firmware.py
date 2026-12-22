@@ -7,6 +7,7 @@ inside a headless Linux Docker container without downloading unneeded IPSW paylo
 """
 
 import argparse
+import contextlib
 import os
 import re
 import struct
@@ -17,19 +18,20 @@ import zlib
 
 CONTENT_RANGE_RE = re.compile(r"^bytes (\d+)-(\d+)/(\d+|\*)$")
 
+# Each member has its (ZIP size, unpacked size) from the IPSW central directory.
 DEVICES = {
     "iPhone14,7": {
-        "name": "iPhone 14 (iOS 27.2.1 / 24B156)",
+        "name": "iPhone 14 (iOS 16.5 / 20F66)",
         "url": (
-            "https://updates.cdn-apple.com/2026FallFCS/"
-            "c88fcdd7-5c0b-4f57-81f3-42fc081327fc/"
-            "iPhone14,7_27.2.1_24B156_Restore.ipsw"
+            "https://updates.cdn-apple.com/2023SpringFCS/fullrestores/032-85186/"
+            "492CE2DB-EEE7-4294-939F-2E9C5CB3A9DF/"
+            "iPhone14,7_16.5_20F66_Restore.ipsw"
         ),
         "members": {
-            "Firmware/all_flash/DeviceTree.d27ap.im4p": 51588,
-            "141-08824-252.dmg": 8965061,
-            "141-09773-235.dmg.aea": 2415919104,
-            "141-10327-223.dmg.aea": 8388608000,
+            "Firmware/all_flash/DeviceTree.d27ap.im4p": (49770, 49750),
+            "096-03536-083.dmg": (2379179, 10485760),
+            "096-03596-078.dmg": (1123282622, 2902458368),
+            "096-03698-076.dmg": (5227222637, 5227222637),
         },
     },
     "Watch7,1": {
@@ -40,8 +42,8 @@ DEVICES = {
             "Watch7,1_27.2_24S118_Restore.ipsw"
         ),
         "members": {
-            "Firmware/all_flash/DeviceTree.n207sap.im4p": 39628,
-            "141-08453-168.dmg.aea": 5033164800,
+            "Firmware/all_flash/DeviceTree.n207sap.im4p": (39628, 39613),
+            "141-08453-168.dmg.aea": (5033164800, 5033164800),
         },
     },
 }
@@ -98,7 +100,7 @@ def http_range(url: str, start: int, end: int | None = None, tail: int | None = 
         return bytes(buf)
 
 
-def parse_zip_plan(url: str, expected_members: dict[str, int]) -> list[dict]:
+def parse_zip_plan(url: str, expected_members: dict[str, tuple[int, int]]) -> list[dict]:
     tail = http_range(url, 0, tail=65536)
     eocd = tail.rfind(b"PK\x05\x06")
     if eocd < 0 or eocd + 22 > len(tail):
@@ -145,8 +147,8 @@ def parse_zip_plan(url: str, expected_members: dict[str, int]) -> list[dict]:
             ep += 4 + esz
 
         if name in expected_members:
-            if csize != expected_members[name] or method not in (0, 8):
-                raise RuntimeError(f"unexpected member metadata for {name}: csize={csize} method={method}")
+            if (csize, usize) != expected_members[name] or method not in (0, 8) or (method == 0 and csize != usize):
+                raise RuntimeError(f"unexpected member metadata for {name}: csize={csize} usize={usize} method={method}")
             plan.append(
                 {
                     "name": name,
@@ -160,8 +162,10 @@ def parse_zip_plan(url: str, expected_members: dict[str, int]) -> list[dict]:
             )
         pos += 46 + nlen + elen + clen
 
-    if len(plan) != len(expected_members):
-        found = {m["name"] for m in plan}
+    found = {m["name"] for m in plan}
+    if len(found) != len(plan):
+        raise RuntimeError("duplicate firmware member in archive")
+    if len(found) != len(expected_members):
         missing = set(expected_members) - found
         raise RuntimeError(f"archive missing expected members: {missing}")
 
@@ -186,11 +190,38 @@ def file_crc32(path: str) -> int:
     return crc & 0xFFFFFFFF
 
 
+def inflate_member(part: str, whole: str, m: dict) -> None:
+    """Bound both input and output buffers for the 2.9 GB iOS 16 OS cryptex."""
+    scratch = part + ".inflated"
+    inflater = zlib.decompressobj(-zlib.MAX_WBITS)
+    size = crc = 0
+    try:
+        with open(part, "rb") as src, open(scratch, "wb") as dst:
+            while not inflater.eof:
+                buf = inflater.unconsumed_tail or src.read(1 << 20)
+                data = inflater.decompress(buf, 1 << 20)
+                size += len(data)
+                if size > m["usize"] or (not buf and not data):
+                    raise RuntimeError(f"{m['basename']}: invalid deflate stream length")
+                crc = zlib.crc32(data, crc)
+                dst.write(data)
+            if inflater.unused_data or src.read(1) or size != m["usize"] or crc != m["crc"]:
+                raise RuntimeError(f"{m['basename']}: CRC/size mismatch after inflate")
+        os.replace(scratch, whole)
+    except (zlib.error, RuntimeError):
+        os.remove(part)
+        raise
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(scratch)
+    os.remove(part)
+
+
 def fetch_member(url: str, out_dir: str, m: dict) -> None:
     whole = os.path.join(out_dir, m["basename"])
     part = whole + ".part"
     if os.path.exists(whole):
-        if os.path.getsize(whole) == m["usize"]:
+        if os.path.getsize(whole) == m["usize"] and file_crc32(whole) == m["crc"]:
             print(f"[fetch] already present: {m['basename']} ({m['usize']:,} bytes)", flush=True)
             return
         os.remove(whole)
@@ -257,21 +288,14 @@ def fetch_member(url: str, out_dir: str, m: dict) -> None:
 
     print(f"[fetch] verifying CRC32 of {m['basename']}...", flush=True)
     if m["method"] == 8:
-        with open(part, "rb") as f:
-            raw = f.read()
-        data = zlib.decompress(raw, -zlib.MAX_WBITS)
-        if len(data) != m["usize"] or (zlib.crc32(data) & 0xFFFFFFFF) != m["crc"]:
-            os.remove(part)
-            raise RuntimeError(f"{m['basename']}: CRC/size mismatch after inflate")
-        with open(part, "wb") as f:
-            f.write(data)
+        inflate_member(part, whole, m)
     else:
         got_crc = file_crc32(part)
         if got_crc != m["crc"]:
             os.remove(part)
             raise RuntimeError(f"{m['basename']}: CRC mismatch (got {got_crc:#x}, want {m['crc']:#x})")
 
-    os.replace(part, whole)
+        os.replace(part, whole)
     print(f"[fetch] ready: {m['basename']}", flush=True)
 
 

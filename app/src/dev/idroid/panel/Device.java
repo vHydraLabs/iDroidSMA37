@@ -11,25 +11,16 @@ import java.nio.file.Files;
 
 /**
  * Each device has its own firmware (tools/fwprep/install.go lists the same members).
- * The iPhone uses files/ itself. Apple Watch, iPad and Mac use files/watch/, files/pad/
- * and files/mac/ respectively. The guide's welcome step or Settings selects one device at
- * a time and records its model in files/device, absent for the phone.
+ * Keep the iPhone in its own build directory. An older iPhone installation at files/root,
+ * its data, and its partial downloads under files/firmware are left untouched.
+ * The guide or Settings records the selected model in files/device, absent for the phone.
  */
 enum Device {
-    PHONE("iPhone14,7", "iPhone 14", "iPhone", "iOS", "27.2.1", "24B156", null,
-            "https://updates.cdn-apple.com/2026FallFCS/c88fcdd7-5c0b-4f57-81f3-42fc081327fc/"
-                    + "iPhone14,7_27.2.1_24B156_Restore.ipsw",
-            11435790353L,
-            new String[] {
-                    "Firmware/all_flash/DeviceTree.d27ap.im4p",
-                    "141-08824-252.dmg",
-                    "141-09773-235.dmg.aea",
-                    "141-10327-223.dmg.aea"
-            },
-            // The App cryptex (141-08824-252.dmg) inflates to 16777216 bytes.
-            new long[] {51588L, 8965061L, 2415919104L, 8388608000L},
-            new long[] {14_487_942_246L, 6_388_701_698L, 10_000_000L, 10_000_000L, 300_000_000L},
-            50_000_000_000L, 1170f / 2532f, 1170),
+    PHONE(PhoneFirmware.MODEL, "iPhone 14", "iPhone", "iOS", PhoneFirmware.VERSION, PhoneFirmware.BUILD,
+            PhoneFirmware.BUILD, PhoneFirmware.URL, PhoneFirmware.IPSW_SIZE,
+            PhoneFirmware.MEMBERS, PhoneFirmware.PACKED,
+            new long[] {11_000_000_000L, 2_500_000_000L, 10_000_000L, 10_000_000L, 300_000_000L},
+            30_000_000_000L, 1170f / 2532f, 1170),
     /** Apple Watch Series 9, 41 mm. Its firmware has no OS cryptex: the shared cache is on the System volume. */
     WATCH("Watch7,1", "Apple Watch Series 9", "Apple Watch", "watchOS", "27.2", "24S118", "watch",
             "https://updates.cdn-apple.com/2026FallFCS/fullrestores/142-48899/8300757E-0764-4393-ACB8-F3B486BF7D19/"
@@ -40,8 +31,7 @@ enum Device {
             new long[] {11_201_016_522L, 0L, 10_000_000L, 10_000_000L, 300_000_000L},
             24_000_000_000L, 352f / 430f, 352),
     /**
-     * iPad mini (6th generation), Wi-Fi: the phone's chip (A15) and the phone's build of the
-     * system, as iPadOS. Its firmware is laid out as the phone's is, OS cryptex and all.
+     * iPad mini (6th generation), Wi-Fi: A15. Its iPadOS firmware uses AEA images.
      */
     PAD("iPad14,1", "iPad mini (6th generation)", "iPad", "iPadOS", "27.2.1", "24B156", "pad",
             "https://updates.cdn-apple.com/2026FallFCS/3817acb0-03ca-45b0-9e74-e37622c5d7a6/"
@@ -54,7 +44,6 @@ enum Device {
                     "141-10472-224.dmg.aea"
             },
             // The ZIP stores 40094 bytes for the tree. fwprep checks its 40079 bytes after inflation.
-            // The App cryptex is the phone's image, stored in 8965061 bytes here too.
             new long[] {40094L, 8965061L, 2415919104L, 8053063680L},
             new long[] {14_487_942_246L, 6_388_701_698L, 10_000_000L, 10_000_000L, 300_000_000L},
             50_000_000_000L, 1488f / 2266f, 1488),
@@ -76,7 +65,7 @@ enum Device {
 
     /** The model, as fwprep's `-device` takes it, and what the guide calls the device and its system. */
     final String model, name, kind, system, version, build;
-    private final String subdirectory;  // of files/, or null for files/ itself
+    private final String subdirectory;  // of files/
     final String ipswUrl;
     final long ipswSize;
     /** The IPSW's members the app downloads, the device tree first, with their sizes in the archive. */
@@ -84,7 +73,7 @@ enum Device {
     final long[] sizes;
     /**
      * FirmwareInstall's weights in step order (system, cryptex, cache, registry, data).
-     * The cryptex estimate uses the phone's bytes written, excluding dyld symbols and atlas.
+     * The system and cryptex weights are estimates of bytes written, excluding dyld symbols and atlas.
      * Unpacking now includes rebasing. Only the final patches remain in the cache step.
      */
     final long[] installWeights;
@@ -141,13 +130,14 @@ enum Device {
 
     /** The App cryptex member name in the IPSW, or null when the firmware has none. */
     String appCryptex() {
+        // Every phone image is a .dmg, so its suffix cannot identify the App cryptex.
+        if (this == PHONE) return PhoneFirmware.APP;
         for (String m : members) if (m.endsWith(".dmg")) return m;
         return null;
     }
 
     /** Where this device's root, firmware and logs are. */
     File home(Context c) {
-        if (subdirectory == null) return c.getFilesDir();
         File d = new File(c.getFilesDir(), subdirectory);
         d.mkdirs();
         return d;
@@ -163,8 +153,9 @@ enum Device {
 
     /** Whether this device's firmware is installed (Kernel.hasFirmware, for any device; makes no directory). */
     boolean installed(Context c) {
-        File home = subdirectory == null ? c.getFilesDir() : new File(c.getFilesDir(), subdirectory);
-        return new File(home, "root/sbin/launchd").exists();
+        File home = new File(c.getFilesDir(), subdirectory);
+        File root = new File(home, "root");
+        return new File(root, "sbin/launchd").isFile() && (this != PHONE || PhoneFirmware.ready(root));
     }
 
     /** Resolve the same physical panel for the settings preview and both guest renderers. */

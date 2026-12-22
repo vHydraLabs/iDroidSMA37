@@ -29,8 +29,8 @@ import (
 // signed pointer is the plain pointer. This does once, in place, what the kernel and dyld
 // would do at every boot:
 //
-//   - applies slide info v5 with slide 0: every chained rebase becomes the raw pointer
-//     (regular: value_add + offset | high8 << 56; auth: value_add + offset, no signature);
+//   - applies slide info v3 (iOS 16) or v5 with slide 0, resolving each chained
+//     rebase to the pointer ikernel will map;
 //   - rewrites `mrs xN, tpidrro_el0` to `mov xN, x18` in executable mappings (Linux keeps
 //     TPIDRRO_EL0 at zero; ikernel keeps the guest's thread pointer in x18, which Apple's
 //     ABI leaves to the platform). Keep the original instruction sites for ikernel,
@@ -450,16 +450,19 @@ func plainMappings(b []byte) ([]mapping, error) {
 	return out, nil
 }
 
-func applySlideV5(b []byte, m mapping) (int, error) {
-	if m.sfoff > uint64(len(b)) {
+// v3 and v5 share their header and page starts (byte offsets). The pointer
+// fields differ: see dyld_cache_slide_pointer3 and dyld_cache_slide_pointer5
+// in Apple's dyld_cache_format.h. Chain deltas count 8-byte words in both.
+func applySlide(b []byte, m mapping) (int, error) {
+	if !m.inFile(b) || m.sfsize == 0 {
 		return 0, fmt.Errorf("slide info out of range (mapping at %#x)", m.addr)
 	}
-	s := b[m.sfoff:]
+	s := b[m.sfoff : m.sfoff+m.sfsize]
 	if len(s) < 24 {
 		return 0, fmt.Errorf("short slide info (mapping at %#x)", m.addr)
 	}
 	version, pageSize, count := le.Uint32(s), le.Uint32(s[4:]), le.Uint32(s[8:])
-	if version != 5 {
+	if version != 3 && version != 5 {
 		return 0, fmt.Errorf("slide info v%d not handled (mapping at %#x)", version, m.addr)
 	}
 	if uint64(count)*2+24 > uint64(len(s)) {
@@ -475,33 +478,40 @@ func applySlideV5(b []byte, m mapping) (int, error) {
 		if start == pageAttrNoRebase {
 			continue
 		}
-		if uint64(page) > m.size/uint64(pageSize) {
+		pageOffset := uint64(page) * uint64(pageSize)
+		if pageOffset >= m.size {
 			return fixed, fmt.Errorf("rebase page out of range (mapping at %#x)", m.addr)
 		}
-		offset := uint64(page)*uint64(pageSize) + uint64(start)
-		if offset > m.size || m.size-offset < 8 {
+		limit := min(pageOffset+uint64(pageSize), m.size)
+		offset := pageOffset + uint64(start)
+		if offset > limit || limit-offset < 8 {
 			return fixed, fmt.Errorf("rebase chain out of range (mapping at %#x)", m.addr)
 		}
 		loc := m.foff + offset
-		if loc > uint64(len(b)) || uint64(len(b))-loc < 8 {
-			return fixed, fmt.Errorf("rebase chain out of range (mapping at %#x)", m.addr)
-		}
 		for {
 			raw := le.Uint64(b[loc:])
-			target := raw & (1<<34 - 1)
-			next := (raw >> 52) & 0x7FF
-			var value uint64
-			if raw>>63 != 0 {
-				value = valueAdd + target
+			var value, next uint64
+			if version == 3 {
+				next = (raw >> 51) & 0x7ff
+				if raw>>63 != 0 {
+					value = valueAdd + uint64(uint32(raw))
+				} else {
+					// Plain v3 pointers already contain an absolute address.
+					value = raw&(1<<43-1) | ((raw>>43)&0xff)<<56
+				}
 			} else {
-				value = (valueAdd + target) | ((raw>>34)&0xFF)<<56
+				next = (raw >> 52) & 0x7ff
+				value = valueAdd + (raw & (1<<34 - 1))
+				if raw>>63 == 0 {
+					value |= ((raw >> 34) & 0xff) << 56
+				}
 			}
 			le.PutUint64(b[loc:], value)
 			fixed++
 			if next == 0 {
 				break
 			}
-			if next > (m.size-offset-8)/8 {
+			if next > (limit-offset-8)/8 {
 				return fixed, fmt.Errorf("rebase chain out of range (mapping at %#x)", m.addr)
 			}
 			offset += next * 8
@@ -838,8 +848,10 @@ var macCodePatches = []codePatch{
 	{addr: macNativeGlyphAddr, sum: "e10ae31aa3d6786c60df39869a99d9d07b89b7a79a6041fd6940598a83edd1a0", words: []uint32{0x5280001A}},
 }
 
-// The patches of the caches that have their own, by the UUID in the main file's header;
-// every other cache gets codePatches, which fail on a cache they were not made for.
+// The UUID of the main cache on iPhone14,7 with iOS 16.5 (20F66).
+const ios16CacheUUID = "b62e67fd301a30688f8ab55fabef67e4"
+
+// Addresses are specific to each cache. Unknown caches get no fixed-address patches.
 var patchesByCache = map[string][]codePatch{
 	"5d2c3c24243038ad87c8de1e45cab89c": watchCodePatches,
 	"c208f2eb29b03d9eba5645fd90e37b16": macCodePatches,
@@ -853,12 +865,7 @@ var restoreForGPUByCache = map[string]bool{
 
 // selectCodePatches chooses the patches for the cache in dir, for the calls that follow.
 func selectCodePatches(dir string) {
-	activePatches = nil // those for the iPhone's cache alone only once it is known to be that
-	for _, p := range codePatches {
-		if !p.phone {
-			activePatches = append(activePatches, p)
-		}
-	}
+	activePatches = nil
 	replaced.Lock()
 	replaced.uuid, replaced.words = "", map[uint64]uint32{}
 	replaced.Unlock()
@@ -876,7 +883,7 @@ func selectCodePatches(dir string) {
 		activePatches = codePatches
 	} else if id == padCacheUUID {
 		for _, p := range codePatches {
-			if p.phone && p.alsoPad {
+			if !p.phone || p.alsoPad {
 				activePatches = append(activePatches, p)
 			}
 		}
@@ -1112,7 +1119,7 @@ func checkCPUCode(path string, p codePatch) error {
 	return fmt.Errorf("%s: unexpected CPU patch target at %#x", filepath.Base(path), p.addr)
 }
 
-var activePatches = codePatches
+var activePatches []codePatch
 
 // applyCodePatches makes the code patches in b. The patches that are not made already
 // are all checked before any is made: one that does not fit (a cache they were not made
@@ -1325,7 +1332,7 @@ func prepareCacheFile(path string, o Options, patch bool) error {
 			if m.sfsize == 0 {
 				continue
 			}
-			if _, err := applySlideV5(b, m); err != nil {
+			if _, err := applySlide(b, m); err != nil {
 				return err
 			}
 		}
@@ -1413,9 +1420,31 @@ func patchCache(dir string) error {
 // (`fwprep job`): the cache's files are patched in place, as `cache -patch-only` does, once for
 // each version of the list (a patch already made is left). The Data volume is not touched.
 const (
-	watchCachePatchVersion = "2\n"       // 1: the empty face gallery; 2: appsRestoreFile
+	watchCachePatchVersion = "2\n"        // 1: the empty face gallery; 2: appsRestoreFile
 	phoneCachePatchVersion = "phone-11\n" // 1: display gamut; 2: display query retry budget (also iPad); 3: ChronoServices PNG icons; 4: snapshots' gamut; 5: also iPad; 6: SpringBoard snapshot; 7: App Library search; 8: Clock and Calendar bases; 9: skip cameracaptured ISP shader prewarm; 10: AirPlay real-time PTP clock on host time; 11: HEVC streams past the rate control that needs Apple's encoder
 )
+
+// Use the same physical cache for all boot-time updates. The watch has no
+// cryptex, so its cache is found on the System volume.
+func installedCacheDir(root string) string {
+	hasMain := func(dir string) bool {
+		// A malformed cache must reach the reader and report its error.
+		_, err := os.Stat(filepath.Join(dir, cacheMainName))
+		return err == nil
+	}
+	for _, rel := range cryptexCacheDirs {
+		if dir := filepath.Join(root, iosCryptexRoot, rel); hasMain(dir) {
+			return dir
+		}
+	}
+	if dir := filepath.Join(root, macCryptexRoot, macCacheDir); hasMain(dir) {
+		return dir
+	}
+	if dir := filepath.Join(root, iosCacheDir); hasMain(dir) {
+		return dir
+	}
+	return ""
+}
 
 func refreshCachePatches(root string) error {
 	if isMac(root) {
@@ -1425,15 +1454,7 @@ func refreshCachePatches(root string) error {
 	if isWatch(root) {
 		version = watchCachePatchVersion
 	}
-	dir := ""
-	for _, rel := range []string{"private/preboot/Cryptexes/OS/System/Library/Caches/com.apple.dyld",
-		"System/Library/Caches/com.apple.dyld"} {
-		d := filepath.Join(root, rel)
-		if _, err := os.Stat(filepath.Join(d, "dyld_shared_cache_arm64e")); err == nil {
-			dir = d
-			break
-		}
-	}
+	dir := installedCacheDir(root)
 	if dir == "" {
 		return nil // no cache yet: an install prepares it with this list
 	}
@@ -1476,18 +1497,7 @@ var pacgaProbe = pacgaByCore
 const softPacgaVersion = "1\n"
 
 func refreshSoftPacga(root string, cores func() []coreCode) error {
-	dir := ""
-	for _, rel := range []string{
-		"System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld",
-		"private/preboot/Cryptexes/OS/System/Library/Caches/com.apple.dyld",
-		"System/Library/Caches/com.apple.dyld",
-	} {
-		d := filepath.Join(root, rel)
-		if _, err := os.Stat(filepath.Join(d, "dyld_shared_cache_arm64e")); err == nil {
-			dir = d
-			break
-		}
-	}
+	dir := installedCacheDir(root)
 	if dir == "" {
 		return nil // no cache yet: an install prepares it so
 	}

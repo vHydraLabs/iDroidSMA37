@@ -16,12 +16,11 @@ export IDROID_TARGET
 . scripts/device.sh
 dkill
 [ "$1" = stop ] && exit 0
+dsh "grep -qx 20F66 $D/root/.system-volume" || {
+  echo "Stage iOS 16.5 (20F66) with fwprep install before booting." >&2
+  exit 1
+}
 adb push -q build/android/ikernel $D/ikernel >/dev/null
-scripts/build-fwprep.sh host
-rm -rf build/registry  # the registry, its version and the device tree, as the app keeps them
-build/host/fwprep registry -root build/registry work/fw/dt/d27ap.dtree
-R=build/registry/System/Library/Caches/idroid
-for f in registry.bin registry.version DeviceTree; do adb push -q "$R/$f" "$D/root/System/Library/Caches/idroid/$f" >/dev/null; done
 scripts/install-dns.sh
 resolve_island_fill "$@"
 island_fill="$IDROID_ISLAND_FILL"

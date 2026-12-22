@@ -443,14 +443,14 @@ func TestMalformedCacheHeader(t *testing.T) {
 		{"rebase chain link out of its mapping", func(b []byte) {
 			le.PutUint32(b[0x138:], 0x80)
 			le.PutUint32(b[0x13c:], 1)
-			le.PutUint64(b[0x80+8:], 0x100)   // mapping size
-			le.PutUint64(b[0x80+24:], 0x180)  // slide info offset
-			le.PutUint64(b[0x80+32:], 0x40)   // slide info size
-			le.PutUint32(b[0x180:], 5)        // version
-			le.PutUint32(b[0x180+4:], 0x100)  // page size
-			le.PutUint32(b[0x180+8:], 1)      // pages
-			le.PutUint16(b[0x180+24:], 0x20)  // first pointer inside the mapping
-			le.PutUint64(b[0x20:], 32<<52)    // next link 256 bytes past the mapping
+			le.PutUint64(b[0x80+8:], 0x100)  // mapping size
+			le.PutUint64(b[0x80+24:], 0x180) // slide info offset
+			le.PutUint64(b[0x80+32:], 0x40)  // slide info size
+			le.PutUint32(b[0x180:], 5)       // version
+			le.PutUint32(b[0x180+4:], 0x100) // page size
+			le.PutUint32(b[0x180+8:], 1)     // pages
+			le.PutUint16(b[0x180+24:], 0x20) // first pointer inside the mapping
+			le.PutUint64(b[0x20:], 32<<52)   // next link 256 bytes past the mapping
 		}},
 		{"slide info zero page size", func(b []byte) {
 			le.PutUint32(b[0x138:], 0x80)
@@ -613,8 +613,55 @@ func TestApplyCodePatches(t *testing.T) {
 	}
 }
 
-// The list is an iPad's too, and fails on code it was not made for, so a patch known for the
-// iPhone's cache alone is left out of every other, and where the cache cannot be told.
+func TestSlideInfoV3AndV5(t *testing.T) {
+	const base uint64 = 0x180000000
+	for _, v := range []uint32{3, 5} {
+		// A tagged pointer, a two-word jump to a base-relative pointer,
+		// and a second page which must be left alone.
+		b := make([]byte, 0x300)
+		m := mapping{foff: 0x100, size: 0x200, sfsize: 28}
+		le.PutUint32(b, v)
+		le.PutUint32(b[4:], 0x100)
+		le.PutUint32(b[8:], 2)
+		le.PutUint64(b[16:], base)
+		le.PutUint16(b[24:], 0x18)
+		le.PutUint16(b[26:], pageAttrNoRebase)
+		if v == 3 {
+			le.PutUint64(b[0x118:], 2<<51|0xab<<43|(base+0x30))
+			le.PutUint64(b[0x128:], 1<<63|0x1237<<32|0x48)
+		} else {
+			le.PutUint64(b[0x118:], 2<<52|0xab<<34|0x30)
+			le.PutUint64(b[0x128:], 1<<63|0x1237<<34|0x48)
+		}
+		le.PutUint64(b[0x200:], 1<<63)
+		if n, err := applySlide(b, m); n != 2 || err != nil {
+			t.Fatalf("v%d: %d rebases: %v", v, n, err)
+		}
+		if le.Uint64(b[0x118:]) != 0xab00000180000030 || le.Uint64(b[0x128:]) != base+0x48 ||
+			le.Uint64(b[0x200:]) != 1<<63 {
+			t.Fatalf("v%d: incorrect rebase", v)
+		}
+	}
+}
+
+func TestSlideV3RespectsPageAndTableBounds(t *testing.T) {
+	b := make([]byte, 0x300)
+	m := mapping{foff: 0x100, size: 0x200, sfsize: 24}
+	le.PutUint32(b, 3)
+	le.PutUint32(b[4:], 0x100)
+	le.PutUint32(b[8:], 1)
+	if _, err := applySlide(b, m); err == nil {
+		t.Fatal("accepted a truncated v3 page table")
+	}
+	m.sfsize = 26
+	le.PutUint16(b[24:], 0xf8)
+	le.PutUint64(b[0x1f8:], 1<<51)
+	if _, err := applySlide(b, m); err == nil {
+		t.Fatal("followed a v3 chain into the next page")
+	}
+}
+
+// Addresses shared by the two 24B156 profiles do not apply to 20F66.
 func TestPhonePatchesAreTheIPhonesAlone(t *testing.T) {
 	old, active := codePatches, activePatches
 	defer func() { codePatches, activePatches = old, active }()
@@ -634,9 +681,10 @@ func TestPhonePatchesAreTheIPhonesAlone(t *testing.T) {
 		want int
 	}{
 		{"iPhone", header(phoneCacheUUID), 2},
-		{"another", header(strings.Repeat("ab", 16)), 1},
-		{"truncated", header(phoneCacheUUID)[:0x60], 1},
-		{"missing", nil, 1},
+		{"iPad", header(padCacheUUID), 1},
+		{"another", header(strings.Repeat("ab", 16)), 0},
+		{"truncated", header(phoneCacheUUID)[:0x60], 0},
+		{"missing", nil, 0},
 	} {
 		dir := t.TempDir()
 		if c.main != nil {
@@ -645,7 +693,7 @@ func TestPhonePatchesAreTheIPhonesAlone(t *testing.T) {
 			}
 		}
 		selectCodePatches(dir)
-		if len(activePatches) != c.want || activePatches[0].addr != 0x1000 {
+		if len(activePatches) != c.want || (c.want > 0 && activePatches[0].addr != 0x1000) {
 			t.Errorf("%s: patches %v, want %d", c.name, activePatches, c.want)
 		}
 	}
@@ -790,7 +838,7 @@ func TestPhoneAndPadDisplayPatches(t *testing.T) {
 	defer func() { activePatches = old }()
 	dir := t.TempDir()
 	const unknown = "00000000000000000000000000000000"
-	for _, uuid := range []string{phoneCacheUUID, padCacheUUID, unknown} {
+	for _, uuid := range []string{phoneCacheUUID, padCacheUUID, ios16CacheUUID, unknown} {
 		header := make([]byte, 0x68)
 		id, err := hex.DecodeString(uuid)
 		if err != nil {
@@ -801,7 +849,7 @@ func TestPhoneAndPadDisplayPatches(t *testing.T) {
 			t.Fatal(err)
 		}
 		selectCodePatches(dir)
-		if found := slices.ContainsFunc(activePatches, func(p codePatch) bool { return p.addr == 0x1A88B49DC }); found != (uuid != unknown) {
+		if found := slices.ContainsFunc(activePatches, func(p codePatch) bool { return p.addr == 0x1A88B49DC }); found != (uuid == phoneCacheUUID || uuid == padCacheUUID) {
 			t.Errorf("cache %s selected snapshot gamut patch: %t", uuid, found)
 		}
 		for _, addr := range []uint64{0x18BFF7CAC, 0x18C07A738, 0x227045778, 0x2270457B8, 0x1C5B15168, layeredIconPC} {

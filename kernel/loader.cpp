@@ -26,7 +26,6 @@
 #include <vector>
 
 #include "codesign_parse.h"
-#include "commpage.h"
 #include "darwin.h"
 #include "gpu.h"
 #include "isa_compat.h"
@@ -35,6 +34,7 @@
 #include "macho.h"
 #include "pacga.h"
 #include "path.h"
+#include "phone_cache.h"
 #include "signals.h"
 #include "trap.h"
 #include "vm.h"
@@ -50,8 +50,7 @@ struct CacheMapping { uint64_t addr, size, file_off; uint32_t max_prot, init_pro
 
 // Pre-parsed shared cache layout captured during the first full map_shared_cache() and
 // inherited across fork(). Read-only/RX subcache segments + the read-only dynamic region
-// stay mapped across exec_image(); only the writable segments (3 .dylddata files on iOS
-// 27) are remapped fresh per process.
+// stay mapped across exec_image(). Only the writable segments are remapped per process.
 constexpr int kMaxWrFiles = 64;
 constexpr int kMaxWrMaps = 256;
 constexpr int kMaxRoRanges = 256;
@@ -63,6 +62,7 @@ struct WrMap {
 };
 
 char g_cache_dir[256];
+phone_cache::Table g_phone_subcaches;
 
 // The cache's executable mappings, and the regions next to them that hold PACGA stubs
 // (reserve_pacga_regions). Inherited across fork and kept across exec with the cache.
@@ -141,21 +141,34 @@ int to_host_prot(uint32_t p) {
   return r;
 }
 
-void map_cache_file(const char* host_path, bool first) {
+void map_cache_file(const char* host_path, bool first, const phone_cache::Subcache* expected = nullptr) {
   int fd = open(host_path, O_RDONLY | O_CLOEXEC);
   if (fd < 0) fatal("open %s: %s", host_path, strerror(errno));
   uint8_t hdr[0x200];
   if (pread(fd, hdr, sizeof hdr, 0) != sizeof hdr || memcmp(hdr, "dyld_v1", 7) != 0) {
     close(fd);
+    if (expected) fatal("invalid shared cache member %s", host_path);
     return;
   }
+  const bool phone = expected || (first && identity::phone());
+  if ((first && phone && !phone_cache::matches(hdr)) ||
+      (expected && memcmp(hdr + 0x58, expected->uuid, sizeof expected->uuid)))
+    fatal("wrong shared cache member for iOS 16.5 (20F66): %s", host_path);
   int wr_file_idx = -1;
   uint32_t moff = rd<uint32_t>(hdr + 0x10), mcount = rd<uint32_t>(hdr + 0x14);
+  struct stat st{};
+  if ((first || phone) && fstat(fd, &st) != 0) fatal("stat %s: %s", host_path, strerror(errno));
+  if (phone && !mcount) fatal("no mappings in shared cache member %s", host_path);
   for (uint32_t i = 0; i < mcount; ++i) {
     uint8_t m[32];
     if (pread(fd, m, sizeof m, moff + i * 32) != sizeof m) fatal("short read %s", host_path);
     CacheMapping cm{rd<uint64_t>(m), rd<uint64_t>(m + 8), rd<uint64_t>(m + 16),
                     rd<uint32_t>(m + 24), rd<uint32_t>(m + 28)};
+    // A truncated subcache can still mmap successfully and fault later when
+    // dyld touches an absent page. Reject it while the member is identifiable.
+    const auto file_size = static_cast<uint64_t>(st.st_size);
+    if (phone && (cm.file_off > file_size || cm.size > file_size - cm.file_off))
+      fatal("truncated shared cache member %s", host_path);
     if (!vm::range_in_guest(cm.addr, cm.size)) fatal("cache mapping %#llx outside the guest", (unsigned long long)cm.addr);
     // __TPRO_CONST and __DATA_CONST start read-only; dyld makes them writable with
     // mprotect when it must. TPRO hardware is not there: dyld is told so (no
@@ -207,8 +220,6 @@ void map_cache_file(const char* host_path, bool first) {
     g_cache.size = rd<uint64_t>(hdr + 0xE8);  // sharedRegionSize
     g_cache.dynamic_offset = rd<uint64_t>(hdr + 0x1F0);
     g_cache.dynamic_size = rd<uint64_t>(hdr + 0x1F8);
-    struct stat st;
-    fstat(fd, &st);
     // As the guest's stat reports it: dyld compares the two.
     g_cache.dev = static_cast<uint32_t>(trap::volume_dev(host_path));
     g_cache.ino = st.st_ino;
@@ -217,32 +228,37 @@ void map_cache_file(const char* host_path, bool first) {
 }
 
 // The cache's dynamic region: on iOS launchd's dyld builds it and the kernel copies it
-// next to the cache. Layout (dyld-1378 DynamicRegion, v3): magic[16], FileIdTuple
+// next to the cache. The phone uses dyld-1066's v0. Other guests use
+// dyld-1378 DynamicRegion, v3: magic[16], FileIdTuple
 // {fsid_t, fsobj_id_t}, u32 osCryptexPathOffset, u32 cachePathOffset, u64 pad,
 // u128 systemWideFunctionVariantFlags, u128 processorFunctionVariantFlags; strings after.
 void make_dynamic_region(const char* guest_dir) {
   if (!g_cache.dynamic_offset || !g_cache.dynamic_size) return;
   uint64_t addr = g_cache.base + g_cache.dynamic_offset;
   uint64_t len = vm::round_up(g_cache.dynamic_size);
+  if (addr < g_cache.base || len < g_cache.dynamic_size || !vm::range_in_guest(addr, len))
+    fatal("invalid dynamic region in shared cache");
   if (mmap(reinterpret_cast<void*>(addr), len, PROT_READ | PROT_WRITE,
            MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED)
     fatal("dynamic region: %s", strerror(errno));
   vm::mark(addr, len, true);
   auto* p = reinterpret_cast<uint8_t*>(addr);
-  memcpy(p, "dyld_data    v3", 16);
-  uint32_t fsid[2] = {static_cast<uint32_t>(g_cache.dev), 0};
-  uint32_t objid[2] = {static_cast<uint32_t>(g_cache.ino), static_cast<uint32_t>(g_cache.ino >> 32)};
-  memcpy(p + 16, fsid, 8);
-  memcpy(p + 24, objid, 8);
-  // The OS cryptex's path is empty where the cache is on the System volume (watchOS).
-  static const char kCryptex[] = "/System/Cryptexes/OS";
-  bool cryptex = strncmp(guest_dir, kCryptex, sizeof kCryptex - 1) == 0;
-  uint32_t cryptex_off = 80;
-  memcpy(p + 32, &cryptex_off, 4);
-  strcpy(reinterpret_cast<char*>(p + cryptex_off), cryptex ? kCryptex : "");
-  uint32_t cache_off = 256;
-  memcpy(p + 36, &cache_off, 4);
-  strcpy(reinterpret_cast<char*>(p + cache_off), cache_guest_path());
+  if (identity::phone()) {
+    phone_cache::write_dynamic_data(p, g_cache.dev, g_cache.ino);
+  } else {
+    memcpy(p, "dyld_data    v3", 16);
+    memcpy(p + 16, &g_cache.dev, 8);
+    memcpy(p + 24, &g_cache.ino, 8);
+    // The OS cryptex's path is empty where the cache is on the System volume (watchOS).
+    static const char kCryptex[] = "/System/Cryptexes/OS";
+    bool cryptex = strncmp(guest_dir, kCryptex, sizeof kCryptex - 1) == 0;
+    uint32_t cryptex_off = 80;
+    memcpy(p + 32, &cryptex_off, 4);
+    strcpy(reinterpret_cast<char*>(p + cryptex_off), cryptex ? kCryptex : "");
+    uint32_t cache_off = 256;
+    memcpy(p + 36, &cache_off, 4);
+    strcpy(reinterpret_cast<char*>(p + cache_off), cache_guest_path());
+  }
   mprotect(p, len, PROT_READ);
   register_file(g_cache.dev, g_cache.ino, cache_guest_path());
 }
@@ -338,66 +354,6 @@ void apply_cache_words(const char* host_dir, const char* file) {
         !vm::write_code(words[i].addr, &words[i].word, 4))
       fatal("cache code at %#llx: %s", (unsigned long long)words[i].addr, strerror(errno));
   logf("ikernel: %d cache words applied (%s)", count, p);
-}
-
-// Every iPhone's counter runs at 24 MHz, and the firmware's audio libraries were built
-// knowing it: they turn mach_absolute_time() into seconds with a constant, 1/24000000, where
-// other code asks mach_timebase_info. Where the guest's clock has another rate (the host's
-// counter: 13, 19.2, 24, 38.4 or 1000 MHz) the two disagree. The haptic synthesizer takes its own
-// time from the constant and an event's from the timebase: at 13 MHz every event is in its
-// future, and none ever plays. The constants, literals each library keeps one of, get the
-// clock's rate, in this process's copy of the pages (its children inherit it). The addresses
-// are the known cache's, the literals of these values that the code next to them converts a
-// time with; where one holds another value the cache is another, and none is touched. Not a
-// patch of fwprep's (codePatches): the value is the device's that runs the system, and a
-// cache may be prepared on another machine.
-void set_counter_rate() {
-  constexpr double kPhoneRate = 24000000.0;
-  const double rate = static_cast<double>(commpage::frequency());
-  if (rate == kPhoneRate) return;
-  static const uint64_t kSecondsPerTick[] = {
-      0x19F1C62F0,  // AudioToolboxCore
-      0x1B2551B70,  // AudioToolbox (the haptic server and its synthesizer)
-      0x1C1260F88,  // AVFAudio
-      0x206EEF170,  // libAudioDSP
-      0x20DB734B0,  // PHASE
-      0x2265294A8,  // libEmbeddedSystemAUs
-      0x22BEA84B8,  // CoreAudio
-      0x22C2318F8,  // VoiceProcessor
-      0x22C306EC0,  // CoreHaptics
-      0x24BC61C90,  // CoreMIDI
-      0x2833A3D10,  // GameControllerServer
-      0x2C69B7320,  // libAudioDSPCore
-  };
-  static const uint64_t kTicksPerSecond[] = {
-      0x19F1C5EF0,  // AudioToolboxCore
-      0x1B2551A20,  // AudioToolbox
-      0x1C1260F90,  // AVFAudio
-      0x206EEFDD0,  // libAudioDSP
-      0x2070822E8,  // AudioDSPGraph
-      0x20DB73500,  // PHASE
-      0x226528FE8,  // libEmbeddedSystemAUs
-      0x22BEA82F8,  // CoreAudio
-      0x22C231B98,  // VoiceProcessor
-      0x2C0DB7CD8,  // caulk
-  };
-  auto holds = [](uint64_t addr, double v) {
-    return vm::range_in_guest(addr, sizeof v) && !vm::is_free(addr, sizeof v) &&
-           memcmp(reinterpret_cast<void*>(addr), &v, sizeof v) == 0;
-  };
-  bool known = true;
-  for (uint64_t a : kSecondsPerTick) known = known && holds(a, 1 / kPhoneRate);
-  for (uint64_t a : kTicksPerSecond) known = known && holds(a, kPhoneRate);
-  if (!known) {
-    logf("ikernel: the cache's audio libraries are not the ones known: their clock stays at 24 MHz");
-    return;
-  }
-  auto put = [](uint64_t addr, double v) {
-    if (!vm::write_code(addr, &v, sizeof v))
-      fatal("cache constant at %#llx: %s", (unsigned long long)addr, strerror(errno));
-  };
-  for (uint64_t a : kSecondsPerTick) put(a, 1 / rate);
-  for (uint64_t a : kTicksPerSecond) put(a, rate);
 }
 
 constexpr uint32_t kSvcInsn = 0xD4001001u;           // svc #0x80
@@ -965,6 +921,21 @@ const char* shared_cache_dir() {
   return found = kDirs[0];
 }
 
+bool check_phone_cache() {
+  const auto& id = identity::get();
+  const identity::Identity phone;
+  if (strcmp(id.machine, phone.machine) || strcmp(id.os_version, phone.os_version) ||
+      strcmp(id.os_build, phone.os_build)) return false;
+  char guest[path::kMax], host[path::kMax];
+  snprintf(guest, sizeof guest, "%s/dyld_shared_cache_arm64e", shared_cache_dir());
+  if (path::resolve(guest, true, host) != 0) return false;
+  int fd = open(host, O_RDONLY | O_CLOEXEC);
+  if (fd < 0) return false;
+  const bool ok = phone_cache::read_table(fd, g_phone_subcaches);
+  close(fd);
+  return ok;
+}
+
 void map_shared_cache(const char* guest_dir) {
   g_nknown = 0;
   g_cache = SharedCache{};
@@ -983,17 +954,27 @@ void map_shared_cache(const char* guest_dir) {
   snprintf(main_path, sizeof main_path, "%s/dyld_shared_cache_arm64e", host);
   map_cache_file(main_path, true);
   if (!g_cache.base) fatal("no shared cache at %s", main_path);
-  while (dirent* e = readdir(d)) {
-    if (!is_cache_file(e->d_name) || strcmp(e->d_name, "dyld_shared_cache_arm64e") == 0) continue;
-    char p[path::kMax];
-    snprintf(p, sizeof p, "%s/%s", host, e->d_name);
-    map_cache_file(p, false);
+  if (identity::phone()) {
+    // Read exactly the 20F66 table, including both .dylddata and .dyldlinkedit
+    // pairs. Extra files from a previous firmware must never be mapped.
+    for (const auto& entry : g_phone_subcaches) {
+      char p[path::kMax];
+      snprintf(p, sizeof p, "%s%s", main_path, entry.suffix);
+      map_cache_file(p, false, &entry);
+    }
+  } else {
+    while (dirent* e = readdir(d)) {
+      if (!is_cache_file(e->d_name) || strcmp(e->d_name, "dyld_shared_cache_arm64e") == 0) continue;
+      char p[path::kMax];
+      snprintf(p, sizeof p, "%s/%s", host, e->d_name);
+      map_cache_file(p, false);
+    }
   }
   g_cache_metal = needs_metal();
   if (g_cache_metal) {
-    // An iPad's QuartzCore is the phone's, at the phone's addresses (restore_metal_compositor
-    // looks before it writes). macOS has no CPU-only QuartzCore patches to undo.
-    if (identity::ios()) restore_metal_compositor();
+    // Only iPadOS still uses the 24B156 QuartzCore addresses. Restore phone
+    // and watch patches from fwprep's UUID-bound records when available.
+    if (identity::ios() && !identity::phone()) restore_metal_compositor();
     else if (!identity::mac())
       apply_cache_words(host, gpu::kept_from("backboardd") ? "idroid-restore-apps" : "idroid-restore");
   }
@@ -1004,7 +985,6 @@ void map_shared_cache(const char* guest_dir) {
   if (identity::ios()) apply_cache_words(host, "idroid-always");
   g_cache_cpu_apps = needs_cpu_apps();
   if (g_cache_cpu_apps) apply_cache_words(host, "idroid-cpu-apps");
-  if (identity::phone()) set_counter_rate();
   std::vector<vm::Range> tsd_text;
   patch_shared_cache_fast_svc(tsd_text);
   make_dynamic_region(guest_dir);

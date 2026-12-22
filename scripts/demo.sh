@@ -1,16 +1,16 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# The demo: the Android app (dev.idroid.panel) runs iOS itself. It carries ikernel; the
+# The demo: the Android app (dev.vhydra.a37) runs iOS itself. It carries ikernel; the
 # firmware lives in its data directory; opening the app boots launchd (up to SpringBoard)
 # and shows the phone's screen.
 #   scripts/demo.sh           # install the app, the firmware (first time), and open it
 #   scripts/demo.sh stop      # stop iOS and the app
 # Needs scripts/build.sh, scripts/build-audio.sh (the speaker's driver; without it there is
-# no sound) and scripts/build-apk.sh to have run, the firmware's root staged
+# no sound) and scripts/build-apk.sh to have run, an iOS 16.5 root prepared by fwprep install
 # in /data/local/tmp/idroid/root and unpacked in work/rootfs (README). The first run copies
 # the System volume from the staged root into the app (about 23 GB, two minutes) and makes
-# a new Data volume; the staged copy is not needed afterwards. The first boot of that
+# a fresh Data volume from the same firmware. The first boot of that
 # volume is slow (data migration and the installation of the system apps: about ten minutes
 # in the app, at the Apple logo with a progress bar); later boots take under a minute to
 # the Home Screen. ANDROID_SERIAL selects the device.
@@ -28,33 +28,41 @@ adb shell "device_config set_sync_disabled_for_tests persistent; \
   device_config put activity_manager max_phantom_processes 2147483647"
 # (Some vendors refuse the shell the second switch; the limit is what counts.)
 adb shell "settings put global settings_enable_monitor_phantom_procs false" >/dev/null 2>&1 || true
-if ! dsh "[ -e $D/root/.system-volume ]"; then
+dsh "mkdir -p $D"
+if ! dsh "grep -qx 20F66 $D/root/.system-volume"; then
+  if ! adb shell "grep -qx 20F66 $STAGE/root/.system-volume" || dsh "[ -e $D/root ]"; then
+    echo "Expected a staged iOS 16.5 (20F66) system and a fresh destination." >&2
+    exit 1
+  fi
+  python3 - <<'CHECK'
+import plistlib
+with open("work/rootfs/System/Library/CoreServices/SystemVersion.plist", "rb") as src:
+    version = plistlib.load(src)
+if version.get("ProductVersion") != "16.5" or version.get("ProductBuildVersion") != "20F66":
+    raise SystemExit("work/rootfs must be the unpacked iOS 16.5 (20F66) image")
+CHECK
   echo "copying the System volume into the app (once)..."
   # tar as the shell user (who can read the staged root) into tar as the app (who can
   # write its data directory).
   adb shell "cd $STAGE && tar cf - --exclude root/private/var --exclude root/private/xarts root | $AS tar xf - -C $D"
-  dsh "touch $D/root/.system-volume"
-fi
-if ! dsh "[ -e $D/root/private/var/.data-volume ]"; then
+  dsh "grep -qx 20F66 $D/root/.system-volume"
   echo "making the Data volume (once)..."
   # As restore leaves it: what the firmware image has under /private/var (directories the
   # daemons expect, the staged system apps), from the unpacked image on this machine. The
   # first boot does the rest (data migration, installing the system apps).
-  dsh "rm -rf $D/root/private/var $D/root/private/xarts"
+  dsh "[ ! -e $D/root/private/var ] && [ ! -e $D/root/private/xarts ]"
   COPYFILE_DISABLE=1 tar cf - -C work/rootfs/private var | adb exec-in $AS tar xf - -C $D/root/private
-  dsh "touch $D/root/private/var/.data-volume"
+elif ! dsh "[ -f $D/root/private/var/.data-volume ]"; then
+  echo "Incomplete guest detected. Existing data kept at $D/root." >&2
+  exit 1
 fi
-scripts/build-fwprep.sh host
-rm -rf build/registry  # the registry, its version and the device tree, as the app keeps them
-build/host/fwprep registry -root build/registry work/fw/dt/d27ap.dtree
-R=build/registry/System/Library/Caches/idroid
-dsh "mkdir -p $D/root/System/Library/Caches/idroid"
-for f in registry.bin registry.version DeviceTree; do dpush "$R/$f" "$D/root/System/Library/Caches/idroid/$f"; done
+# Keep the registry and device tree that fwprep installed with this build.
 scripts/prepare-data.sh >/dev/null
+dsh "touch $D/root/private/var/.data-volume"
 scripts/install-audio.sh
 # What the app's first-run guide would have the user do is done (the limit above, the
 # firmware): the app boots without it.
 dsh "touch $D/setup-by-script"
 adb shell am start -n $PKG/.MainActivity >/dev/null
 echo "The app is open and iOS is booting in it, up to the Home Screen (there is no lock screen)."
-echo "Log: adb shell run-as $PKG cat files/ikernel.log"
+echo "Log: adb shell run-as $PKG cat files/20F66/ikernel.log"

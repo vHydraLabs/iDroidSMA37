@@ -205,7 +205,7 @@ final class UpdateCheck {
 
     /** A release of a tag as the site gives it: the APK by the name the workflow gives it, in the browser as before. */
     private static Release release(String version, String notes, String tag, boolean beta, String current) {
-        return new Release(version, "iDroid " + version, notes, UpdateSite.asset(tag), UpdateSite.page(tag), beta);
+        return new Release(version, "Hydra 16 " + version, notes, UpdateSite.asset(tag), UpdateSite.page(tag), beta);
     }
 
     /** Whether the address has the file (a HEAD, not the file). */
@@ -326,7 +326,7 @@ final class UpdateCheck {
     private static Release api(String current, boolean chinese, boolean beta) throws Exception {
         if (!beta) {
             Release latest = fetch("latest", false, current, chinese);
-            return compare(latest.version, current) > 0 ? latest : null;
+            return latest != null && compare(latest.version, current) > 0 ? latest : null;
         }
         // Either one is enough to answer: the beta may not be there, or the release may not be
         // yet. Where both are newer, the beta build only if it is the later.
@@ -337,6 +337,7 @@ final class UpdateCheck {
             try {
                 Release r = fetch(b ? "tags/" + BETA_TAG : "latest", b, current, chinese);
                 answered++;
+                if (r == null) continue;
                 if (compareBuild(r.version, current) > 0 && (newer == null || compareBuild(r.version, newer.version) > 0))
                     newer = r;
             } catch (Exception e) {
@@ -426,7 +427,7 @@ final class UpdateCheck {
 
     /**
      * A release: "latest", or "tags/NAME". A beta build's version is the last word of the
-     * release's name ("iDroid beta 0.3-2-gabc1234"), its tag being always the same.
+     * release's name ("Hydra 16 beta 0.3-2-gabc1234"), its tag being always the same.
      */
     private static Release fetch(String which, boolean beta, String current, boolean chinese) throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL(API + which).openConnection();
@@ -437,6 +438,7 @@ final class UpdateCheck {
         try {
             int code = h.getResponseCode();
             if ((code == 403 || code == 429) && "0".equals(h.getHeaderField("X-RateLimit-Remaining"))) throw new Limited();
+            if (code == 404) return null;  // The fork may have no release yet.
             if (code != 200) throw new java.io.IOException("HTTP " + code);
             JSONObject j = new JSONObject(read(h.getInputStream()));
             String tag = j.getString("tag_name");

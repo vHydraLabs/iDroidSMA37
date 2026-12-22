@@ -41,8 +41,16 @@ public final class FirmwareResumeTest {
                 return new EmptyPrefs();
             }
         };
+        // A pre-upgrade root and setup marker stay intact and cannot skip 16.5 setup.
+        File legacy = new File(home, "root/sbin/launchd");
+        check(legacy.getParentFile().mkdirs() && legacy.createNewFile());
+        File oldMarker = new File(home, "setup-by-script");
+        check(oldMarker.createNewFile());
+        check(!Device.PHONE.installed(context) && !Kernel.hasFirmware(context));
+        check(Setup.needed(context));
         File dir = FirmwareDownload.dir(context);
-        check(dir.mkdir());
+        check(dir.equals(new File(home, "20F66/firmware")) && dir.mkdir());
+        check(Device.PHONE.appCryptex().equals(PhoneFirmware.APP));
         FirmwareDownload.Member member = new FirmwareDownload.Member();
         member.name = "sample";
         member.method = 8;
@@ -110,9 +118,11 @@ public final class FirmwareResumeTest {
             new FirmwareDownload(context).fetch(member);
             check(Arrays.equals(Files.readAllBytes(whole.toPath()), new byte[]{97}));
             check(!part.exists() && !list.exists() && other.exists());
+            check(legacy.isFile() && oldMarker.isFile());
             System.out.println("FirmwareResumeTest passed");
         } finally {
-            for (File f : new File[]{whole, part, list, output, other, dir, home}) f.delete();
+            for (File f : new File[]{whole, part, list, output, other, dir, dir.getParentFile(),
+                    oldMarker, legacy, legacy.getParentFile(), legacy.getParentFile().getParentFile(), home}) f.delete();
         }
     }
 }

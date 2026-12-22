@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for docker/fetch-firmware.py's retry handling."""
+"""Tests for resumable firmware downloads and the compressed iOS 16 cryptexes."""
 
 import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+import zlib
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("fetch_firmware", ROOT / "docker/fetch-firmware.py")
@@ -29,6 +30,31 @@ class ShortBodyResponse:
 
 
 class FetchFirmwareTest(unittest.TestCase):
+    def test_streaming_cryptex(self):
+        plain = b"test data" * 800000
+        encoder = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+        packed = encoder.compress(plain) + encoder.flush()
+        crc = zlib.crc32(plain)
+        for desc, data, size, expected_crc in [
+            ("valid", packed, len(plain), crc),
+            ("bad CRC", packed, len(plain), crc ^ 1),
+            ("truncated", packed[:-1], len(plain), crc),
+            ("trailing bytes", packed + b"!", len(plain), crc),
+            ("oversized", packed, len(plain) - 1, crc),
+        ]:
+            with self.subTest(desc), tempfile.TemporaryDirectory() as out:
+                path = Path(out) / "cryptex.dmg"
+                member = {"basename": path.name, "data": 0, "csize": len(data), "usize": size, "method": 8, "crc": expected_crc}
+                path.with_suffix(".dmg.part").write_bytes(data)
+                if desc == "valid":
+                    fetch_firmware.fetch_member("", out, member)
+                    self.assertEqual(path.read_bytes(), plain)
+                    self.assertEqual(list(path.parent.iterdir()), [path])
+                else:
+                    with self.assertRaises(RuntimeError):
+                        fetch_firmware.fetch_member("", out, member)
+                    self.assertEqual(list(path.parent.iterdir()), [])
+
     def test_short_body_is_retried_then_fails(self):
         calls = []
         sleeps = []
