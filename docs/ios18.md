@@ -9,7 +9,7 @@ by booting an iOS 18 firmware. Nothing here imitates them.
 
 ## Why changing the version is not enough
 
-Found by reading the code; none of it has been tried with an iOS 18 firmware.
+Found by reading the code. What has been tried with an iOS 18 firmware is under Measured.
 
 | Tied to iOS / Darwin 27 | Where |
 | --- | --- |
@@ -21,6 +21,22 @@ Found by reading the code; none of it has been tried with an iOS 18 firmware.
 | Generated tables | `kernel/gen/` (system call and MIG names; `island_phones.inc` for 27.2.1) |
 | Components built for iOS 27.0 and later | `-miphoneos-version-min=27.0` in `scripts/build-*.sh`; `IOS_MIN` in `scripts/build-gpu.sh` |
 | Metal bundle and GPU patches against this system's Metal interfaces | `gpu/` |
+
+## Measured
+
+With iOS 18.6.2 (22G100) for iPhone14,7, on an x86_64 computer. Nothing was booted.
+
+| Step | Result |
+| --- | --- |
+| Open the IPSW's images with `fwprep ls` and `fwprep extract` | Works. The OS cryptex is `043-19195-102.dmg.aea`, the System volume `043-19442-102.dmg.aea`, the App cryptex `043-18958-102.dmg`. |
+| `fwprep registry` on its device tree | Writes a registry. Whether `ikernel` and iOS 18 accept it is not known. |
+| Code patches against its shared cache | Of 44, none fits: 43 find other code at their address, and 1 records nothing to compare with. |
+
+The patch count comes from this, run on a copy of the cache (it is rewritten in place):
+
+```bash
+build/host/fwprep cache -check DIR
+```
 
 ## An order to try it in
 

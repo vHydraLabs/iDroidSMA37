@@ -1683,13 +1683,14 @@ func cacheCmd(args []string) error {
 	fl := flag.NewFlagSet("cache", flag.ExitOnError)
 	from := fl.String("from", "", "the firmware's cache directory, copied into DIR first (DIR is otherwise prepared in place)")
 	patchOnly := fl.Bool("patch-only", false, "only the code patches, in a prepared DIR")
+	check := fl.Bool("check", false, "prepare DIR without the code patches and say which of them fit (for a cache of another system; use a copy)")
 	o := HostOptions()
 	fl.BoolVar(&o.Ldar, "ldar", o.Ldar, "rewrite LDAPR to LDAR, for a device without RCpc (the default on such a device)")
 	fl.BoolVar(&o.SoftPacga, "softpacga", o.SoftPacga, "have ikernel compute PACGA, for a device whose cores do not agree on it (the default on such a device)")
 	fl.BoolVar(&o.NoPauth, "nopauth", o.NoPauth, "rewrite XPACI and the stubs' BRAA, for a device without PAuth (the default on such a device)")
 	fl.BoolVar(&o.NoLse2, "nolse2", o.NoLse2, "make objc_msgSend check for a method cache's entry read in halves, for a device without LSE2 (the default on such a device)")
 	fl.Parse(args)
-	if fl.NArg() != 1 || (*from != "" && *patchOnly) {
+	if fl.NArg() != 1 || (*from != "" && *patchOnly) || (*check && *patchOnly) {
 		usage()
 	}
 	dir := fl.Arg(0)
@@ -1700,6 +1701,9 @@ func cacheCmd(args []string) error {
 		if err := cloneCache(*from, dir); err != nil {
 			return err
 		}
+	}
+	if *check {
+		return checkCache(dir, o, os.Stdout)
 	}
 	return prepareCache(dir, o, func(done, total int) { fmt.Printf("progress %d %d\n", done, total) })
 }
