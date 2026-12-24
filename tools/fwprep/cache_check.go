@@ -50,7 +50,7 @@ func patchState(b []byte, off uint64, p *codePatch) string {
 }
 
 // checkCache prepares the cache in dir without any code patch, as the patches' sums are of
-// the prepared code, and writes a line for each patch and the totals to w. It is for a
+// the prepared code, and writes a line for each patch (its address, state and length in instructions) and the totals to w. It is for a
 // firmware the patches were not made for: they can then be found again one by one.
 func checkCache(dir string, o Options, w io.Writer) error {
 	all, err := filepath.Glob(filepath.Join(dir, "dyld_shared_cache_arm64e*"))
@@ -98,7 +98,7 @@ func checkCache(dir string, o Options, w io.Writer) error {
 			s = patchUnmapped
 		}
 		count[s]++
-		fmt.Fprintf(w, "patch %#x %s\n", codePatches[i].addr, s)
+		fmt.Fprintf(w, "patch %#x %s %d\n", codePatches[i].addr, s, max(len(codePatches[i].words), len(codePatches[i].expect)))
 	}
 	_, err = fmt.Fprintf(w, "%d patches: %d fit, %d differ, %d unverified, %d unmapped\n", len(codePatches),
 		count[patchFits], count[patchDiffers], count[patchUnverified], count[patchUnmapped])

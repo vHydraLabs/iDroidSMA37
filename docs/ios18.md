@@ -38,6 +38,27 @@ The patch count comes from this, run on a copy of the cache (it is rewritten in 
 build/host/fwprep cache -check DIR
 ```
 
+Where each patch may be now, comparing with 27.2.1 (on which the check finds 43 that fit and
+the same unverified one):
+
+```bash
+python3 tools/port_patches.py OLD_CHECK_LOG OLD_CACHE_DIR NEW_CACHE_DIR
+```
+
+It looks in the function of the same name, or in the whole library, by the surrounding
+instructions with their offsets masked. Comparing 27.2.1 with itself it finds all 44. For
+iOS 18.6.2:
+
+| Result | Patches | Meaning |
+| --- | --- | --- |
+| likely | 12 | One place looks the same. Still to be read and rewritten: targets and checksums differ. |
+| ambiguous | 1 | More than one place looks the same. |
+| changed | 24 | The function is there, its code is different. |
+| not found | 7 | Neither the name nor similar code was found. |
+
+A patch of this kind may also turn out to be unneeded on iOS 18, or iOS 18 may need one that
+27 does not. Only booting it tells.
+
 ## An order to try it in
 
 It needs a supported arm64 device, an iOS 18 IPSW obtained from Apple by the person who uses
