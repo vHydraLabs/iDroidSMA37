@@ -34,9 +34,9 @@ mkdir -p "$icon/Assets"
 cp guest/share/icon.json "$icon/"
 sed -e '/^<rect /d' -e 's/width="400" height="400"/width="1024" height="1024"/' \
   -e 's/viewBox="-200 -200 400 400"/viewBox="-146 -146 292 292"/' \
-  site/idroid-logo.svg > "$O/Logo.svg"
+  assets/hydra18-logo.svg > "$O/Logo.svg"
 sed '/#F5F5F7/d' "$O/Logo.svg" > "$icon/Assets/Robot.svg"
-sed '/#3DDC84/d' "$O/Logo.svg" > "$icon/Assets/Details.svg"
+sed '/#2EC4B6/d' "$O/Logo.svg" > "$icon/Assets/Details.svg"
 xcrun actool "$icon" --compile "$app" --platform iphoneos --minimum-deployment-target 26.0 \
   --target-device iphone --target-device ipad --app-icon AppIcon \
   --output-partial-info-plist "$O/icons.plist"

@@ -119,7 +119,7 @@ jobs:
                 host_py=true ;;
               tests/host/*|scripts/test-host.sh|scripts/triage-log.sh|gpu/host/*)
                 host=true ;;
-              app/*|tests/android/*|scripts/check-translations.py)
+              app/*|tests/android/*|scripts/check-translations.py|tools/gen_logo.py)
                 android=true ;;
               scripts/install-ipa.sh|scripts/ipa-preflight.py|tools/panel.py)
                 host_py=true ;;
@@ -163,6 +163,7 @@ jobs:
         if: needs.plan.outputs.android == 'true'
         run: |
           python3 tests/android/test_translations.py
+          python3 tests/android/test_brand.py
           python3 scripts/check-translations.py
       # The scripts also run under macOS's /bin/bash, 3.2 (the APK workflow, a developer's Mac),
       # which does not read everything a newer bash does (a case inside a command substitution).

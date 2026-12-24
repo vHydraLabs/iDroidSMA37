@@ -1,0 +1,38 @@
+# Running iOS 18: what it would take
+
+**Hydra 18 does not run iOS 18.** The "18" is part of the app's name. The phone profile
+downloads and boots iOS 27.2.1 (24B156) for iPhone14,7, as iDroid does.
+
+The app does not draw a lock screen, Home Screen, Control Center or notifications of its
+own: those are the firmware's SpringBoard. Their look and behaviour can only become iOS 18's
+by booting an iOS 18 firmware. Nothing here imitates them.
+
+## Why changing the version is not enough
+
+Found by reading the code; none of it has been tried with an iOS 18 firmware.
+
+| Tied to iOS / Darwin 27 | Where |
+| --- | --- |
+| IPSW address, size, member names and member sizes | `app/src/dev/idroid/panel/Device.java`, `tools/fwprep/install.go`, `docker/fetch-firmware.py`. A local IPSW of any other size or layout is refused (`tools/fwprep/localipsw.go`). |
+| Shared cache patches, by instruction address and checksum | `codePatches` in `tools/fwprep/cache.go`. On another cache the checksums do not match and preparation is expected to stop. Each patch has to be found again, or shown to be unneeded. |
+| Guest identity and kernel version | `kernel/identity.h`, `kernel/bsd_sysctl.cpp`, `tools/fwprep/registry.go` |
+| Record layouts observed on 27.2.1 | among others `kernel/iokit.cpp`, `kernel/gpu.cpp`, `kernel/vm.cpp`, `kernel/wifi.cpp` |
+| Features enabled only for build 24B156 | `kernel/bluetooth.cpp`; comments in `tools/fwprep/cache.go` and the app name more |
+| Generated tables | `kernel/gen/` (system call and MIG names; `island_phones.inc` for 27.2.1) |
+| Components built for iOS 27.0 and later | `-miphoneos-version-min=27.0` in `scripts/build-*.sh`; `IOS_MIN` in `scripts/build-gpu.sh` |
+| Metal bundle and GPU patches against this system's Metal interfaces | `gpu/` |
+
+## An order to try it in
+
+It needs a supported arm64 device, an iOS 18 IPSW obtained from Apple by the person who uses
+it, and a Mac with Xcode. No firmware or anything taken out of it goes into this repository
+([CONTRIBUTING.md](../CONTRIBUTING.md)).
+
+1. Add a separate, clearly experimental firmware profile. Keep 27.2.1 working.
+2. Unpack it and prepare the shared cache; rework the patches that do not fit.
+3. Boot with `ikernel --log missing` and implement what `launchd` and the daemons ask for,
+   until SpringBoard draws.
+4. Build the guest components for iOS 18, then the Metal bundle.
+5. Run `scripts/test-guest.sh` and `scripts/test-abi.sh` before calling any of it supported.
+
+This is a porting project of unknown size, and it may hit something that cannot be done.

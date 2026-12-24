@@ -56,8 +56,8 @@ final class Ui {
         info = a.getColor(R.color.info);
         warn = a.getColor(R.color.warn);
         error = a.getColor(R.color.error);
-        radius = dp(22);
-        rowHeight = dp(58);
+        radius = dp(10);
+        rowHeight = dp(50);
     }
 
     int dp(float v) {
@@ -217,7 +217,7 @@ final class Ui {
         group.addView(createRow(label, detail, control, dp(8), dp(16), click));
     }
 
-    /** HyperOS-style home row with a rounded colour icon. */
+    /** A home row with a rounded colour icon. */
     TextView leadingRow(LinearLayout group, int iconRes, int color,
                         String title, String detail, String value, View.OnClickListener click) {
         if (group.getChildCount() > 0) separator(group, dp(63));
@@ -240,7 +240,7 @@ final class Ui {
         leading.setPadding(0, 0, 0, 0);
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.RECTANGLE);
-        bg.setCornerRadius(dp(11));
+        bg.setCornerRadius(dp(8));
         bg.setColor(color);
         leading.setBackground(bg);
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(35), dp(35));
@@ -300,6 +300,9 @@ final class Ui {
                      CompoundButton.OnCheckedChangeListener changed) {
         Switch toggle = new Switch(a);
         toggle.setChecked(on);
+        int[][] states = {new int[] {android.R.attr.state_checked}, new int[] {}};
+        toggle.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
+        toggle.setTrackTintList(new ColorStateList(states, new int[] {ok, textSecondary}));
         toggle.setOnCheckedChangeListener(changed);
         controlRow(group, label, detail, toggle, v -> toggle.toggle());
         return toggle;
@@ -412,8 +415,8 @@ final class Ui {
     /** The guide's forward button: filled with the accent. */
     void primary(Button b) {
         b.setAllCaps(false);
-        b.setBackgroundTintList(ColorStateList.valueOf(accent));
-        b.setTextColor(Color.BLACK);
+        b.setBackgroundTintList(ColorStateList.valueOf(a.getColor(R.color.accent_fill)));
+        b.setTextColor(a.getColor(R.color.on_accent));
         b.setMinWidth(dp(120));
     }
 

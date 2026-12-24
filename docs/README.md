@@ -4,6 +4,7 @@ Developer and technical documentation for iDroid.
 
 ## Documents
 
+- [Running iOS 18](ios18.md) — why Hydra 18 runs iOS 27.2.1, and what iOS 18 would take.
 - [Architecture & layout](architecture.md) — how `ikernel`, the Android app, firmware
   preparation (`fwprep`), and the panel/audio links work, plus the full repository layout.
 - [Building & staging](building.md) — build toolchains, building every component, deploying

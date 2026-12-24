@@ -94,7 +94,7 @@ public final class SetupActivity extends Activity {
         root.setPadding(pad, dp(32), pad, dp(16));
 
         stepLabel = text(root, "", 13, GREY);
-        title = text(root, "", 28, WHITE);
+        title = text(root, "", 30, WHITE);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setPadding(0, dp(4), 0, dp(16));
 
@@ -276,7 +276,7 @@ public final class SetupActivity extends Activity {
         row.setPadding(dp(16), dp(12), dp(16), dp(12));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(CARD);
-        bg.setCornerRadius(dp(12));
+        bg.setCornerRadius(dp(10));
         if (chosen) bg.setStroke(dp(2), GREEN);
         row.setBackground(bg);
         LinearLayout words = new LinearLayout(this);

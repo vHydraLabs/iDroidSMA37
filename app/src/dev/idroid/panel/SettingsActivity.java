@@ -51,7 +51,7 @@ public final class SettingsActivity extends Activity {
 
     private Ui ui;
     private int WHITE, GREY, GREEN, RED;  // the palette (Ui), under the names the code reads
-    static final String SITE = "https://idroid.run";
+    static final String UPSTREAM = "https://github.com/tiann/iDroid";
     static final String SOURCE = "https://github.com/" + UpdateCheck.REPO;
 
     private Page page = Page.MAIN;
@@ -213,7 +213,7 @@ public final class SettingsActivity extends Activity {
         bar.setPadding(dp(8), dp(12), dp(16), dp(4));
         back = new ImageView(this);
         back.setImageResource(R.drawable.ic_ui_back);
-        back.setColorFilter(GREEN);
+        back.setColorFilter(ui.accent);
         back.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         back.setPadding(dp(6), 0, dp(10), 0);
         back.setContentDescription(getString(R.string.back));
@@ -237,7 +237,7 @@ public final class SettingsActivity extends Activity {
         });
         bar.addView(back, new LinearLayout.LayoutParams(dp(40), dp(40)));
         title = new TextView(this);
-        title.setTextSize(28);
+        title.setTextSize(30);
         title.setTextColor(WHITE);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setSingleLine();
@@ -340,7 +340,7 @@ public final class SettingsActivity extends Activity {
         revealRestoreBg = target.getBackground();
         final int accent = getColor(R.color.accent);
         final GradientDrawable pulse = new GradientDrawable();
-        pulse.setCornerRadius(dp(14));
+        pulse.setCornerRadius(dp(10));
         pulse.setColor(accent & 0x00FFFFFF);
         target.setBackground(pulse);
         revealAnim = android.animation.ValueAnimator.ofFloat(0f, 1f, 0f, 1f, 0f, 1f, 0f);
@@ -544,7 +544,7 @@ public final class SettingsActivity extends Activity {
         box.setPadding(dp(15), 0, dp(15), 0);
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.RECTANGLE);
-        bg.setCornerRadius(dp(27));
+        bg.setCornerRadius(dp(10));
         bg.setColor(getColor(R.color.segment_track));
         box.setBackground(bg);
 
@@ -1198,8 +1198,8 @@ public final class SettingsActivity extends Activity {
         indexSetting(R.string.settings_beta,
                 "beta test pre release 测试版 预览版", Page.ABOUT,
                 R.drawable.ic_ui_home_update, orange);
-        indexSetting(R.string.about_site,
-                "website site web 网站 官网", Page.ABOUT,
+        indexSetting(R.string.about_upstream,
+                "idroid upstream original project website 原项目", Page.ABOUT,
                 R.drawable.ic_ui_home_update, orange);
         indexSetting(R.string.about_source,
                 "source code github 源代码 源码 仓库", Page.ABOUT,
@@ -1369,7 +1369,7 @@ public final class SettingsActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, (dialog, which) -> cancelled.set(true))
                 .show();
         java.io.File fwprep = new java.io.File(getApplicationInfo().nativeLibraryDir, "libfwprep.so");
-        String agent = "iDroid/" + UpdateCheck.currentVersion(this);
+        String agent = "Hydra18/" + UpdateCheck.currentVersion(this);
         new Thread(() -> {
             String error = null;
             try {
@@ -1998,7 +1998,7 @@ public final class SettingsActivity extends Activity {
         final int accent = getColor(R.color.accent);
         final GradientDrawable fieldBg = new GradientDrawable();
         fieldBg.setColor(getColor(R.color.dialog_input_fill));
-        fieldBg.setCornerRadius(dp(14));
+        fieldBg.setCornerRadius(dp(10));
         fieldBg.setStroke(Math.max(1, dp(1)), getColor(R.color.glass_line));
         edit.setBackground(fieldBg);
         edit.setOnFocusChangeListener((v, focused) -> fieldBg.setStroke(
@@ -2031,7 +2031,7 @@ public final class SettingsActivity extends Activity {
         random.setStateListAnimator(null);
         GradientDrawable randomBg = new GradientDrawable();
         randomBg.setColor((accent & 0x00FFFFFF) | 0x1F000000);
-        randomBg.setCornerRadius(dp(14));
+        randomBg.setCornerRadius(dp(10));
         random.setBackground(new android.graphics.drawable.RippleDrawable(
                 ColorStateList.valueOf((accent & 0x00FFFFFF) | 0x33000000), randomBg, null));
         random.setOnClickListener(v -> {
@@ -2630,11 +2630,11 @@ public final class SettingsActivity extends Activity {
             pill.setSingleLine(true);
             pill.setTextSize(11);
             pill.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            pill.setTextColor(active ? Color.BLACK : GREY);
+            pill.setTextColor(active ? getColor(R.color.on_accent) : GREY);
             pill.setPadding(dp(7), dp(4), dp(7), dp(4));
             if (active) {
                 GradientDrawable pillBg = new GradientDrawable();
-                pillBg.setColor(ui.accent);
+                pillBg.setColor(getColor(R.color.accent_fill));
                 pillBg.setCornerRadius(dp(6));
                 pill.setBackground(pillBg);
             }
@@ -3020,7 +3020,7 @@ public final class SettingsActivity extends Activity {
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         head.addView(icon, new LinearLayout.LayoutParams(dp(88), dp(88)));
-        TextView name = label(head, "iDroid", 24, WHITE);
+        TextView name = label(head, getString(R.string.app_name), 24, WHITE);
         name.setTypeface(Typeface.DEFAULT_BOLD);
         name.setPadding(0, dp(10), 0, 0);
         name.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -3037,8 +3037,11 @@ public final class SettingsActivity extends Activity {
                 });
         ui.footer(g, getString(R.string.settings_beta_note));
         paragraph(getString(R.string.about_body));
+        Device device = Device.current(this);
+        paragraph(getString(R.string.about_system, device.system, device.version));
         g = group(null);
-        row(g, getString(R.string.about_site), "idroid.run", v -> UpdateCheck.open(this, SITE));
+        row(g, getString(R.string.about_upstream), "github.com/tiann/iDroid",
+                v -> UpdateCheck.open(this, UPSTREAM));
         row(g, getString(R.string.about_source), "github.com/" + UpdateCheck.REPO, v -> UpdateCheck.open(this, SOURCE));
         row(g, getString(R.string.about_releases), null, v -> UpdateCheck.open(this, SOURCE + "/releases"));
         row(g, getString(R.string.settings_licenses), null, v -> go(Page.LICENSES));
@@ -3239,7 +3242,7 @@ public final class SettingsActivity extends Activity {
     /** This device and app, as a Markdown list: the logs' device.txt. */
     static String device(android.content.Context c) {
         StringBuilder s = new StringBuilder();
-        s.append("- iDroid: ").append(UpdateCheck.currentVersion(c)).append('\n');
+        s.append("- Hydra 18: ").append(UpdateCheck.currentVersion(c)).append('\n');
         try (BufferedReader in = new BufferedReader(new InputStreamReader(c.getAssets().open("revision.txt"), "UTF-8"))) {
             String revision = in.readLine();
             if (!TextUtils.isEmpty(revision)) s.append("- APK source revision: ").append(revision).append('\n');

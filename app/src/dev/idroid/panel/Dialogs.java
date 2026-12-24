@@ -175,7 +175,7 @@ final class Dialogs {
             card.setOrientation(LinearLayout.VERTICAL);
             GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[] {context.getColor(R.color.glass_top), context.getColor(R.color.glass_bottom)});
-            bg.setCornerRadius(dp(22));
+            bg.setCornerRadius(dp(14));
             bg.setStroke(Math.max(1, dp(1)), context.getColor(R.color.glass_line));
             card.setBackground(bg);
             card.setClipToOutline(true);

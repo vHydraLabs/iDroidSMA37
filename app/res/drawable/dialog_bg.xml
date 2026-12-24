@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The card behind every dialog: the palette's card colour, M3-scale rounded corners.
+<!-- The card behind every dialog: the palette's card colour, rounded corners.
      The inset leaves room for the window's shadow, as the framework's own dialog background does. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:insetLeft="8dp"

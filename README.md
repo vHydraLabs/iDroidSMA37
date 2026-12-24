@@ -1,43 +1,42 @@
 <p align="center">
-  <img src="assets/idroid-logo.svg" alt="iDroid" width="96" height="96">
+  <img src="assets/hydra18-logo.svg" alt="Hydra 18" width="96" height="96">
 </p>
 
-<h1 align="center">iDroid</h1>
+<h1 align="center">Hydra 18</h1>
 
 <p align="center">
-  Run unmodified iOS natively on Android, inside an ordinary app.<br>
+  A fork of <a href="https://github.com/tiann/iDroid">iDroid</a>: unmodified iOS running on arm64 Android, inside an ordinary app.<br>
   No flashing. No root. No CPU emulation.
-</p>
-
-<p align="center">
-  <a href="https://idroid.run/">Website</a> ·
-  <a href="https://github.com/tiann/iDroid/releases/latest">Download APK</a> ·
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">Demo Video</a> ·
-  <a href="KNOWN-ISSUES.md">Known Issues</a> ·
-  <a href="https://github.com/tiann/iDroid/discussions">Discussions</a>
 </p>
 
 ---
 
-iDroid runs an unmodified iOS system on Android — up to the Home Screen and apps — natively
-on your phone's arm64 CPU, inside an ordinary app, without root or flashing. There is no CPU
-emulation and no hypervisor: a small program, `ikernel`, stands in for Apple's XNU kernel.
+Hydra 18 runs an unmodified iOS system on Android natively on your phone's arm64 CPU, inside
+an ordinary app. A small program, `ikernel`, stands in for Apple's XNU kernel. All of that is
+iDroid's work; this fork changes its name, picture, application ID, update source and the
+look of the app's own screens.
 
-> **Work in progress.** Expect rough edges and missing features. iDroid contains no Apple
-> software: the app downloads the firmware directly from Apple's servers onto your device.
+> [!IMPORTANT]
+> **The system it runs is iOS 27.2.1, not iOS 18.** The "18" is part of the app's name. The
+> Home Screen, Control Center and apps are the firmware's own, so they look like iOS 27.
+> [docs/ios18.md](docs/ios18.md) explains what running iOS 18 would take.
 
-## Demo
+> **Work in progress.** Hydra 18 contains no Apple software: the app downloads the firmware
+> from Apple's servers onto your device. It is not an Apple product.
 
-<p align="center">
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">
-    <img src="https://img.youtube.com/vi/Af5EwiU-crM/maxresdefault.jpg" alt="iOS 27.2 running on Android in an ordinary app" width="600">
-  </a>
-</p>
+## What differs from iDroid
 
-<p align="center">
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">Watch on YouTube Shorts: iOS 27.2 running on Android in an ordinary app</a>
-  · Interactive preview at <a href="https://idroid.run/">idroid.run</a>
-</p>
+| | iDroid | Hydra 18 |
+| --- | --- | --- |
+| Name and picture | iDroid, Android robot with an apple | Hydra 18, a three-headed hydra (original drawing, `tools/gen_logo.py`) |
+| Application ID | `dev.idroid.panel` | `io.github.vhydralabs.hydra18` |
+| Updates offered in the app | `tiann/iDroid` releases | this fork's releases (there are none yet) |
+| Setup guide, settings, dialogs | iDroid's style | grouped lists, colours and corners in the style of iOS 18 |
+| Guest system | iOS 27.2.1 | the same |
+
+Because the application ID differs, Hydra 18 installs **beside** iDroid and does not update
+it. It does not see iDroid's data: it downloads and prepares the firmware again, and apps
+installed in iDroid stay there.
 
 ## What it can do
 
@@ -54,22 +53,22 @@ emulation and no hypervisor: a small program, `ikernel`, stands in for Apple's X
   plays iOS audio through your speaker.
 - **Internet access.** iOS apps share your Android device's outbound network connection,
   while internal listening services stay confined to loopback.
-- **Install `.ipa` apps.** Share an `.ipa` file to iDroid or open it with *"Install in
+- **Install `.ipa` apps.** Share an `.ipa` file to Hydra 18 or open it with *"Install in
   iOS"* to install unencrypted builds onto the Home Screen. (App Store downloads are
   encrypted and will not run.) The same installer accepts IPA-format `.tipa` files.
-  For downloads inside iOS, install **iDroid Assistant** in Android settings
-  within iDroid, then share a file from Files to iDroid and confirm in iOS.
+  For downloads inside iOS, install **Hydra 18 Assistant** in Android settings
+  within Hydra 18, then share a file from Files to Hydra 18 and confirm in iOS.
   This does not provide TrollStore privileges.
 - **Browse an Android folder in Files (experimental).** Choose *Shared Android folder*
-  in iDroid settings and grant read access to one folder. In the iOS assistant, tap
-  *Connect or refresh Android folder*, then enable *iDroid* in *Files → Browse → … → Edit*.
-  Update the assistant in iDroid settings after upgrading the bundled provider.
+  in Hydra 18 settings and grant read access to one folder. In the iOS assistant, tap
+  *Connect or refresh Android folder*, then enable *Hydra 18* in *Files → Browse → … → Edit*.
+  Update the assistant in Hydra 18 settings after upgrading the bundled provider.
   Refresh from the assistant after changes. Stopping sharing blocks new reads but
   does not erase copies already downloaded to iOS.
 
 ## How it works
 
-Android phones and iPhones share the arm64 architecture, so iDroid replaces only the kernel:
+Android phones and iPhones share the arm64 architecture, so only the kernel is replaced:
 
 - **`ikernel` plays XNU.** Every system call iOS makes is intercepted via `seccomp` and
   answered by `ikernel` (BSD calls, Mach IPC, IOKit, and more).
@@ -102,11 +101,12 @@ The in-app setup guide checks your device automatically. See
 
 ## Getting started
 
-1. Download the latest `iDroid-*.apk` from
-   [Releases](https://github.com/tiann/iDroid/releases/latest), install it, and open it.
-   Untested builds of the latest code, made at every change, are the
-   [beta](https://github.com/tiann/iDroid/releases/tag/beta) pre-release; turn on
-   **Settings → About and updates → Beta builds** to be offered them in the app.
+1. Build the APK ([Building](#building)) and install it:
+
+   ```sh
+   adb install build/apk/idroid.apk
+   ```
+
 2. Follow the first-run setup guide:
    - **Check device:** checks processor, kernel, memory, storage, and GPU.
    - **Allow processes:** lifts Android's child-process ("phantom process") limit
@@ -134,7 +134,7 @@ can follow iOS only when Android exposes them as individually controllable light
 Connect a mouse to Android before or while iOS is running. iOS receives up to eight
 independent mice with relative movement, horizontal and vertical scrolling and up to
 eight buttons when Android delivers the extra buttons as distinct keys. Apps can
-use `GCMouse` directly. iDroid does not draw a cursor or turn clicks into touches.
+use `GCMouse` directly. Hydra 18 does not draw a cursor or turn clicks into touches.
 If a typing keyboard also advertises a mouse, its pointer appears only after actual
 movement, a mouse button press or scrolling. Typing alone does not capture the pointer.
 
@@ -150,7 +150,7 @@ Disconnecting one releases its controls without resetting the others. Games use 
 system Game Controller framework. Controller-specific features depend on what Android
 exposes. Player lights and independent motors require support from the controller and
 Android. Nintendo player assignment stays in iOS because Android's Switch LED driver can
-block input across the entire phone. iDroid never opens a light session on these
+block input across the entire phone. Hydra 18 never opens a light session on these
 controllers or drives raw brightness LEDs as player indicators. Rumble needs Android
 to expose a controller vibrator. For instance, a Switch-compatible controller can
 provide motion but not vibration on a kernel built without Nintendo force feedback.
@@ -172,32 +172,66 @@ the feedback plug-in. No USB takeover or root is needed.
 
 ### Running in Docker
 
-You can also run iDroid on an `arm64` Linux host (Linux 5.13+) or an Apple Silicon Mac
-(via OrbStack, Docker Desktop, or Colima) with at least 8 GB of RAM available to Docker
-(on macOS, allocate at least 8 GB to the Docker VM) and ~40 GB free disk:
+On an `arm64` Linux host or an Apple Silicon Mac, build the image from this repository
+(the `ghcr.io/tiann/idroid` images are iDroid's, not this fork):
 
 ```sh
-docker run --rm -it \
-  --platform linux/arm64 \
-  --security-opt seccomp=unconfined \
-  -p 127.0.0.1:8080:8080 \
-  -v idroid-data:/data \
-  ghcr.io/tiann/idroid:latest
+docker compose up --build
 ```
 
-The image contains no Apple firmware: on first start, it downloads the required iOS
-firmware (~11 GB) from Apple's servers into the `idroid-data` volume and prepares the
-rootfs; subsequent runs reuse that volume. Once booted, open http://127.0.0.1:8080 for the
-interactive web viewer. See [Dockerfile](Dockerfile) and
-[docker-compose.yml](docker-compose.yml) to build locally or mount optional guest
-components.
+Then open http://127.0.0.1:8080. It needs 8 GB of RAM for Docker and about 40 GB of disk.
 
 ### Troubleshooting & bug reports
 
-Read [KNOWN-ISSUES.md](KNOWN-ISSUES.md) before opening an issue. Right after the problem,
-before reopening the app (each boot overwrites the log), long-press iDroid's icon →
-**Settings** → **Feedback and diagnostics** → **Share logs**. Attach the ZIP to a
-[bug report](https://github.com/tiann/iDroid/issues/new/choose).
+Read [KNOWN-ISSUES.md](KNOWN-ISSUES.md) (iDroid's list, which applies to this fork's engine).
+Right after a problem, before reopening the app, long-press the Hydra 18 icon → **Settings** →
+**Feedback and diagnostics** → **Share logs**. Report problems of this fork in this fork, not
+to the iDroid project.
+
+## Building
+
+The components that run inside iOS need a Mac with Xcode (iOS SDK). The rest needs the Android
+SDK (platform 37, build-tools), NDK 29, CMake, Ninja, a JDK, Go, Python 3 and `zip`.
+[docs/building.md](docs/building.md) has the details and the GPU build.
+
+```sh
+scripts/build.sh
+scripts/build-camera.sh
+scripts/build-airplay.sh
+scripts/build-audio.sh
+scripts/build-gamepad.sh
+scripts/build-dns.sh
+scripts/build-installer.sh
+scripts/build-location.sh
+scripts/build-apk.sh
+```
+
+The result is `build/apk/idroid.apk` (the file name is unchanged; the app in it is Hydra 18).
+Without the GPU build, iOS draws on the CPU only where you choose it, and slowly.
+
+## Tests
+
+These need no device, Android SDK or firmware:
+
+```bash
+python3 tests/android/test_brand.py
+```
+
+```bash
+python3 tests/android/test_translations.py
+```
+
+```bash
+python3 scripts/check-translations.py
+```
+
+```bash
+python3 -m unittest discover -s tests/host -p 'test_*.py'
+```
+
+The Java unit tests and the device tests are listed in
+[.github/workflows/test.yml](.github/workflows/test.yml) and
+[docs/development.md](docs/development.md).
 
 ## Documentation
 
@@ -213,20 +247,20 @@ Want to build iDroid from source, inspect how it works, or contribute?
 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Known issues, device requirements, and GPU support status |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Licensing rules, DCO sign-off, and clean-room policy |
 
-## Legal
+## Attribution and legal
 
-iDroid is an independent project, not affiliated with or endorsed by Apple or Google.
+Hydra 18 is a modified version of [iDroid](https://github.com/tiann/iDroid), by the iDroid
+authors (each commit's author, in the git history). It was changed in December 2026. The iDroid
+name and picture belong to that project ([TRADEMARKS.md](TRADEMARKS.md)), which did not make,
+test or endorse Hydra 18.
+
+Hydra 18 is not affiliated with or endorsed by Apple or Google.
 iOS and iPhone are trademarks of Apple Inc.; Android is a trademark of Google LLC.
 
 This repository contains no firmware and no code of Apple's. `kernel/gen/` holds names of
 system calls and MIG routines taken from the tables in Apple's open-source XNU;
 `gpu/bundle/compat/` declares a few calls and records as those sources give them, and names
 one class of the firmware's IOGPU framework, for the link.
-
-The Android robot in the app's icon and boot picture is reproduced or modified from work
-created and shared by Google and used according to terms described in the
-[Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
-The apple is the project's own drawing.
 
 ## License
 

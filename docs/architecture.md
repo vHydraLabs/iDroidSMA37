@@ -351,11 +351,10 @@ benchmarking, and [docs/gpu/README.md](gpu/README.md) for driver workaround deep
   when the app configures the socket. IOKit reads one report per request and notifies clients
   with active registrations when the gauge changes.
 - **Boot screen & icon (`BootAnimation.java`, `tools/gen_logo.py`).** While iOS has no frame
-  yet, displays the iDroid logo (an Android robot with an apple on its belly).
-  `BootAnimation.java` animates the robot tipping its head open and the apple hopping in,
-  currently disabled (`PanelView.ANIMATE`) so 60 FPS redraws do not compete for CPU during
-  iOS boot. `tools/gen_logo.py` generates the launcher icon vectors and
-  `assets/idroid-logo.svg`.
+  yet, displays Hydra 18's picture, a three-headed hydra. `BootAnimation.java` can animate it
+  growing, currently disabled (`PanelView.ANIMATE`) so 60 FPS redraws do not compete for CPU
+  during iOS boot. `tools/gen_logo.py` generates the launcher icon vectors and
+  `assets/hydra18-logo.svg`.
 - **IPA installer (`InstallActivity.java`, `Installer.java`, `guest/installer/`).** Sharing
   or opening an `.ipa` with iDroid ("Install in iOS") unpacks the `.app` into an inbox in
   the root; the guest daemon `dev.idroid.installd` (`guest/installer/idroid-installd.m`)

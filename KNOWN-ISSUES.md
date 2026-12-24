@@ -1,5 +1,8 @@
 # Known issues
 
+Hydra 18 is a fork of iDroid. The list below is iDroid's: its versions and issue numbers are
+that project's, and apply to the engine this fork shares with it.
+
 Read this before reporting. Please don't open a new issue for what is listed here; if you have
 something new about one, add it with your logs to the issue named.
 

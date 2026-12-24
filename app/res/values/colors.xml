@@ -2,17 +2,22 @@
 <resources>
     <color name="ic_launcher_background">#000000</color>
 
+    <!-- Hydra 18: grouped lists with the colour roles of an iOS 18 settings screen, in the
+         app's own drawing; no Apple resource is used. -->
     <!-- The app's one palette: SettingsActivity, SetupActivity and every dialog. A screen
          names a role, never a raw colour, so the whole app can change together. -->
     <color name="bg">#FF000000</color>
     <color name="card">#FF1C1C1E</color>
     <color name="line">#FF38383A</color>
-    <color name="text_primary">#FFF5F5F7</color>
-    <color name="text_secondary">#FF8E8E93</color>
-    <color name="accent">#FF3DDC84</color>
-    <color name="ok">#FF3DDC84</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#FF98989F</color>
+    <color name="accent">#FF0A84FF</color>
+    <!-- A filled button: dark enough for its white words. -->
+    <color name="accent_fill">#FF0066CC</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="ok">#FF30D158</color>
     <color name="info">#FF0A84FF</color>
-    <color name="warn">#FFFFB340</color>
+    <color name="warn">#FFFF9F0A</color>
     <color name="error">#FFFF453A</color>
 
     <!-- The glass the install history and the guest quick actions float on. -->
