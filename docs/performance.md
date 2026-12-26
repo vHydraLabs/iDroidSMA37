@@ -86,3 +86,26 @@ gpu/perf/cpu.sh              # CPU by thread
 
 A first-open stall is where the translation change shows: open an app never opened before
 (its pipeline cache empty) and compare the first frames' gaps.
+
+## Reproducing
+
+```sh
+scripts/gpu-sources.sh reims-vgpu metal2vulkan
+gpu/perf/translate.sh                 # both profiles, interleaved (about 15 minutes on 4 vCPUs)
+scripts/build-gpu.sh lib              # the shipped profile; GPU_LTO=thin GPU_CGU=16 for the old one
+scripts/test-host.sh build            # host tests; run build/host/* on a device (or qemu-aarch64)
+```
+
+The APK with hardware rendering needs a Mac for its iOS parts (the Metal bundle, the guest
+daemons). In a fork, `.github/workflows/apk.yml` builds them on GitHub's hosted Intel Mac
+(`macos-15-intel`) with the newest Xcode the image has when the pinned 27.2 is not there, and a
+manual run (Actions → APK → Run workflow, on this branch) builds the APK as its artifact. A
+manual run publishes nothing: only `main` and `v*` tags release.
+
+## Changelog
+
+- `scripts/build-gpu.sh`: `libreims_vgpu.so` built with fat LTO and one codegen unit (pipeline
+  translation about 10 % faster, the stripped library 15 % smaller, the same exports).
+- `gpu/perf/translate.sh`, `gpu/perf/translate/translate_bench.rs`: the translation benchmark.
+- `tests/host/gpuperftest.cpp`, `tests/host/cputopotest.cpp`: the Exynos 1480's placement.
+- `.github/workflows/apk.yml`: a fork's `ios` job on a hosted Mac.
