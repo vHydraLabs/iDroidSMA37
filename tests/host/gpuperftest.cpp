@@ -134,6 +134,22 @@ void test_plan_of_the_phone() {
   check(plan.why == "the P set is 6 of the 8 CPUs that may run (2035 to 3210 MHz)", "and says so");
 }
 
+// The Exynos 1480 (Galaxy A37 SM-A376B, Galaxy A55): four Cortex-A55 at 2.0 GHz and four
+// Cortex-A78 at 2.75 GHz, Xclipse 530. Its frame threads go to the four A78s.
+void test_plan_of_the_exynos_1480() {
+  Fake fake;
+  g = &fake;
+  fake.policies = {{2002000, {0, 1, 2, 3}}, {2756000, {4, 5, 6, 7}}};
+  fake.allowed = {0, 1, 2, 3, 4, 5, 6, 7};
+  GpuPlan plan = gpu_plan(fake.policies, fake.allowed);
+  check(plan.has_p_cores, "the Exynos 1480's two clusters are a heterogeneous CPU");
+  check(joined(plan.cpus) == "4,5,6,7", "its P set is the four Cortex-A78s");
+  check(plan.why == "the P set is 4 of the 8 CPUs that may run (2002 to 2756 MHz)", "and says so");
+  // One A78 taken from the cpuset still leaves three to pin onto.
+  plan = gpu_plan(fake.policies, {0, 1, 2, 3, 4, 5, 6});
+  check(plan.has_p_cores && joined(plan.cpus) == "4,5,6", "three live A78s are still a placement");
+}
+
 void test_no_plan() {
   Fake fake;
   g = &fake;
@@ -1666,6 +1682,7 @@ void test_live_default_seams_placement() {
 int main() {
   test_parse_cpulist();
   test_plan_of_the_phone();
+  test_plan_of_the_exynos_1480();
   test_no_plan();
   test_online_cpus();
   test_cpuset_and_online();

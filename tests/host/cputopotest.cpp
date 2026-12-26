@@ -131,6 +131,19 @@ int main() {
           "Exynos 2400e exact E/P masks");
   }
 
+  // 6b. Exynos 1480 two-cluster 8-core layout (Galaxy A37 SM-A376B): 4x Cortex-A55, 4x Cortex-A78
+  {
+    const cpu_topo::Policy p[] = {
+        make_policy(2002000, "0-3"),
+        make_policy(2756000, "4-7"),
+    };
+    const cpu_topo::Info r = cpu_topo::classify(8, p, 2);
+    check(r.total == 8 && r.heterogeneous && r.p_cpus == 4 && r.e_cpus == 4,
+          "Exynos 1480 2-cluster -> 4 P / 4 E");
+    check(has_exact_cpus(r.e_mask, {0, 1, 2, 3}) && has_exact_cpus(r.p_mask, {4, 5, 6, 7}),
+          "Exynos 1480 exact E/P masks");
+  }
+
   // 7. Fallbacks: 0 policies, 1 policy, incomplete partition, overlapping policies
   {
     const cpu_topo::Info r0 = cpu_topo::classify(8, nullptr, 0);
