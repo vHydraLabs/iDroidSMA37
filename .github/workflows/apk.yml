@@ -92,10 +92,12 @@ jobs:
       - name: Xcode
         run: |
           DEVELOPER_DIR="/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
-          # A hosted image may carry another build of the same major Xcode: take its newest.
+          # A hosted image (a fork's) may lack the pinned Xcode: take the newest of its major
+          # version, or else the newest the image has, and say so.
           if [ ! -d "$DEVELOPER_DIR" ]; then
             ALT=$(ls -d /Applications/Xcode_${XCODE_VERSION%%.*}*.app 2>/dev/null | sort -V | tail -1)
-            [ -n "$ALT" ] || { ls -d /Applications/Xcode*.app; echo "::error::no Xcode ${XCODE_VERSION%%.*}"; exit 1; }
+            [ -n "$ALT" ] || ALT=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+            [ -n "$ALT" ] || { echo "::error::no Xcode on this runner"; exit 1; }
             echo "::warning::Xcode $XCODE_VERSION is not on this runner: using $ALT"
             DEVELOPER_DIR="$ALT/Contents/Developer"
           fi
