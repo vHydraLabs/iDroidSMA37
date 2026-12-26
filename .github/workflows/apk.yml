@@ -84,9 +84,9 @@ jobs:
     needs: ios-kept
     if: needs.ios-kept.outputs.hit != 'true'
     # The project's own Mac runners carry the label xcode-27; a fork has none of them and builds
-    # on GitHub's hosted macOS image instead (the Intel one: hosted arm64 Macs are often not
-    # to be had, and the parts are cross-compiled for arm64e either way).
-    runs-on: ${{ github.repository == 'tiann/iDroid' && 'xcode-27' || 'macos-15-intel' }}
+    # on GitHub's hosted macOS image instead (macos-15: the hosted macos-26 and macos-15-intel
+    # images took no job of this fork's for a day; the parts are cross-compiled for arm64e).
+    runs-on: ${{ github.repository == 'tiann/iDroid' && 'xcode-27' || 'macos-15' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
