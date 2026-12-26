@@ -13,6 +13,8 @@ Developer and technical documentation for iDroid.
   workflows, and common debugging pitfalls.
 - [PACGA without a signal](pacga.md) — how `ikernel` rewrites the shared cache's trapping
   `pacga` to stubs on cores without pointer authentication.
+- [performance.md](performance.md) — measured optimizations (the GPU library's build profile,
+  the Exynos 1480's CPU placement), how they were measured, and what was left alone.
 - [GPU engineering notes](gpu/README.md) — deep-dive investigations and Vulkan driver
   workarounds (for GPU architecture, build, tests, and benchmarks, see
   [gpu/README.md](../gpu/README.md)).

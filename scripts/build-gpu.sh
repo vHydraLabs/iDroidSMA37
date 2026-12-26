@@ -50,7 +50,13 @@ build_lib() {
     (cd "$RVG" &&
         # 16 KiB jemalloc page size works on both 4 KiB and 16 KiB Android arm64 kernels;
         # pass NDK's LLVM binutils so jemalloc's configure does not pick up host tools.
-        export JEMALLOC_SYS_WITH_LG_PAGE=14 \
+        # The shipped library is optimized as one unit: fat LTO and one codegen unit translate
+        # Metal pipelines about a tenth faster than reims-vgpu's own release profile (thin LTO,
+        # 16 units; docs/performance.md), for a slower link. GPU_LTO=thin GPU_CGU=16 for that
+        # profile, as a quicker build while iterating.
+        export CARGO_PROFILE_RELEASE_LTO="${GPU_LTO:-fat}" \
+            CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${GPU_CGU:-1}" \
+            JEMALLOC_SYS_WITH_LG_PAGE=14 \
             AR="$NDK_BIN/llvm-ar" \
             NM="$NDK_BIN/llvm-nm" \
             RANLIB="$NDK_BIN/llvm-ranlib" &&
