@@ -83,13 +83,22 @@ jobs:
   ios:
     needs: ios-kept
     if: needs.ios-kept.outputs.hit != 'true'
-    runs-on: xcode-27
+    # The project's own Mac runners carry the label xcode-27; a fork has none of them and builds
+    # on GitHub's hosted macOS image instead.
+    runs-on: ${{ github.repository == 'tiann/iDroid' && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - name: Xcode
         run: |
           DEVELOPER_DIR="/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          # A hosted image may carry another build of the same major Xcode: take its newest.
+          if [ ! -d "$DEVELOPER_DIR" ]; then
+            ALT=$(ls -d /Applications/Xcode_${XCODE_VERSION%%.*}*.app 2>/dev/null | sort -V | tail -1)
+            [ -n "$ALT" ] || { ls -d /Applications/Xcode*.app; echo "::error::no Xcode ${XCODE_VERSION%%.*}"; exit 1; }
+            echo "::warning::Xcode $XCODE_VERSION is not on this runner: using $ALT"
+            DEVELOPER_DIR="$ALT/Contents/Developer"
+          fi
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           DEVELOPER_DIR="$DEVELOPER_DIR" xcrun --sdk iphoneos --show-sdk-version
 
