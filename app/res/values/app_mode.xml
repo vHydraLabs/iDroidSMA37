@@ -4,7 +4,7 @@
 <resources>
     <!-- Settings, Apps and files. -->
     <string name="app_mode_title">Apps only</string>
-    <string name="app_mode_detail">iOS runs in the background with no Home Screen: each installed app opens alone from Android\'s launcher, and iOS rests while none is open. Services apps do not need, such as Siri, Find My and iCloud sync, turn off at the next restart of iOS.</string>
+    <string name="app_mode_detail">iOS runs in the background with no Home Screen: each installed app opens alone from Android\'s launcher. A few seconds after you leave an app, iOS stops altogether (it uses no processor or battery) and continues where it was when you open an app again. Services apps do not need, such as Siri, Find My and iCloud sync, turn off at the next restart of iOS. Light mode draws iOS at 2x instead of 3x, with no transparency, with Reduce Motion and at 60 Hz at most: much less work for the GPU, a little less sharp. The drawing changes at the next restart of iOS.</string>
     <!-- The launcher's shortcuts. -->
     <string name="app_mode_removed">This app was removed from iOS</string>
     <string name="app_mode_off_shortcut">Apps only is off in Hydra 18</string>
@@ -28,4 +28,7 @@
     <string name="app_mode_uninstall_title">Uninstall %1$s?</string>
     <string name="app_mode_uninstall_detail">The app and its data are deleted from iOS.</string>
     <string name="app_mode_needs_ios">Start iOS first</string>
+    <string name="app_mode_state_paused">iOS is paused: it uses no battery until you open an app.</string>
+    <string name="app_mode_light_title">Light mode</string>
+    <string name="app_mode_quit_early">%1$s closed as it opened. It may not work in this iPhone yet.</string>
 </resources>

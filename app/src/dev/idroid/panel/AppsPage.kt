@@ -26,9 +26,15 @@ internal class AppsPage(a: SettingsActivity) : SettingsPage(a) {
         )))
         if (!device.ios()) return@buildList
         add(Section(
-            listOf(switch(R.string.app_mode_title, AppMode.PREF, keywords = "app mode launcher springboard home screen background 仅应用 后台 solo apps") {
-                AppMode.set(a, panel.getBoolean(AppMode.PREF, false))
-            }),
+            listOfNotNull(
+                switch(R.string.app_mode_title, AppMode.PREF, keywords = "app mode launcher springboard home screen background 仅应用 后台 solo apps") {
+                    AppMode.set(a, panel.getBoolean(AppMode.PREF, false))
+                },
+                switch(R.string.app_mode_light_title, AppMode.LIGHT, unset = true,
+                    keywords = "light performance battery heat 2x 60hz reduce motion transparency liviano rendimiento calor") {
+                    AppMode.setLight(a, panel.getBoolean(AppMode.LIGHT, true))
+                }.takeIf { panel.getBoolean(AppMode.PREF, false) },
+            ),
             footer = words(R.string.app_mode_detail),
         ))
         add(Section(

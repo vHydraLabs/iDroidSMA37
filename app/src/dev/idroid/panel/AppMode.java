@@ -57,6 +57,10 @@ final class AppMode {
     private static final String LOW_POWER_OURS = "app_mode_low_power_ours";
     /** Apps whose pin to the home screen was offered already. */
     private static final String OFFERED = "app_mode_offered";
+    /** The light mode (light()), on unless turned off. */
+    static final String LIGHT = "app_mode_light";
+    /** Reduce Motion was turned on by app mode, and goes off with it. */
+    private static final String REDUCE_MOTION_OURS = "app_mode_reduce_motion_ours";
 
     /** Opens one iOS app (MainActivity). */
     static final String ACTION_OPEN = "dev.idroid.panel.OPEN_IOS_APP";
@@ -98,6 +102,7 @@ final class AppMode {
     static void set(Context c, boolean on) {
         Context app = c.getApplicationContext();
         prefs(app).edit().putBoolean(PREF, on).putBoolean(TRIM_PENDING, true).apply();
+        if (!on) GuestRest.off();
         new Thread(() -> {
             applyTrimIfPending(app);
             if (on) refresh(app);
@@ -152,24 +157,25 @@ final class AppMode {
     }
 
     /**
-     * iOS is left with nothing on the screen: its Low Power Mode goes on, unless the person had it
-     * on already (then it is theirs, and stays as it is when an app is shown again).
+     * The light mode, on with app mode unless turned off: iOS drawn at 2x rather than 3x (Device's
+     * phoneDisplay), with no transparency (Locales.reduceTransparency), at 60 Hz at most
+     * (Gpu.RefreshMode) and with Reduce Motion (applyTrimIfPending). The first three at iOS's next
+     * boot.
      */
-    static void rest(Context c) {
-        Context app = c.getApplicationContext();
-        new Thread(() -> {
-            try {
-                Map<String, Object> now = call(app, "power.low_power_mode", params(), 5000);
-                if (Boolean.TRUE.equals(now.get("enabled"))) return;
-                call(app, "power.low_power_mode", params("enabled", true), 5000);
-                prefs(app).edit().putBoolean(LOW_POWER_OURS, true).apply();
-            } catch (IOException e) {
-                Log.w(TAG, "app mode: cannot turn on Low Power Mode", e);
-            }
-        }, "app mode rest").start();
+    static boolean light(Context c) {
+        return on(c) && prefs(c).getBoolean(LIGHT, true);
     }
 
-    /** An app is shown again: the Low Power Mode turned on by rest() goes off. */
+    static void setLight(Context c, boolean light) {
+        Context app = c.getApplicationContext();
+        prefs(app).edit().putBoolean(LIGHT, light).putBoolean(TRIM_PENDING, true).apply();
+        new Thread(() -> applyTrimIfPending(app), "app mode light").start();
+    }
+
+    /**
+     * An app is shown: the Low Power Mode an earlier version turned on, with iOS left, goes off.
+     * iOS is stopped now instead (GuestRest), which takes no power at all.
+     */
     static void wake(Context c) {
         Context app = c.getApplicationContext();
         if (!prefs(app).getBoolean(LOW_POWER_OURS, false)) return;
@@ -192,9 +198,30 @@ final class AppMode {
         boolean on = prefs(c).getBoolean(PREF, false);
         try {
             call(c, "services.profile.apply", params("profile", on ? "trimmed" : "none", "force", true), 60_000);
+            reduceMotion(c, light(c));
             prefs(c).edit().putBoolean(TRIM_PENDING, false).apply();
         } catch (IOException e) {
             Log.w(TAG, "app mode: cannot apply the service profile", e);
+        }
+    }
+
+    /**
+     * Reduce Motion, which makes an app's opening a short fade instead of a zoom out of the Home
+     * Screen, and spares the GPU the parallax and the springs. Turned off again only where app
+     * mode turned it on: one the person turned on stays.
+     */
+    private static void reduceMotion(Context c, boolean want) throws IOException {
+        SharedPreferences p = prefs(c);
+        if (want) {
+            Map<String, Object> now = call(c, "accessibility.get", params("feature", "reduce_motion"), 5000);
+            Object features = now.get("features");
+            Object was = features instanceof Map ? ((Map<?, ?>) features).get("reduce_motion") : null;
+            if (Boolean.TRUE.equals(was)) return;
+            call(c, "accessibility.set", params("feature", "reduce_motion", "value", true), 5000);
+            p.edit().putBoolean(REDUCE_MOTION_OURS, true).apply();
+        } else if (p.getBoolean(REDUCE_MOTION_OURS, false)) {
+            call(c, "accessibility.set", params("feature", "reduce_motion", "value", false), 5000);
+            p.edit().putBoolean(REDUCE_MOTION_OURS, false).apply();
         }
     }
 

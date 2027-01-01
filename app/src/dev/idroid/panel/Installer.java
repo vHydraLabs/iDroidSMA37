@@ -730,6 +730,8 @@ final class Installer {
     }
 
     private static boolean signal(File fifo, byte command) {
+        // Read by iOS, which app mode may have stopped (GuestRest); an IPA takes its installer a while.
+        GuestRest.use(command == '\n' ? GuestRest.INSTALL_MS : GuestRest.GRACE_MS);
         try {
             FileDescriptor fd = Os.open(fifo.getPath(), OsConstants.O_WRONLY | OsConstants.O_NONBLOCK | OsConstants.O_NOFOLLOW, 0);
             try { return OsConstants.S_ISFIFO(Os.fstat(fd).st_mode) && Os.write(fd, new byte[]{command}, 0, 1) == 1; }

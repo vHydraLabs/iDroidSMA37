@@ -107,6 +107,8 @@ public class MainActivity extends Activity {
     private boolean appWarm;       // a visit only to have iOS up, which then goes back
     private AppCover appCover;
     private AppSession appSession;
+    /** This visit keeps iOS from its rest (GuestRest.hold), until the window goes. */
+    private boolean appHeld;
     private OrientationLockSync orientationLock;
     private int appliedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     private DisplayManager displayManager;
@@ -756,6 +758,10 @@ public class MainActivity extends Activity {
 
     private void beginAppVisit() {
         if (appSession == null) return;
+        if (!appHeld) {
+            GuestRest.hold(this);
+            appHeld = true;
+        }
         if (!appCover.up()) coverVisit(appTarget != null ? R.string.app_mode_opening : R.string.app_mode_starting);
         appSession.open(appTarget);
     }
@@ -1453,7 +1459,8 @@ public class MainActivity extends Activity {
 
     /** Settings asks for iOS's own Lock Screen on leaving and returning. */
     private boolean lockScreen() {
-        return phone && getSharedPreferences("panel", MODE_PRIVATE)
+        // Not in app mode, where its Lock Screen would be what the next app's window shows.
+        return phone && !appMode && getSharedPreferences("panel", MODE_PRIVATE)
                 .getBoolean(LockScreen.LOCK_PREF, false);
     }
 
@@ -2289,14 +2296,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         if (appMode && !isChangingConfigurations()) {
-            // Leaving: iOS goes to its Home Screen behind the gone window, where it suspends the
-            // app as an iPhone does and has nothing left to draw, and into Low Power Mode. The
-            // cover is up for the next visit before anything of iOS can be seen again.
+            // Leaving: the app stays in front of iOS, which stops altogether a few seconds later
+            // (GuestRest), so that the next visit to it continues where this one ended, with no
+            // opening at all. The cover is up for the next visit before anything of iOS shows.
             appSession.stop();
             coverVisit(appTarget != null ? R.string.app_mode_opening : R.string.app_mode_starting);
-            if (panel != null && AppMode.guestReady(this)) {
-                panel.home();
-                AppMode.rest(this);
+            if (appHeld) {
+                GuestRest.release(this);
+                appHeld = false;
             }
         }
         Kernel.DisplayFailure failure = displayedFailure;
@@ -2381,6 +2388,10 @@ public class MainActivity extends Activity {
         volumeHandler.removeCallbacks(stopLinkWhenLockSettles);
         if (panel != null) panel.cancelGuestLock();
         if (appSession != null) appSession.stop();
+        if (appHeld) {
+            GuestRest.release(this);
+            appHeld = false;
+        }
         if (linkRetiring) stopLink();
         if (phone) getSharedPreferences("panel", MODE_PRIVATE)
                 .unregisterOnSharedPreferenceChangeListener(lockPrefChanged);

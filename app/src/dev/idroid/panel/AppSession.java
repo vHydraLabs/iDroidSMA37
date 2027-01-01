@@ -32,12 +32,17 @@ final class AppSession {
     private static final String TAG = "iDroid";
     /** How long a boot may take to reach the Home Screen: a first boot takes minutes. */
     private static final long BOOT_WAIT_MS = 10 * 60_000L;
-    private static final long READY_POLL_MS = 300;
-    private static final int LAUNCH_TRIES = 6;
+    private static final long READY_POLL_MS = 150;
+    private static final int LAUNCH_TRIES = 15;
+    private static final long LAUNCH_RETRY_MS = 400;
     /** Until iOS says the app is in front; after that it is taken as shown all the same. */
     private static final long SHOW_WAIT_MS = 8_000;
-    private static final long SHOW_POLL_MS = 120;
+    private static final long SHOW_POLL_MS = 40;
+    /** Past the opening's fade (Reduce Motion, AppMode.light), which starts from the Home Screen. */
+    private static final long SETTLE_MS = 100;
     private static final long WATCH_POLL_MS = 600;
+    /** An app gone from the front this soon after it showed did not really open: it is said so. */
+    private static final long QUIT_EARLY_MS = 15_000;
 
     private final Context app;
     private final Host host;
@@ -74,6 +79,7 @@ final class AppSession {
 
     private void run(int mine, String bundleId) {
         try {
+            GuestRest.use(GuestRest.GRACE_MS);  // iOS stopped while no app was shown: on again
             long until = SystemClock.uptimeMillis() + BOOT_WAIT_MS;
             while (!AppMode.guestReady(app)) {
                 if (SystemClock.uptimeMillis() > until) {
@@ -98,7 +104,7 @@ final class AppSession {
                         break;
                     } catch (IOException e) {  // a Home Screen still settling after its boot
                         last = e;
-                        Thread.sleep(1000);
+                        Thread.sleep(LAUNCH_RETRY_MS);
                     }
                 }
                 if (!live(mine)) return;
@@ -113,16 +119,24 @@ final class AppSession {
                 while (live(mine) && SystemClock.uptimeMillis() < shownBy
                         && !bundleId.equals(AppMode.foreground(app))) Thread.sleep(SHOW_POLL_MS);
                 if (!live(mine)) return;
-                // Past the app's own opening animation, which starts from the Home Screen.
-                Thread.sleep(250);
+                Thread.sleep(SETTLE_MS);
             }
             tell(mine, () -> host.shown(bundleId));
+            long shownAt = SystemClock.uptimeMillis();
             // From here on, the Home Screen in front means the app is gone.
             while (live(mine)) {
                 Thread.sleep(WATCH_POLL_MS);
                 if (!live(mine)) return;
                 if (AppMode.SPRINGBOARD.equals(AppMode.foreground(app))) {
-                    tell(mine, host::wentHome);
+                    if (SystemClock.uptimeMillis() - shownAt < QUIT_EARLY_MS) {
+                        // It ended (or crashed) as it opened: the window says so, not a silent close.
+                        AppMode.App a = AppMode.cached(app, bundleId);
+                        String name = a != null ? a.name : bundleId;
+                        Log.w(TAG, "app mode: " + bundleId + " left the front as it opened");
+                        tell(mine, () -> host.failed(app.getString(R.string.app_mode_quit_early, name)));
+                    } else {
+                        tell(mine, host::wentHome);
+                    }
                     return;
                 }
             }

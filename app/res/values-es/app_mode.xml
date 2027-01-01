@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="app_mode_title">Solo apps</string>
-    <string name="app_mode_detail">iOS corre en segundo plano sin pantalla de inicio: cada app instalada se abre sola desde el launcher de Android, e iOS descansa mientras no hay ninguna abierta. Los servicios que las apps no necesitan, como Siri, Buscar e iCloud, se apagan en el próximo reinicio de iOS.</string>
+    <string name="app_mode_detail">iOS corre en segundo plano sin pantalla de inicio: cada app instalada se abre sola desde el launcher de Android. Unos segundos después de salir de una app, iOS se pausa del todo (no usa procesador ni batería) y sigue donde estaba cuando abrís otra. Los servicios que las apps no necesitan, como Siri, Buscar e iCloud, se apagan en el próximo reinicio de iOS. El modo liviano dibuja iOS a 2× en vez de 3×, sin transparencias, con Reducir movimiento y a 60 Hz como máximo: mucho menos trabajo para la GPU, un poco menos nítido. El dibujo cambia en el próximo reinicio de iOS.</string>
     <string name="app_mode_removed">Esta app se eliminó de iOS</string>
     <string name="app_mode_off_shortcut">Solo apps está desactivado en Hydra 18</string>
     <string name="app_mode_ios">iOS</string>
@@ -23,4 +23,7 @@
     <string name="app_mode_uninstall_title">¿Desinstalar %1$s?</string>
     <string name="app_mode_uninstall_detail">La app y sus datos se borran de iOS.</string>
     <string name="app_mode_needs_ios">Primero inicia iOS</string>
+    <string name="app_mode_state_paused">iOS está en pausa: no usa batería hasta que abras una app.</string>
+    <string name="app_mode_light_title">Modo liviano</string>
+    <string name="app_mode_quit_early">%1$s se cerró al abrirse. Puede que todavía no funcione en este iPhone.</string>
 </resources>

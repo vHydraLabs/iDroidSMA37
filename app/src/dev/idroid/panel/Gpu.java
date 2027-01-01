@@ -991,8 +991,10 @@ final class Gpu {
         }
 
         static RefreshMode current(Context c, Device device, boolean external) {
-            return resolve(WatchSettings.string(c, PREF, null),
+            RefreshMode mode = resolve(WatchSettings.string(c, PREF, null),
                     WatchSettings.flag(c, LEGACY_CAP_60, false), device, external);
+            // App mode's light mode: at most 60 frames a second, half of a 120 Hz panel's.
+            return mode == AUTO && device.ios() && AppMode.light(c) ? HZ60 : mode;
         }
 
         void save(Context c) {

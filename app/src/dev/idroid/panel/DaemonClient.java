@@ -442,7 +442,12 @@ final class DaemonClient {
     }
 
     /** Sends a single JSON RPC call to {@code POST /v1/rpc} and returns its {@code result} object. */
+    /** Run before every call: app mode's rest (GuestRest) continues a stopped iOS, whose daemon is in it. */
+    static volatile Runnable beforeCall;
+
     Map<String, Object> call(String method, Map<String, Object> params, int timeoutMs) throws IOException {
+        Runnable before = beforeCall;
+        if (before != null) before.run();
         String id = String.valueOf(NEXT_ID.getAndIncrement());
         byte[] requestBytes = buildRpcRequest(method, params, id);
         byte[] responseBytes = transport.exchange(requestBytes, timeoutMs);

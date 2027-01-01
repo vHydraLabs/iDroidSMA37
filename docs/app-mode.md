@@ -27,9 +27,27 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
   calls `apps.launch`, waits for `apps.foreground` to name the app, then polls `apps.foreground`
   every 600 ms. SpringBoard in front (the app ended, or a swipe up from the bottom edge) covers
   the window and moves its task back.
-- Leaving the window (`MainActivity.onStop`) sends iOS's Home behind it. iOS then suspends the
-  app as an iPhone does, and the Home Screen under the gone window draws nothing. iOS's Low Power
-  Mode goes on while no app is shown (unless it was on already), and off when one is.
+- When you leave the window (`MainActivity.onStop`), the app stays in front of iOS, and
+  `GuestRest` stops iOS entirely `GRACE_MS` (10 s) later:
+  - Every ikernel process gets SIGSTOP, so iOS uses no processor time while no app is shown.
+    ikernel keeps a process stopped by the host correct (`kernel/shm.cpp`, `continue_owner`).
+  - The next visit continues them with SIGCONT. The app that was left is still in front, so it
+    shows with no launch at all.
+  - A visit holds iOS awake. A daemon call (`DaemonClient.beforeCall`) or a byte into one of iOS's
+    FIFOs (`Installer.signal`) wakes it for a while: 2 minutes for an IPA.
+  - The list of apps doesn't wake it, and shows what it had.
+  - Opening an app waits less: the launch is tried every 400 ms, the front is asked for every
+    40 ms, and the window shows 100 ms after.
+  - An app that leaves the front within 15 s of showing is reported on the window (it closed as
+    it opened), instead of the window closing with no word.
+- Light mode (`AppMode.light`) is on with the mode unless turned off. It makes iOS:
+  - draw at 2x instead of 3x (`Device.phoneDisplay`), about 44% fewer pixels;
+  - have no transparency (`Locales.reduceTransparency`);
+  - run at 60 Hz at most (`Gpu.RefreshMode.current`);
+  - use Reduce Motion (the daemon's `accessibility.set`), so an app opens with a short fade.
+    Reduce Motion is turned off again only if the mode turned it on.
+
+  The first three take effect at the next boot of iOS.
 - Turning the mode on applies the daemon's `trimmed` service profile (`GuestServiceProfile.swift`:
   Siri, Find My, Wallet, iCloud sync, telemetry and more; about −29% memory and −26% idle CPU as
   measured there). It takes effect at the next boot of iOS; turning the mode off applies `none`,

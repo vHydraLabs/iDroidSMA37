@@ -258,6 +258,7 @@ enum Device {
                 .getBoolean(PhoneDisplay.IMMERSIVE, false);
         boolean prefer2x = quality == PhoneDisplay.AUTO
                 && ((power != null && power.isPowerSaveMode())
+                        || AppMode.light(c)  // app mode's light mode: 44% fewer pixels to draw
                         || DeviceTier.preferLightDisplay(Setup.totalMemory(c), shortSide,
                                 Gpu.rememberedSmallFloor(c), DeviceTier.isMidLowCpu()));
         return new PhoneDisplay(points, quality, prefer2x,
