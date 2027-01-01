@@ -99,6 +99,14 @@ public class MainActivity extends Activity {
     private GuestQuickActions quickActions;
     private PerformanceOverlay performance;
     private HomeReady homeReady;
+    // App mode (AppMode): the one iOS app this window shows, the cover over the rest of iOS, and
+    // the visit that opens the app and watches that the Home Screen does not come in its place.
+    private boolean appMode;
+    private String appTarget;      // its bundle id; null for a visit with no app
+    private String appTargetName;
+    private boolean appWarm;       // a visit only to have iOS up, which then goes back
+    private AppCover appCover;
+    private AppSession appSession;
     private OrientationLockSync orientationLock;
     private int appliedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     private DisplayManager displayManager;
@@ -477,6 +485,11 @@ public class MainActivity extends Activity {
             finish();
             return;
         }
+        if (AppMode.on(this) && launcherStart(getIntent())) {  // app mode: no Home Screen, the list of apps
+            startActivity(new android.content.Intent(this, IosAppsActivity.class));
+            finish();
+            return;
+        }
         // A desktop window's opening size and display, which DesktopWindow.left compares with.
         openedSize = savedInstanceState != null ? savedInstanceState.getParcelable("desktop_opened_size")
                 : DesktopWindow.openedSize(this);
@@ -581,6 +594,10 @@ public class MainActivity extends Activity {
         if (device.ios()) {
             homeReady = new HomeReady(this, panel, new GuestShare(this, device.home(this)), () -> {
                 if (orientationLock != null) orientationLock.onHomeReady();
+                if (AppMode.on(this)) {
+                    android.content.Context app = getApplicationContext();
+                    new Thread(() -> AppMode.refresh(app), "app mode refresh").start();
+                }
                 int boot = Kernel.generation();
                 runOnUiThread(() -> {
                     bluetooth.reconcile();
@@ -623,6 +640,23 @@ public class MainActivity extends Activity {
             root.addView(performance, overlayParams);
         }
         setContentView(root);
+        appMode = AppMode.on(this);
+        if (appMode) {
+            appCover = new AppCover(this);
+            root.addView(appCover, new android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+            appSession = new AppSession(this, appHost);
+            if (savedInstanceState != null && savedInstanceState.getBoolean("app_visit")) {
+                appTarget = savedInstanceState.getString("app_target");
+                appTargetName = savedInstanceState.getString("app_target_name");
+                appWarm = savedInstanceState.getBoolean("app_warm");
+                coverVisit(R.string.app_mode_opening);
+            } else if (!takeAppIntent(getIntent())) {
+                appWarm = true;  // nothing asked for: iOS is kept up, in the background
+                coverVisit(R.string.app_mode_starting);
+            }
+        }
         if (device == Device.PHONE && hasPip(this)) panel.onLayout(this::updatePip);
         if (Build.VERSION.SDK_INT >= 30) installImmersiveInsetsListener();
         applyImmersiveMode();
@@ -662,9 +696,93 @@ public class MainActivity extends Activity {
             return;
         }
         if (hasWindowFocus()) GuestClipboard.onPanelFocus(this);
+        if (appMode && takeAppIntent(intent) && started) beginAppVisit();
         Installer.handle(this, intent);
         handleQuickActions(intent);
     }
+
+    // ---- App mode ----
+
+    private static boolean launcherStart(android.content.Intent intent) {
+        return intent != null && android.content.Intent.ACTION_MAIN.equals(intent.getAction())
+                && intent.hasCategory(android.content.Intent.CATEGORY_LAUNCHER);
+    }
+
+    /** What an intent asks of app mode's window, taken; false where it asks nothing of it. */
+    private boolean takeAppIntent(android.content.Intent intent) {
+        if (intent == null) return false;
+        String action = intent.getAction();
+        if (AppMode.ACTION_OPEN.equals(action)) {
+            String id = intent.getStringExtra(AppMode.EXTRA_BUNDLE);
+            if (id == null || id.isEmpty()) return false;
+            appTarget = id;
+            appTargetName = intent.getStringExtra(AppMode.EXTRA_NAME);
+            appWarm = false;
+            coverVisit(R.string.app_mode_opening);
+            return true;
+        }
+        if (AppMode.ACTION_WARM.equals(action) || Installer.ACTION.equals(action)) {
+            appTarget = null;
+            appWarm = AppMode.ACTION_WARM.equals(action);
+            coverVisit(appWarm ? R.string.app_mode_starting : R.string.app_mode_installing);
+            return true;
+        }
+        return false;
+    }
+
+    /** Covers the window for this visit's app, or for iOS where there is none. */
+    private void coverVisit(int status) {
+        if (appCover == null) return;
+        if (appTarget == null) {
+            appCover.show(null, getString(R.string.app_mode_ios), getString(status));
+            return;
+        }
+        AppMode.App app = AppMode.cached(this, appTarget);
+        if (app == null) app = new AppMode.App(appTarget, appTargetName != null ? appTargetName : appTarget);
+        android.graphics.Bitmap icon = AppMode.icon(this, app);
+        appCover.show(icon, app.name, getString(status));
+        describeTask(app.name, icon);
+    }
+
+    /** The recent apps show the iOS app, not iDroid. */
+    @SuppressWarnings("deprecation")  // the Builder is Android 13's
+    private void describeTask(String label, android.graphics.Bitmap icon) {
+        try {
+            setTaskDescription(new android.app.ActivityManager.TaskDescription(label, icon));
+        } catch (RuntimeException e) {
+            android.util.Log.w("iDroid", "app mode: cannot describe the task", e);
+        }
+    }
+
+    private void beginAppVisit() {
+        if (appSession == null) return;
+        if (!appCover.up()) coverVisit(appTarget != null ? R.string.app_mode_opening : R.string.app_mode_starting);
+        appSession.open(appTarget);
+    }
+
+    private final AppSession.Host appHost = new AppSession.Host() {
+        @Override
+        public void shown(String bundleId) {
+            if (bundleId == null) {  // iOS is up, and this visit had no app
+                if (appWarm) moveTaskToBack(true);
+                else appCover.fail(getString(R.string.app_mode_installing_leave));
+                return;
+            }
+            AppMode.wake(MainActivity.this);
+            appCover.reveal();
+        }
+
+        @Override
+        public void wentHome() {  // the app is gone from iOS's front: so is the window
+            coverVisit(R.string.app_mode_opening);
+            moveTaskToBack(true);
+        }
+
+        @Override
+        public void failed(String why) {
+            appCover.fail(why);
+        }
+    };
 
     private void handleQuickActions(android.content.Intent intent) {
         if (quickActions == null || !GuestQuickActions.ACTION.equals(intent.getAction())) return;
@@ -752,6 +870,10 @@ public class MainActivity extends Activity {
     /** A completed back with no left-edge gesture closes macOS IME, takes iOS Home, or leaves the app. */
     private void backWithoutGesture() {
         if (visionKeyboard != null && visionKeyboard.close()) return;
+        if (appMode) {  // no Home Screen to go to: out of the app, which onStop sends iOS Home behind
+            moveTaskToBack(true);
+            return;
+        }
         if (macControls != null && macControls.isBarOpen()) {
             macControls.closeBar();
             return;
@@ -853,7 +975,7 @@ public class MainActivity extends Activity {
                         // A key's Back names an edge too, but no finger (0 or NaN).
                         swiped = (left || right) && (e.getTouchX() > 0f || e.getTouchY() > 0f);
                         boolean rightForIos = right && rightEdgeForwardsToIos(MainActivity.this);
-                        boolean rightForHome = right && !rightForIos && Device.current(MainActivity.this).ios();
+                        boolean rightForHome = right && !rightForIos && !appMode && Device.current(MainActivity.this).ios();
                         fromEdge = !mac && !vision && (left || rightForIos || rightForHome);
                         homeGesture = !mac && rightForHome;
                         float[] at = inPanel(e);
@@ -1665,6 +1787,12 @@ public class MainActivity extends Activity {
         super.onSaveInstanceState(out);
         out.putBoolean("pin_attempted", pinAttemptedThisVisit);
         out.putBoolean("pending_quick_actions", pendingQuickActions || recreatePendingQuickActions);
+        if (appMode) {
+            out.putBoolean("app_visit", true);
+            out.putString("app_target", appTarget);
+            out.putString("app_target_name", appTargetName);
+            out.putBoolean("app_warm", appWarm);
+        }
         if (openedSize != null) out.putParcelable("desktop_opened_size", openedSize);
         out.putInt("desktop_opened_display", openedDisplay);
     }
@@ -1729,6 +1857,7 @@ public class MainActivity extends Activity {
         super.onStart();
         started = true;
         startGeneration++;
+        if (appMode) beginAppVisit();
         volumeHandler.removeCallbacks(stopLinkWhenLockSettles);  // back: the link stays
         linkRetiring = false;
         if (watch && panel != null && link != null) timerWake = new WatchTimerWake(this, panel, link);
@@ -2159,6 +2288,17 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
+        if (appMode && !isChangingConfigurations()) {
+            // Leaving: iOS goes to its Home Screen behind the gone window, where it suspends the
+            // app as an iPhone does and has nothing left to draw, and into Low Power Mode. The
+            // cover is up for the next visit before anything of iOS can be seen again.
+            appSession.stop();
+            coverVisit(appTarget != null ? R.string.app_mode_opening : R.string.app_mode_starting);
+            if (panel != null && AppMode.guestReady(this)) {
+                panel.home();
+                AppMode.rest(this);
+            }
+        }
         Kernel.DisplayFailure failure = displayedFailure;
         if (failure != null && Kernel.onEnd == end)
             failure.leave(isChangingConfigurations() || recreatingAfterRestart);
@@ -2240,6 +2380,7 @@ public class MainActivity extends Activity {
         // link stop from this one must not lock its guest or retire its link.
         volumeHandler.removeCallbacks(stopLinkWhenLockSettles);
         if (panel != null) panel.cancelGuestLock();
+        if (appSession != null) appSession.stop();
         if (linkRetiring) stopLink();
         if (phone) getSharedPreferences("panel", MODE_PRIVATE)
                 .unregisterOnSharedPreferenceChangeListener(lockPrefChanged);

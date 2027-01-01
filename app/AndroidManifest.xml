@@ -108,6 +108,14 @@
             android:taskAffinity="dev.idroid.panel.settings"
             android:windowSoftInputMode="adjustResize"
             android:screenOrientation="portrait" />
+        <!-- App mode's list of iOS apps (AppMode), where iDroid's icon leads instead of iOS's Home
+             Screen: a task of its own, so that an app's window going back lands here. -->
+        <activity
+            android:name=".IosAppsActivity"
+            android:exported="false"
+            android:label="@string/app_mode_list_title"
+            android:theme="@style/Theme.Idroid"
+            android:taskAffinity="dev.idroid.panel.apps" />
         <activity
             android:name=".SetupActivity"
             android:exported="false"

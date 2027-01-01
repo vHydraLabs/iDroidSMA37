@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="app_mode_title">Solo apps</string>
+    <string name="app_mode_detail">iOS corre en segundo plano sin pantalla de inicio: cada app instalada se abre sola desde el launcher de Android, e iOS descansa mientras no hay ninguna abierta. Los servicios que las apps no necesitan, como Siri, Buscar e iCloud, se apagan en el próximo reinicio de iOS.</string>
+    <string name="app_mode_removed">Esta app se eliminó de iOS</string>
+    <string name="app_mode_off_shortcut">Solo apps está desactivado en iDroid</string>
+    <string name="app_mode_ios">iOS</string>
+    <string name="app_mode_opening">Abriendo…</string>
+    <string name="app_mode_starting">Iniciando iOS en segundo plano…</string>
+    <string name="app_mode_installing">Instalando la app…</string>
+    <string name="app_mode_installing_leave">La app se está instalando en segundo plano. Puedes salir: aparecerá en la lista de apps cuando esté lista.</string>
+    <string name="app_mode_boot_slow">iOS está tardando demasiado en arrancar. Abre los ajustes de iDroid para ver qué está haciendo.</string>
+    <string name="app_mode_open_failed">No se pudo abrir la app: %1$s</string>
+    <string name="app_mode_list_title">Apps de iOS</string>
+    <string name="app_mode_state_running">iOS está corriendo en segundo plano</string>
+    <string name="app_mode_state_off">iOS está apagado. Se inicia cuando abres una app.</string>
+    <string name="app_mode_start">Iniciar iOS</string>
+    <string name="app_mode_empty">Todavía no hay apps. Instala una IPA o inicia iOS para leer las apps que tiene.</string>
+    <string name="app_mode_pin">Añadir a la pantalla de inicio</string>
+    <string name="app_mode_pin_unsupported">Este launcher no deja que las apps añadan accesos directos</string>
+    <string name="app_mode_uninstall">Desinstalar</string>
+    <string name="app_mode_uninstall_title">¿Desinstalar %1$s?</string>
+    <string name="app_mode_uninstall_detail">La app y sus datos se borran de iOS.</string>
+    <string name="app_mode_needs_ios">Primero inicia iOS</string>
+</resources>

@@ -26,6 +26,12 @@ internal class AppsPage(a: SettingsActivity) : SettingsPage(a) {
         )))
         if (!device.ios()) return@buildList
         add(Section(
+            listOf(switch(R.string.app_mode_title, AppMode.PREF, keywords = "app mode launcher springboard home screen background 仅应用 后台 solo apps") {
+                AppMode.set(a, panel.getBoolean(AppMode.PREF, false))
+            }),
+            footer = words(R.string.app_mode_detail),
+        ))
+        add(Section(
             listOfNotNull(
                 link(R.string.share_install, keywords = "helper share extension 助手 分享") { Installer.manageHelper(a, device) },
                 link(R.string.clip_title, keywords = "copy paste 复制 粘贴 同步") { GuestClipboard.menu(a) }
