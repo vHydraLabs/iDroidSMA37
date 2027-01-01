@@ -328,6 +328,11 @@ jobs:
           if [ -n "$KEYSTORE" ]; then
             echo "$KEYSTORE" | base64 --decode > build/debug.keystore
             echo "signed=true" >> "$GITHUB_OUTPUT"
+          elif [ -f keys/hydra18.keystore ]; then
+            # Hydra 18's key, in the repository by its owner's choice (keys/README.md): every
+            # build has the same signature, so each installs over the last, iOS kept.
+            cp keys/hydra18.keystore build/debug.keystore
+            echo "signed=true" >> "$GITHUB_OUTPUT"
           elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
             echo "::error::a release needs the project's key (secret ANDROID_KEYSTORE)"; exit 1
           else
