@@ -42,7 +42,7 @@ final class AppSession {
     private static final long SHOW_POLL_MS = 40;
     /** Past the opening's fade (Reduce Motion, AppMode.light), which starts from the Home Screen. */
     private static final long SETTLE_MS = 100;
-    private static final long WATCH_POLL_MS = 600;
+    private static final long WATCH_POLL_MS = 250;
     /** An app gone from the front this soon after it showed did not really open: it is said so. */
     private static final long QUIT_EARLY_MS = 15_000;
 

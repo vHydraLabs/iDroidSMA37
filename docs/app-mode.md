@@ -25,8 +25,11 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
   premultiplied BGRA), which `AppMode.decodeIosPng` turns into an ordinary bitmap.
 - `AppSession` is one visit of the window: it waits for `HomeReady` and the daemon's socket,
   calls `apps.launch`, waits for `apps.foreground` to name the app, then polls `apps.foreground`
-  every 600 ms. SpringBoard in front (the app ended, or a swipe up from the bottom edge) covers
-  the window and moves its task back.
+  every 250 ms. SpringBoard in front (the app ended) covers the window and moves its task back.
+- A touch that starts at the bottom edge never reaches iOS (`MainActivity.appEdgeTouch`). A
+  swipe up from there leaves the app for Android, with the app still in front of iOS, as a
+  swipe up leaves any Android app. On an iPhone it would go to the Home Screen. iOS keeps only
+  its home indicator at that edge, so no tap is lost.
 - When you leave the window (`MainActivity.onStop`), the app stays in front of iOS, and
   `GuestRest` stops iOS entirely `GRACE_MS` (10 s) later:
   - Every ikernel process gets SIGSTOP, so iOS uses no processor time while no app is shown.
@@ -59,6 +62,4 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
 - SpringBoard is not removed. On iOS it is the process that shows apps (FrontBoard's server),
   not only the Home Screen: nothing is on the screen without it. It runs, unseen.
 - iOS has to be running for an app to open, so the first app after a boot waits for the boot.
-- A swipe up from the bottom edge still reaches iOS first: its Home Screen can show for a moment
-  (up to one poll) before the cover. Launcher entries are shortcuts of Hydra 18, not apps of their
-  own in the app drawer.
+- Launcher entries are shortcuts of Hydra 18, not apps of their own in the app drawer.

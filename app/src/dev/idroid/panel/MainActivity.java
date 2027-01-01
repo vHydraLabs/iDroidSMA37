@@ -1156,8 +1156,43 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    /**
+     * App mode: a swipe up from the bottom edge is Android's, not iOS's. On an iPhone it goes to the
+     * Home Screen, which app mode does not show: here it leaves the app for Android, as a swipe up
+     * does in any Android app. The whole touch is kept from iOS, whose home indicator, all there is
+     * at that edge, takes no taps.
+     */
+    private boolean appEdgeSwipe;
+    private boolean appEdgeLeft;
+    private float appEdgeStartY;
+
+    private boolean appEdgeTouch(android.view.MotionEvent e) {
+        if (!appMode || panel == null) return false;
+        int action = e.getActionMasked();
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            int[] at = new int[2];
+            panel.getLocationInWindow(at);
+            float bottom = at[1] + panel.getHeight();
+            float band = Math.max(28 * getResources().getDisplayMetrics().density, panel.getHeight() * 0.035f);
+            appEdgeSwipe = panel.getHeight() > 0 && e.getY() >= bottom - band && e.getY() <= bottom + band;
+            appEdgeLeft = false;
+            appEdgeStartY = e.getY();
+            return appEdgeSwipe;
+        }
+        if (!appEdgeSwipe) return false;
+        if (action == android.view.MotionEvent.ACTION_MOVE && !appEdgeLeft
+                && appEdgeStartY - e.getY() > 40 * getResources().getDisplayMetrics().density) {
+            appEdgeLeft = true;
+            moveTaskToBack(true);  // onStop: iOS keeps the app in front, and rests
+        }
+        if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL)
+            appEdgeSwipe = false;
+        return true;
+    }
+
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (appEdgeTouch(e)) return true;
         if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) touchTaken = false;
         else if (e.getActionMasked() == android.view.MotionEvent.ACTION_CANCEL) touchTaken = true;
         if (!watch && !mac && e.isFromSource(android.view.InputDevice.SOURCE_TOUCHPAD) && gamepad.touch(e)) return true;
