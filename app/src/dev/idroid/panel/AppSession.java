@@ -136,6 +136,7 @@ final class AppSession {
                 Thread.sleep(SETTLE_MS);
             }
             tell(mine, () -> host.shown(bundleId));
+            AppMode.used(app, bundleId);
             // Where the time went, for the list's state line and the log: each step's seconds.
             String timing = String.format(java.util.Locale.ROOT, "%.1f|%.1f|%.1f|%.1f|%.1f|%s|%s",
                     (SystemClock.uptimeMillis() - t0) / 1000.0, (tWake - t0) / 1000.0, (tReady - tWake) / 1000.0,

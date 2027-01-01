@@ -39,6 +39,10 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
   - A visit holds iOS awake. A daemon call (`DaemonClient.beforeCall`) or a byte into one of iOS's
     FIFOs (`Installer.signal`) wakes it for a while: 2 minutes for an IPA.
   - The list of apps doesn't wake it, and shows what it had.
+  - After each boot of iOS, before it first rests, the apps used last (`AppMode.PREWARM`, two
+    with the one in front) are opened unseen (`AppMode.prewarm`), the one in front last. Each is
+    then in iOS's memory, suspended, and the next visit to it resumes it instead of opening it
+    from nothing. A visit stops this at once.
   - Opening an app waits less: the launch is tried every 400 ms, the front is asked for every
     40 ms, and the window shows 100 ms after.
   - An app that leaves the front within 15 s of showing is reported on the window (it closed as

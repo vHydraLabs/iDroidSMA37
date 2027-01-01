@@ -119,7 +119,30 @@ final class GuestRest {
                 return;
             }
             if (!AppMode.guestReady(app)) return;  // no iOS, or one still booting: a visit waits for it
+            long boot = AppMode.bootStamp(app);
+            android.content.SharedPreferences p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            if (boot != 0 && boot != p.getLong(WARMED, 0)) {
+                // A new boot: the apps used last go into iOS's memory first. Kept across a restart
+                // of this process, so one boot is warmed once.
+                p.edit().putLong(WARMED, boot).apply();
+                handler.post(GuestRest::prewarm);
+                return;
+            }
             freezeLocked();
+        }
+    }
+
+    private static final String PREFS = "guest_rest";
+    private static final String WARMED = "warmed_boot";
+
+    private static void prewarm() {
+        try {
+            AppMode.prewarm(app, () -> { synchronized (GuestRest.class) { return holds > 0; } });
+        } catch (RuntimeException e) {
+            Log.w(TAG, "app mode: loading apps ahead failed", e);
+        }
+        synchronized (GuestRest.class) {
+            awake(1_000);  // then rest
         }
     }
 

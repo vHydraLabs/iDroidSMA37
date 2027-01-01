@@ -225,6 +225,73 @@ final class AppMode {
         }
     }
 
+    // ---- The apps used last, loaded into iOS ahead of time ----
+
+    private static final String RECENT = "app_mode_recent";
+    /** How many of the apps used last are loaded after a boot (prewarm). */
+    static final int PREWARM = 2;
+    private static final long PREWARM_SHOW_MS = 25_000;
+    /** After an app showed: its first screen drawn, so that it is suspended whole. */
+    private static final long PREWARM_SETTLE_MS = 2_500;
+
+    /** An app was shown: first in the list of those used last. */
+    static void used(Context c, String bundleId) {
+        java.util.ArrayList<String> ids = new java.util.ArrayList<>(recent(c));
+        ids.remove(bundleId);
+        ids.add(0, bundleId);
+        while (ids.size() > 6) ids.remove(ids.size() - 1);
+        prefs(c).edit().putString(RECENT, android.text.TextUtils.join(",", ids)).apply();
+    }
+
+    static List<String> recent(Context c) {
+        String s = prefs(c).getString(RECENT, "");
+        List<String> out = new ArrayList<>();
+        for (String id : s.split(",")) if (!id.isEmpty()) out.add(id);
+        return out;
+    }
+
+    /** Which boot of iOS this is: when its Home Screen came (HomeReady's mark), 0 with none. */
+    static long bootStamp(Context c) {
+        return new File(root(c), "private/var/idroid/home-ready").lastModified();
+    }
+
+    /**
+     * After a boot, before iOS rests: the apps used last are opened, unseen, the most recent last,
+     * so that each is in iOS's memory and opens from there, as a suspended app opens on an
+     * iPhone, not from nothing (seconds, on an iPhone that runs on an Android phone). The app left
+     * in front is the one opened last, which then shows with no opening at all. Stops as soon as
+     * `stop` says a visit began: it opens its own app.
+     */
+    static void prewarm(Context c, java.util.function.BooleanSupplier stop) {
+        List<String> ids = new ArrayList<>();
+        java.util.Set<String> installed = new java.util.HashSet<>();
+        for (App a : cached(c)) installed.add(a.id);
+        for (String id : recent(c)) if (installed.contains(id) && ids.size() < PREWARM) ids.add(id);
+        if (ids.isEmpty()) return;
+        String front = foreground(c);
+        // The one in front stays there: it is opened last again.
+        if (ids.contains(front)) { ids.remove(front); ids.add(0, front); }
+        long began = android.os.SystemClock.uptimeMillis();
+        for (int i = ids.size() - 1; i >= 0; i--) {
+            String id = ids.get(i);
+            if (stop.getAsBoolean()) return;
+            if (i == 0 && id.equals(front) && ids.size() == 1) break;  // nothing to load
+            try {
+                launch(c, id);
+            } catch (IOException e) {
+                Log.w(TAG, "app mode: cannot load " + id + " ahead", e);
+                continue;
+            }
+            long by = android.os.SystemClock.uptimeMillis() + PREWARM_SHOW_MS;
+            while (!stop.getAsBoolean() && android.os.SystemClock.uptimeMillis() < by
+                    && !id.equals(foreground(c))) android.os.SystemClock.sleep(200);
+            if (stop.getAsBoolean()) return;
+            android.os.SystemClock.sleep(PREWARM_SETTLE_MS);
+        }
+        Log.i(TAG, "app mode: loaded " + ids + " ahead in "
+                + (android.os.SystemClock.uptimeMillis() - began) + " ms");
+    }
+
     // ---- How long the last app took to show (AppSession) ----
 
     private static final String LAST_OPEN = "app_mode_last_open";
