@@ -35,7 +35,8 @@ internal class AppsPage(a: SettingsActivity) : SettingsPage(a) {
                     AppMode.setLight(a, panel.getBoolean(AppMode.LIGHT, true))
                 }.takeIf { panel.getBoolean(AppMode.PREF, false) },
             ),
-            footer = words(R.string.app_mode_detail),
+            footer = AppMode.trimStatus(a)?.let { words(R.string.app_mode_detail) + "\n\n" + it }
+                ?: words(R.string.app_mode_detail),
         ))
         add(Section(
             listOfNotNull(

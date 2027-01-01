@@ -97,7 +97,9 @@ final class AppSession {
                 if (!live(mine)) return;
             }
             long tReady = SystemClock.uptimeMillis();
-            AppMode.applyTrimIfPending(app);
+            // Not in the opening's way: the profile's launchd overrides take seconds, and count at
+            // the next boot.
+            new Thread(() -> AppMode.applyTrimIfPending(app), "app mode profile").start();
             if (bundleId == null) {
                 tell(mine, () -> host.shown(null));
                 AppMode.refresh(app);

@@ -194,14 +194,73 @@ final class AppMode {
      * take effect at the next boot of iOS. Kept pending while iOS is off.
      */
     static void applyTrimIfPending(Context c) {
-        if (!prefs(c).getBoolean(TRIM_PENDING, false) || !guestReady(c)) return;
-        boolean on = prefs(c).getBoolean(PREF, false);
+        if (!guestReady(c)) return;
+        SharedPreferences p = prefs(c);
+        long boot = bootStamp(c);
+        // Also once at each boot of iOS: the profile is idempotent, and what a boot's firmware
+        // preparation put back on, or an apply that failed, is seen to at the next one.
+        if (!p.getBoolean(TRIM_PENDING, false) && boot == p.getLong(TRIM_BOOT, -1)) return;
+        boolean on = p.getBoolean(PREF, false);
+        boolean strong = on && light(c);
         try {
-            call(c, "services.profile.apply", params("profile", on ? "trimmed" : "none", "force", true), 60_000);
+            Map<String, Object> params = params("profile", on ? "trimmed" : "none", "force", true);
+            if (strong) params.put("disable", java.util.Arrays.asList(STRONG));
+            Map<String, Object> r = call(c, "services.profile.apply", params, 60_000);
+            int owned = r.get("owned") instanceof Number ? ((Number) r.get("owned")).intValue() : 0;
+            int failed = r.get("failed") instanceof List ? ((List<?>) r.get("failed")).size() : 0;
+            boolean reboot = Boolean.TRUE.equals(r.get("reboot_required"));
+            trimLog(c, "applied " + (on ? "trimmed" : "none") + (strong ? " + strong" : "") + ": owned " + owned
+                    + ", disabled now " + r.get("disabled") + ", enabled now " + r.get("enabled")
+                    + ", failed " + r.get("failed") + ", skipped " + r.get("skipped") + ", reboot " + reboot);
+            p.edit().putString(TRIM_STATUS, on ? c.getString(reboot ? R.string.app_mode_trim_reboot
+                            : failed > 0 ? R.string.app_mode_trim_failed_some : R.string.app_mode_trim_done, owned, failed)
+                            : null)
+                    .putLong(TRIM_BOOT, boot).apply();
             reduceMotion(c, light(c));
-            prefs(c).edit().putBoolean(TRIM_PENDING, false).apply();
-        } catch (IOException e) {
+            p.edit().putBoolean(TRIM_PENDING, false).apply();
+        } catch (IOException | RuntimeException e) {
             Log.w(TAG, "app mode: cannot apply the service profile", e);
+            trimLog(c, "cannot apply the service profile: " + e);
+            if (on) p.edit().putString(TRIM_STATUS, c.getString(R.string.app_mode_trim_error, String.valueOf(e.getMessage()))).apply();
+        }
+    }
+
+    private static final String TRIM_BOOT = "app_mode_trim_boot";
+    private static final String TRIM_STATUS = "app_mode_trim_status";
+
+    /**
+     * With light mode, launchd jobs beyond the trimmed profile's list: daemons that ran on a 6 GB
+     * phone and were shed there for memory, for features app mode has no use for: News,
+     * translation, on-device dictation, repair, MetricKit uploads, storage attribution, Kerberos
+     * and device management. None is in fwprep's launchdReenabledLabels: its notes name the
+     * daemons apps turned out to need, and fwprep turns those on again at each boot. Off again
+     * with light mode.
+     */
+    static final String[] STRONG = {
+            "com.apple.newsd", "com.apple.translationd", "com.apple.localspeechrecognition",
+            "com.apple.mobilerepaird", "com.apple.metrickitd", "com.apple.spaceattributiond",
+            "com.apple.GSSCred", "com.apple.manageddeviced",
+    };
+
+    /** What the last apply of the profile did, for the settings, or null. */
+    static String trimStatus(Context c) {
+        return on(c) ? prefs(c).getString(TRIM_STATUS, null) : null;
+    }
+
+    /** files/app-mode.log, which the logs take along: what the profile did, and when. */
+    static synchronized void trimLog(Context c, String line) {
+        File f = new File(Kernel.home(c), "app-mode.log");
+        try {
+            if (f.length() > 64 * 1024) {
+                File old = new File(f.getPath() + ".1");
+                old.delete();
+                f.renameTo(old);
+            }
+            try (OutputStream o = new java.io.FileOutputStream(f, true)) {
+                o.write((new java.util.Date() + " " + line + "\n").getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (IOException e) {
+            Log.w(TAG, "app mode: cannot write app-mode.log", e);
         }
     }
 

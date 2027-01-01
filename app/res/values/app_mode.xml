@@ -4,7 +4,7 @@
 <resources>
     <!-- Settings, Apps and files. -->
     <string name="app_mode_title">Apps only</string>
-    <string name="app_mode_detail">iOS runs in the background with no Home Screen: each installed app opens alone from Android\'s launcher. A few seconds after you leave an app, iOS stops altogether (it uses no processor or battery) and continues where it was when you open an app again. Services apps do not need, such as Siri, Find My and iCloud sync, turn off at the next restart of iOS. Light mode draws iOS at 2x instead of 3x, with no transparency, with Reduce Motion and at 60 Hz at most: much less work for the GPU, a little less sharp. The drawing changes at the next restart of iOS.</string>
+    <string name="app_mode_detail">iOS runs in the background with no Home Screen: each installed app opens alone from Android\'s launcher. A few seconds after you leave an app, iOS stops altogether (it uses no processor or battery) and continues where it was when you open an app again. Services apps do not need, such as Siri, Find My and iCloud sync, turn off at the next restart of iOS. Light mode draws iOS at 2x instead of 3x, with no transparency, with Reduce Motion and at 60 Hz at most, and turns off more of its services (News, translation, dictation and more): much less work for the GPU, a little less sharp. The drawing changes at the next restart of iOS.</string>
     <!-- The launcher's shortcuts. -->
     <string name="app_mode_removed">This app was removed from iOS</string>
     <string name="app_mode_off_shortcut">Apps only is off in Hydra 18</string>
@@ -39,4 +39,8 @@
     <string name="app_mode_last_open_front">it was still open</string>
     <string name="app_mode_last_open_paused">iOS was paused</string>
     <string name="app_mode_last_open_running">iOS was running</string>
+    <string name="app_mode_trim_done">iOS services turned off: %1$d.</string>
+    <string name="app_mode_trim_reboot">iOS services turned off: %1$d, at the next restart of iOS (Settings, Turn off all instances).</string>
+    <string name="app_mode_trim_failed_some">iOS services turned off: %1$d; %2$d could not be.</string>
+    <string name="app_mode_trim_error">iOS services could not be turned off: %1$s. It is tried again at the next opening.</string>
 </resources>

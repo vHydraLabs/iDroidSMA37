@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="app_mode_title">Solo apps</string>
-    <string name="app_mode_detail">iOS corre en segundo plano sin pantalla de inicio: cada app instalada se abre sola desde el launcher de Android. Unos segundos después de salir de una app, iOS se pausa del todo (no usa procesador ni batería) y sigue donde estaba cuando abrís otra. Los servicios que las apps no necesitan, como Siri, Buscar e iCloud, se apagan en el próximo reinicio de iOS. El modo liviano dibuja iOS a 2× en vez de 3×, sin transparencias, con Reducir movimiento y a 60 Hz como máximo: mucho menos trabajo para la GPU, un poco menos nítido. El dibujo cambia en el próximo reinicio de iOS.</string>
+    <string name="app_mode_detail">iOS corre en segundo plano sin pantalla de inicio: cada app instalada se abre sola desde el launcher de Android. Unos segundos después de salir de una app, iOS se pausa del todo (no usa procesador ni batería) y sigue donde estaba cuando abrís otra. Los servicios que las apps no necesitan, como Siri, Buscar e iCloud, se apagan en el próximo reinicio de iOS. El modo liviano dibuja iOS a 2× en vez de 3×, sin transparencias, con Reducir movimiento y a 60 Hz como máximo, y apaga más servicios (Noticias, traducción, dictado y otros): mucho menos trabajo para la GPU, un poco menos nítido. El dibujo cambia en el próximo reinicio de iOS.</string>
     <string name="app_mode_removed">Esta app se eliminó de iOS</string>
     <string name="app_mode_off_shortcut">Solo apps está desactivado en Hydra 18</string>
     <string name="app_mode_ios">iOS</string>
@@ -34,4 +34,8 @@
     <string name="app_mode_last_open_front">seguía abierta</string>
     <string name="app_mode_last_open_paused">iOS estaba en pausa</string>
     <string name="app_mode_last_open_running">iOS estaba andando</string>
+    <string name="app_mode_trim_done">Servicios de iOS apagados: %1$d.</string>
+    <string name="app_mode_trim_reboot">Servicios de iOS apagados: %1$d, desde el próximo reinicio de iOS (Ajustes, Apagar todas las instancias).</string>
+    <string name="app_mode_trim_failed_some">Servicios de iOS apagados: %1$d; %2$d no se pudieron apagar.</string>
+    <string name="app_mode_trim_error">No se pudieron apagar los servicios de iOS: %1$s. Se vuelve a intentar al abrir una app.</string>
 </resources>

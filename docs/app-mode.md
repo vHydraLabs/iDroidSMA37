@@ -57,7 +57,15 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
   - use Reduce Motion (the daemon's `accessibility.set`), so an app opens with a short fade.
     Reduce Motion is turned off again only if the mode turned it on.
 
+  - turn off more launchd jobs than the trimmed profile (`AppMode.STRONG`, sent as the
+    profile's `disable`). These are daemons that ran and were shed for memory on a 6 GB phone,
+    none of them in fwprep's `launchdReenabledLabels`.
+
   The first three take effect at the next boot of iOS.
+- The profile is applied again once at each boot of iOS (idempotent), off the opening's path.
+  fwprep turns `launchdReenabledLabels` on again at each boot, so a profile label among them
+  does not stay off. The result goes to `files/app-mode.log`, which the logs take along, and to
+  the settings' footer.
 - Turning the mode on applies the daemon's `trimmed` service profile (`GuestServiceProfile.swift`:
   Siri, Find My, Wallet, iCloud sync, telemetry and more; about −29% memory and −26% idle CPU as
   measured there). It takes effect at the next boot of iOS; turning the mode off applies `none`,
