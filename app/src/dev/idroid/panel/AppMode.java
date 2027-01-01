@@ -231,6 +231,8 @@ final class AppMode {
     /** How many of the apps used last are loaded after a boot (prewarm). */
     static final int PREWARM = 2;
     private static final long PREWARM_SHOW_MS = 25_000;
+    /** The memory Android has free, at least, for apps to be loaded ahead. */
+    private static final long PREWARM_FREE_BYTES = 3L << 30;
     /** After an app showed: its first screen drawn, so that it is suspended whole. */
     private static final long PREWARM_SETTLE_MS = 2_500;
 
@@ -263,6 +265,16 @@ final class AppMode {
      * `stop` says a visit began: it opens its own app.
      */
     static void prewarm(Context c, java.util.function.BooleanSupplier stop) {
+        // With little memory free, an app loaded ahead only pushes others out: iOS sheds suspended
+        // apps (jetsam) and Android swaps iOS out, so each opening would start from nothing anyway
+        // and wait more for it. A 6 GB phone with iOS running had about 1 GB left.
+        android.app.ActivityManager am = c.getSystemService(android.app.ActivityManager.class);
+        android.app.ActivityManager.MemoryInfo mem = new android.app.ActivityManager.MemoryInfo();
+        if (am != null) am.getMemoryInfo(mem);
+        if (am == null || mem.lowMemory || mem.availMem < PREWARM_FREE_BYTES) {
+            Log.i(TAG, "app mode: no apps loaded ahead, " + (mem.availMem >> 20) + " MiB free");
+            return;
+        }
         List<String> ids = new ArrayList<>();
         java.util.Set<String> installed = new java.util.HashSet<>();
         for (App a : cached(c)) installed.add(a.id);

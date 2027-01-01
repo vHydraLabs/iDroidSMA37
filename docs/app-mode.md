@@ -42,7 +42,10 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
   - After each boot of iOS, before it first rests, the apps used last (`AppMode.PREWARM`, two
     with the one in front) are opened unseen (`AppMode.prewarm`), the one in front last. Each is
     then in iOS's memory, suspended, and the next visit to it resumes it instead of opening it
-    from nothing. A visit stops this at once.
+    from nothing. A visit stops this at once. It happens only with 3 GiB or more free
+    (`PREWARM_FREE_BYTES`). With less, a loaded app only pushes others out. On a 6 GB phone iOS
+    left about 1 GiB free, with 3.7 GiB swapped. iOS shed its suspended apps there (jetsam,
+    "shed suspended app"), and YouTube and Stumble Guys started from nothing each time.
   - Opening an app waits less: the launch is tried every 400 ms, the front is asked for every
     40 ms, and the window shows 100 ms after.
   - An app that leaves the front within 15 s of showing is reported on the window (it closed as
