@@ -14,7 +14,7 @@
     <string name="back">Kembali</string>
     <string name="retry">Periksa lagi</string>
 
-    <string name="welcome_title">Selamat datang di iDroid</string>
+    <string name="welcome_title">Selamat datang di Hydra 18</string>
     <string name="welcome_note">Firmware berasal dari server Apple dan hanya diunduh sekali. Firmware adalah perangkat lunak milik Apple: dengan mengunduhnya, Anda menyetujui lisensi Apple.</string>
     <string name="welcome_start">Mulai</string>
     <string name="welcome_choose">Pilih sistem yang ingin dijalankan. Sistem lainnya dapat ditambahkan nanti.</string>
@@ -84,18 +84,18 @@
     <string name="phantom_adb_xiaomi">Pada ponsel Xiaomi, Redmi, dan POCO, aktifkan dulu <b>Debugging USB (Setelan keamanan)</b> di Opsi pengembang; jika tidak, perintah terakhir akan ditolak.</string>
     <string name="phantom_adb_note">Aplikasi tidak dapat membaca batas yang diatur lewat ADB. Mulai ulang perangkat dapat meresetnya; jika iOS berhenti setelah ponsel dimulai ulang, jalankan perintahnya lagi.</string>
     <string name="battery_item">Pengoptimalan baterai</string>
-    <string name="battery_off">Nonaktif untuk iDroid</string>
+    <string name="battery_off">Nonaktif untuk Hydra 18</string>
     <string name="battery_on">Masih aktif: iOS bisa patah-patah atau mulai ulang di latar belakang</string>
     <string name="battery_allow">Izinkan berjalan di latar belakang</string>
     <string name="battery_warn_title">Pengoptimalan baterai dapat menyebabkan lag</string>
-    <string name="battery_warn_body">Pengoptimalan baterai masih aktif untuk iDroid. Android bisa membatasi performa, membuat tampilan patah-patah parah saat Anda kembali ke aplikasi, membekukan atau memulai ulang iOS (menutup aplikasi yang sedang terbuka), serta memutus unduhan firmware.</string>
+    <string name="battery_warn_body">Pengoptimalan baterai masih aktif untuk Hydra 18. Android bisa membatasi performa, membuat tampilan patah-patah parah saat Anda kembali ke aplikasi, membekukan atau memulai ulang iOS (menutup aplikasi yang sedang terbuka), serta memutus unduhan firmware.</string>
     <string name="battery_skip_confirm">Tetap lanjutkan</string>
     <string name="battery_dont_ask">Jangan ingatkan lagi</string>
     <string name="battery_settings_banner_detail">Ketuk untuk menonaktifkan pengoptimalan baterai agar iOS tidak patah-patah, lambat saat dibuka lagi, atau mulai ulang mendadak.</string>
-    <string name="vendor_hint">Pada beberapa ponsel (Xiaomi, Huawei, OPPO, vivo…), izinkan juga iDroid untuk mulai otomatis dan berjalan di latar belakang di pengaturan aplikasi sistem.</string>
+    <string name="vendor_hint">Pada beberapa ponsel (Xiaomi, Huawei, OPPO, vivo…), izinkan juga Hydra 18 untuk mulai otomatis dan berjalan di latar belakang di pengaturan aplikasi sistem.</string>
 
     <string name="firmware_title">Firmware iOS</string>
-    <string name="firmware_body">%5$s %1$s (%2$s) untuk %3$s, dari server Apple: unduhan %4$s, hanya bagian yang digunakan iDroid.</string>
+    <string name="firmware_body">%5$s %1$s (%2$s) untuk %3$s, dari server Apple: unduhan %4$s, hanya bagian yang digunakan Hydra 18.</string>
     <string name="firmware_metered">Ini adalah koneksi terukur (data seluler?). Ukuran unduhan %1$s.</string>
     <string name="firmware_download">Unduh</string>
     <string name="firmware_pause">Jeda</string>
@@ -139,14 +139,14 @@
 
     <string name="first_boot_title">Memulai pertama kali</string>
     <string name="first_boot_body">Butuh <b>sekitar satu menit</b>. Selanjutnya akan lebih cepat.</string>
-    <string name="first_boot_keep_open">Biarkan iDroid tetap terbuka. Jangan menggesernya keluar dari daftar aplikasi terbaru.</string>
+    <string name="first_boot_keep_open">Biarkan Hydra 18 tetap terbuka. Jangan menggesernya keluar dari daftar aplikasi terbaru.</string>
     <string name="first_boot_power">Lebih baik sambil mengisi daya karena prosesor bekerja keras.</string>
     <string name="first_boot_back">Geser dari tepi kiri untuk kembali di iOS. Tombol volume berfungsi seperti di iPhone.</string>
     <string name="first_boot_body_mac">Butuh <b>sekitar satu menit</b>. Selanjutnya akan lebih cepat.</string>
     <string name="first_boot_mac_login">Masuk sebagai <b>darwin</b> dengan kata sandi <b>darwin</b>.</string>
     <string name="first_boot_mac_touch">Sentuhan bekerja langsung di layar. Tarik ke bawah tab kecil di atas untuk membuka bilah Mac. Di sana Anda bisa beralih ke mode <b>Trackpad</b>.</string>
     <string name="first_boot_mac_keyboard">Bilah Mac dan tombol <b>⌨</b> di kanan bawah membuka keyboard.</string>
-    <string name="first_boot_mac_open">Biarkan iDroid tetap terbuka, lebih baik sambil mengisi daya.</string>
+    <string name="first_boot_mac_open">Biarkan Hydra 18 tetap terbuka, lebih baik sambil mengisi daya.</string>
     <string name="first_boot_start">Mulai iOS</string>
     <string name="first_boot_no_firmware">Firmware belum terinstal.</string>
 
@@ -155,36 +155,36 @@
 
     <string name="notification_channel">Unduhan firmware</string>
     <string name="notification_title">Mengunduh firmware iOS</string>
-    <!-- Installing an IPA file shared to iDroid or opened with it (InstallActivity, Installer). -->
+    <!-- Installing an IPA file shared to Hydra 18 or opened with it (InstallActivity, Installer). -->
     <string name="ipa_pick">Instal IPA</string>
-    <string name="share_install">iDroid Assistant</string>
+    <string name="share_install">Hydra 18 Assistant</string>
     <string name="folder_title">Folder Android bersama</string>
-    <string name="folder_detail">Pilih folder untuk akses hanya baca oleh aplikasi iOS, lalu hubungkan di iDroid Assistant. Salinan yang diunduh tetap tersimpan di iOS.</string>
+    <string name="folder_detail">Pilih folder untuk akses hanya baca oleh aplikasi iOS, lalu hubungkan di Hydra 18 Assistant. Salinan yang diunduh tetap tersimpan di iOS.</string>
     <string name="folder_selected">Berbagi %1$s. Salinan yang diunduh tetap tersimpan di iOS saat berbagi dihentikan.</string>
     <string name="folder_choose">Pilih folder</string>
     <string name="folder_stop">Hentikan berbagi</string>
-    <string name="folder_ready">Folder disetujui. Hubungkan di iDroid Assistant pada iOS.</string>
+    <string name="folder_ready">Folder disetujui. Hubungkan di Hydra 18 Assistant pada iOS.</string>
     <string name="folder_failed">Tidak dapat mempertahankan akses baca ke folder ini</string>
     <string name="share_detail">Kelola aplikasi iOS untuk file IPA dan TIPA yang dibagikan serta transfer papan klip</string>
     <string name="share_detail_pad">Kelola aplikasi iPad untuk menginstal file IPA dan TIPA yang dibagikan</string>
-    <string name="helper_install_pad">Instal iDroid Assistant untuk membuka file IPA dan TIPA yang dibagikan di iPad?</string>
-    <string name="helper_remove_pad">Uninstal iDroid Assistant dan ekstensi berbagi iPad-nya?</string>
-    <string name="helper_unavailable">Build ini tidak menyertakan iDroid Assistant.</string>
-    <string name="helper_install_confirm">Instal iDroid Assistant di iOS? Ini menggantikan iDroid Clip.</string>
-    <string name="helper_remove_confirm">Uninstal iDroid Assistant? Ini akan menghapus transfer papan klip dan ekstensi berbagi iOS.</string>
+    <string name="helper_install_pad">Instal Hydra 18 Assistant untuk membuka file IPA dan TIPA yang dibagikan di iPad?</string>
+    <string name="helper_remove_pad">Uninstal Hydra 18 Assistant dan ekstensi berbagi iPad-nya?</string>
+    <string name="helper_unavailable">Build ini tidak menyertakan Hydra 18 Assistant.</string>
+    <string name="helper_install_confirm">Instal Hydra 18 Assistant di iOS? Ini menggantikan Hydra 18 Clip.</string>
+    <string name="helper_remove_confirm">Uninstal Hydra 18 Assistant? Ini akan menghapus transfer papan klip dan ekstensi berbagi iOS.</string>
     <string name="helper_install">Instal</string>
     <string name="helper_update">Perbarui asisten</string>
     <string name="helper_remove">Uninstal</string>
     <string name="helper_offline">Mulai iOS sebelum menguninstal asisten</string>
-    <string name="share_pending">Menginstal di iOS. Tunggu ikon iDroid muncul.</string>
-    <string name="share_failed">Tidak dapat memuat iDroid Assistant</string>
+    <string name="share_pending">Menginstal di iOS. Tunggu ikon Hydra 18 muncul.</string>
+    <string name="share_failed">Tidak dapat memuat Hydra 18 Assistant</string>
     <string name="ipa_no_picker">Pemilih file tidak tersedia.</string>
     <string name="ipa_invalid_selection">Tidak dapat membaca pilihan. Pilih file IPA lokal.</string>
-    <string name="ipa_target">Instal IPA dengan iDroid</string>
+    <string name="ipa_target">Instal IPA dengan Hydra 18</string>
     <string name="ipa_not_ipa">Pilih file IPA atau TIPA: %1$s</string>
     <string name="ipa_not_zip">%1$s bukan file IPA (bukan arsip ZIP).</string>
     <string name="ipa_no_payload">%1$s tidak berisi aplikasi (tidak ada folder Payload).</string>
-    <string name="ipa_no_ios">Siapkan iOS di iDroid terlebih dahulu.</string>
+    <string name="ipa_no_ios">Siapkan iOS di Hydra 18 terlebih dahulu.</string>
     <string name="ipa_storage_full">Penyimpanan penuh saat mengekstrak IPA. Kosongkan ruang lalu coba lagi.</string>
     <string name="ipa_no_space">Penyimpanan tidak cukup: diperlukan %1$s, tersedia %2$s.</string>
     <string name="ipa_phone_only">Aplikasi hanya dapat diinstal di iPhone, iPad, atau Apple TV. Beralih dulu ke salah satunya di Pengaturan.</string>
@@ -244,15 +244,15 @@
     <string name="location_access">Izin lokasi Android</string>
     <string name="settings_audio_effects">Efek audio sistem</string>
     <string name="settings_background_audio">Putar di latar belakang</string>
-    <string name="settings_background_audio_detail">iOS tetap memutar audio setelah Anda keluar dari iDroid atau mengunci layar, dengan kontrol di notifikasi dan di headset Anda.</string>
+    <string name="settings_background_audio_detail">iOS tetap memutar audio setelah Anda keluar dari Hydra 18 atau mengunci layar, dengan kontrol di notifikasi dan di headset Anda.</string>
     <string name="media_play">Putar</string>
     <string name="media_pause">Jeda</string>
     <string name="media_next">Berikutnya</string>
     <string name="media_previous">Sebelumnya</string>
     <string name="settings_camera">Kamera iPhone</string>
     <string name="settings_camera_detail">Nonaktifkan untuk mengurangi penggunaan memori dan GPU saat kamera tidak diperlukan.</string>
-    <string name="bluetooth_permission_off">Untuk menemukan perangkat Bluetooth di iOS, izinkan akses Perangkat di sekitar di izin aplikasi iDroid pada Android, lalu aktifkan kembali Bluetooth di iOS.</string>
-    <string name="camera_permission_off">Izinkan akses kamera untuk iDroid di Pengaturan aplikasi Android.</string>
+    <string name="bluetooth_permission_off">Untuk menemukan perangkat Bluetooth di iOS, izinkan akses Perangkat di sekitar di izin aplikasi Hydra 18 pada Android, lalu aktifkan kembali Bluetooth di iOS.</string>
+    <string name="camera_permission_off">Izinkan akses kamera untuk Hydra 18 di Pengaturan aplikasi Android.</string>
     <string name="camera_wide">Utamakan ultralebar</string>
     <string name="settings_pip">Picture-in-picture</string>
     <string name="settings_pip_on">Tampilkan %1$s dalam jendela kecil saat Anda kembali ke layar utama Android</string>
@@ -278,7 +278,7 @@
     <string name="settings_delete_system_installing">Aplikasi sedang diinstal. Coba lagi setelah selesai.</string>
     <string name="settings_shutdown_all">Matikan semua sistem</string>
     <string name="settings_shutdown_all_confirm">Matikan semua sistem?</string>
-    <string name="settings_shutdown_all_confirm_detail">Semua sistem iDroid yang sedang berjalan akan dihentikan dan aplikasi akan ditutup. Aplikasi dan data yang terinstal tetap tersimpan.</string>
+    <string name="settings_shutdown_all_confirm_detail">Semua sistem Hydra 18 yang sedang berjalan akan dihentikan dan aplikasi akan ditutup. Aplikasi dan data yang terinstal tetap tersimpan.</string>
     <string name="settings_shutdown_all_action">Matikan</string>
     <string name="settings_mac_touch">Input sentuh macOS</string>
     <string name="settings_mac_touchscreen">Sentuh langsung</string>
@@ -288,7 +288,7 @@
     <string name="settings_mac_keyboard_button">Tombol keyboard mengambang</string>
     <string name="settings_mac_top_handle">Tab tarik pintasan atas</string>
     <string name="settings_mac_capture_keys">Teruskan semua tombol ke macOS</string>
-    <string name="settings_mac_capture_keys_on">Saat iDroid aktif di layar, keyboard fisik sepenuhnya dipakai macOS: tombol Win/Command, Ctrl, Alt, beserta pintasannya (Command-Tab, Control-Space…) diteruskan ke Mac, bukan ke Android.</string>
+    <string name="settings_mac_capture_keys_on">Saat Hydra 18 aktif di layar, keyboard fisik sepenuhnya dipakai macOS: tombol Win/Command, Ctrl, Alt, beserta pintasannya (Command-Tab, Control-Space…) diteruskan ke Mac, bukan ke Android.</string>
     <string name="settings_mac_capture_keys_needs_bridge">Memerlukan bridge akses khusus (Shizuku atau Root) di bawah. Sebelum aktif, pintasan sistem seperti Win/Command, Alt-Tab, dan Ctrl-Space tetap ditangani Android.</string>
     <string name="mac_bar_handle_desc">Buka bilah kontrol Mac</string>
     <string name="settings_mac_resolution">Resolusi layar</string>
@@ -327,9 +327,8 @@
     <string name="about_site">Situs web</string>
     <string name="about_source">Kode sumber</string>
     <string name="about_releases">Semua rilis</string>
-    <string name="about_firmware">Firmware iOS adalah perangkat lunak milik Apple yang diunduh dari server Apple dan digunakan sesuai lisensi Apple; iDroid tidak menyertakan bagian apa pun darinya. iDroid tidak berafiliasi dengan Apple maupun Google.</string>
-    <string name="about_trademark">Nama iDroid dan logonya adalah milik proyek ini: lisensi kode tidak memberikan hak atas keduanya (lihat TRADEMARKS.md di kode sumber).</string>
-    <string name="licenses_body">iDroid adalah perangkat lunak bebas: Anda dapat menyebarluaskan dan mengubahnya sesuai GNU General Public License versi 3 atau (sesuai pilihan Anda) versi yang lebih baru. Perangkat lunak ini disediakan tanpa jaminan apa pun.</string>
+    <string name="about_firmware">Firmware iOS adalah perangkat lunak milik Apple yang diunduh dari server Apple dan digunakan sesuai lisensi Apple; Hydra 18 tidak menyertakan bagian apa pun darinya. Hydra 18 tidak berafiliasi dengan Apple maupun Google.</string>
+    <string name="licenses_body">Hydra 18 adalah perangkat lunak bebas: Anda dapat menyebarluaskan dan mengubahnya sesuai GNU General Public License versi 3 atau (sesuai pilihan Anda) versi yang lebih baru. Perangkat lunak ini disediakan tanpa jaminan apa pun.</string>
     <string name="licenses_gpl">GNU General Public License</string>
     <string name="licenses_notices">Pemberitahuan komponen</string>
     <string name="licenses_components">Komponen pihak ketiga</string>
@@ -337,7 +336,7 @@
     <string name="licenses_missing">Build ini tidak menyertakan %1$s.</string>
 
     <!-- New versions (UpdateCheck). -->
-    <string name="update_title">iDroid %1$s tersedia (saat ini %2$s)</string>
+    <string name="update_title">Hydra 18 %1$s tersedia (saat ini %2$s)</string>
     <string name="update_title_beta">Build beta %1$s tersedia (saat ini %2$s)</string>
     <string name="update_no_notes">Rilis ini tidak memiliki catatan.</string>
     <string name="update_download">Unduh</string>
@@ -387,7 +386,7 @@
     <string name="settings_tweaks_detail">Memuat tweak yang terinstal ke SpringBoard, aplikasi tamu, dan daemon sistem yang ditargetkan tweak tersebut.</string>
     <string name="settings_tweaks_confirm">Aktifkan injeksi tweak?</string>
     <string name="settings_tweaks_enable">Aktifkan injeksi</string>
-    <string name="settings_tweaks_warning">Nonaktif secara bawaan. Pengaturan ini berlaku saat boot berikutnya dan hanya memuat tweak jika injektor serta tweak yang kompatibel sudah terinstal. Tweak berjalan di dalam SpringBoard, aplikasi, dan daemon sistem tamu yang ditargetkan, sehingga bisa membaca atau mengubah data, menyebabkan crash, atau membuat sistem gagal mulai. Hanya instal tweak tepercaya yang mendukung versi iOS ini.\n\nJika SpringBoard crash berulang kali, iDroid akan mencoba memulainya tanpa tweak dan menampilkan peringatan mode aman, meski tidak semua kegagalan bisa dipulihkan otomatis. Untuk memulihkan secara manual, nonaktifkan opsi ini, mulai ulang sistem tamu, lalu hapus tweak bermasalah lewat Irisin. Menonaktifkan opsi ini tidak menguninstal paket ataupun membatalkan perubahannya.</string>
+    <string name="settings_tweaks_warning">Nonaktif secara bawaan. Pengaturan ini berlaku saat boot berikutnya dan hanya memuat tweak jika injektor serta tweak yang kompatibel sudah terinstal. Tweak berjalan di dalam SpringBoard, aplikasi, dan daemon sistem tamu yang ditargetkan, sehingga bisa membaca atau mengubah data, menyebabkan crash, atau membuat sistem gagal mulai. Hanya instal tweak tepercaya yang mendukung versi iOS ini.\n\nJika SpringBoard crash berulang kali, Hydra 18 akan mencoba memulainya tanpa tweak dan menampilkan peringatan mode aman, meski tidak semua kegagalan bisa dipulihkan otomatis. Untuk memulihkan secara manual, nonaktifkan opsi ini, mulai ulang sistem tamu, lalu hapus tweak bermasalah lewat Irisin. Menonaktifkan opsi ini tidak menguninstal paket ataupun membatalkan perubahannya.</string>
     <string name="settings_bootstrap_section">Lingkungan paket</string>
     <string name="settings_bootstrap_status">Bootstrap</string>
     <string name="settings_bootstrap_layout_roothide">RootHide</string>
@@ -430,7 +429,7 @@
     <string name="settings_bootstrap_uninstalled">Bootstrap dihapus. Sistem tamu tidak dimulai ulang.</string>
     <string name="settings_bootstrap_uninstall_failed">Tidak dapat menghapus bootstrap.\n\n%1$s</string>
     <string name="settings_bootstrap_legacy_title">Hapus lingkungan /var/jb lama</string>
-    <string name="settings_bootstrap_legacy_detail">Ditemukan bootstrap iDroid lama di /var/jb. Hapus dulu sebelum menginstal yang baru.</string>
+    <string name="settings_bootstrap_legacy_detail">Ditemukan bootstrap Hydra 18 lama di /var/jb. Hapus dulu sebelum menginstal yang baru.</string>
     <string name="settings_bootstrap_legacy_confirm">Hapus permanen bootstrap /var/jb lama beserta semua paket di dalamnya?</string>
     <string name="settings_bootstrap_legacy_delete">Hapus</string>
     <string name="settings_bootstrap_legacy_deleting">Menghapus lingkungan /var/jb lama…</string>

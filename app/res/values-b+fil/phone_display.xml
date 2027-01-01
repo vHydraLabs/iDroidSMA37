@@ -20,5 +20,5 @@
     <string name="phone_immersive">Immersive</string>
     <string name="phone_immersive_detail">Nagbibigay ng mas maraming patayong espasyo para sa layout ng iPhone sa mga teleponong mas mahaba sa 21:9, hanggang 22.5:9, upang mapanatili ang hugis ng larawan at mapuno ang screen nang walang itim na border.</string>
     <string name="settings_lock_screen">Lock Screen</string>
-    <string name="settings_lock_screen_detail">Nila-lock ang iOS kapag umalis ka sa iDroid o namatay ang screen ng Android, at gumigising sa sarili nitong Lock Screen pagbalik mo. Walang guest passcode kaya hindi ito proteksiyon; ang lock ng Android ang proteksiyon.</string>
+    <string name="settings_lock_screen_detail">Nila-lock ang iOS kapag umalis ka sa Hydra 18 o namatay ang screen ng Android, at gumigising sa sarili nitong Lock Screen pagbalik mo. Walang guest passcode kaya hindi ito proteksiyon; ang lock ng Android ang proteksiyon.</string>
 </resources>

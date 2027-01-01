@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="mic_input">Mikrofon</string>
-    <string name="mic_denied">Povolte přístup k mikrofonu pro iDroid v nastavení Androidu, poté se vraťte sem a mikrofon zapněte.</string>
+    <string name="mic_denied">Povolte přístup k mikrofonu pro Hydra 18 v nastavení Androidu, poté se vraťte sem a mikrofon zapněte.</string>
 </resources>

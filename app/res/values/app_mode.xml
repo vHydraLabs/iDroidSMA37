@@ -7,14 +7,14 @@
     <string name="app_mode_detail">iOS runs in the background with no Home Screen: each installed app opens alone from Android\'s launcher, and iOS rests while none is open. Services apps do not need, such as Siri, Find My and iCloud sync, turn off at the next restart of iOS.</string>
     <!-- The launcher's shortcuts. -->
     <string name="app_mode_removed">This app was removed from iOS</string>
-    <string name="app_mode_off_shortcut">Apps only is off in iDroid</string>
+    <string name="app_mode_off_shortcut">Apps only is off in Hydra 18</string>
     <!-- The cover over iOS. -->
     <string name="app_mode_ios">iOS</string>
     <string name="app_mode_opening">Opening…</string>
     <string name="app_mode_starting">Starting iOS in the background…</string>
     <string name="app_mode_installing">Installing the app…</string>
     <string name="app_mode_installing_leave">The app is installing in the background. You can leave: it appears in the list of apps when it is ready.</string>
-    <string name="app_mode_boot_slow">iOS is taking too long to start. Open iDroid\'s settings to see what it is doing.</string>
+    <string name="app_mode_boot_slow">iOS is taking too long to start. Open Hydra 18\'s settings to see what it is doing.</string>
     <string name="app_mode_open_failed">The app could not be opened: %1$s</string>
     <!-- The list of apps (IosAppsActivity). -->
     <string name="app_mode_list_title">iOS apps</string>

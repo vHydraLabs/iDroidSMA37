@@ -3,5 +3,5 @@
 <resources>
     <string name="cellular_status">मोबाइल सिग्नल</string>
     <string name="cellular_status_detail">iOS की स्टेटस बार में इस फ़ोन का सिग्नल, कैरियर और नेटवर्क प्रकार दिखाता है। केवल प्रदर्शन के लिए।</string>
-    <string name="cellular_status_denied">Android सेटिंग्स में iDroid को फ़ोन अनुमति दें, फिर यहाँ लौटकर मोबाइल सिग्नल चालू करें।</string>
+    <string name="cellular_status_denied">Android सेटिंग्स में Hydra 18 को फ़ोन अनुमति दें, फिर यहाँ लौटकर मोबाइल सिग्नल चालू करें।</string>
 </resources>

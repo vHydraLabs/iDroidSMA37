@@ -3,5 +3,5 @@
 <resources>
     <string name="cellular_status">Mobilní signál</string>
     <string name="cellular_status_detail">Zobrazuje signál, operátora a typ sítě tohoto telefonu ve stavovém řádku iOS. Pouze pro zobrazení.</string>
-    <string name="cellular_status_denied">Povolte iDroidu oprávnění Telefon v nastavení Androidu, poté se vraťte sem a zapněte Mobilní signál.</string>
+    <string name="cellular_status_denied">Povolte Hydra 18u oprávnění Telefon v nastavení Androidu, poté se vraťte sem a zapněte Mobilní signál.</string>
 </resources>

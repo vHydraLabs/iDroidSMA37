@@ -20,5 +20,5 @@
     <string name="phone_immersive">Toàn màn hình</string>
     <string name="phone_immersive_detail">Tăng thêm không gian dọc cho giao diện iPhone trên điện thoại có tỉ lệ dài hơn 21:9, lên đến 22.5:9, giúp hình ảnh giữ đúng tỉ lệ và lấp đầy màn hình thay vì để viền đen.</string>
     <string name="settings_lock_screen">Màn hình khóa</string>
-    <string name="settings_lock_screen_detail">Khóa iOS khi bạn rời iDroid hoặc tắt màn hình Android, và mở lại vào màn hình khóa riêng của iOS khi quay lại. Không có mật mã trong hệ thống khách nên đây không phải lớp bảo vệ; khóa màn hình của Android mới là bảo vệ chính.</string>
+    <string name="settings_lock_screen_detail">Khóa iOS khi bạn rời Hydra 18 hoặc tắt màn hình Android, và mở lại vào màn hình khóa riêng của iOS khi quay lại. Không có mật mã trong hệ thống khách nên đây không phải lớp bảo vệ; khóa màn hình của Android mới là bảo vệ chính.</string>
 </resources>

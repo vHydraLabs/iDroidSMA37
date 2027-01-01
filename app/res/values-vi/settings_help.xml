@@ -3,7 +3,7 @@
     <string name="settings_advanced_graphics">Đồ họa nâng cao</string>
     <string name="settings_developer_diagnostics">Chẩn đoán nhà phát triển</string>
     <string name="settings_mac_resolution_help">Giới hạn độ phân giải kết xuất macOS trên màn hình trong của thiết bị này trong khi vẫn giữ tỉ lệ khung hình. Giảm độ phân giải sẽ giảm tải GPU và bộ nhớ trên máy tính bảng màn hình cao hoặc GPU tầm trung.</string>
-    <string name="settings_turnip_help">Cài đặt này chỉ áp dụng khi iDroid dùng trình điều khiển đồ họa Turnip. Nếu thấy chấm đen hoặc hình ảnh bị lỗi, hãy chọn An toàn (Tắt UBWC) và khởi động lại hệ thống khách.</string>
+    <string name="settings_turnip_help">Cài đặt này chỉ áp dụng khi Hydra 18 dùng trình điều khiển đồ họa Turnip. Nếu thấy chấm đen hoặc hình ảnh bị lỗi, hãy chọn An toàn (Tắt UBWC) và khởi động lại hệ thống khách.</string>
     <string name="rebuild_icons">Tạo lại biểu tượng ứng dụng</string>
     <string name="rebuild_icons_detail">Dành cho biểu tượng trống hoặc sai. Lần khởi động tiếp theo sẽ lâu hơn vài phút. Ứng dụng và dữ liệu được giữ nguyên.</string>
 </resources>

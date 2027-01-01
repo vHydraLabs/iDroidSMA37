@@ -20,5 +20,5 @@
     <string name="settings_dynamic_island_activities">With Live Activities</string>
     <string name="settings_dynamic_island_always">Always</string>
     <string name="settings_lock_screen">Lock Screen</string>
-    <string name="settings_lock_screen_detail">Locks iOS when you leave iDroid or Android\'s screen turns off. There is no passcode, so this is not protection; Android\'s lock is.</string>
+    <string name="settings_lock_screen_detail">Locks iOS when you leave Hydra 18 or Android\'s screen turns off. There is no passcode, so this is not protection; Android\'s lock is.</string>
 </resources>

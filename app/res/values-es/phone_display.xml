@@ -20,5 +20,5 @@
     <string name="phone_points_iphone14">iPhone 14 · 390 × 844 pt para apps tapadas por el teclado</string>
     <string name="phone_points_auto_cpu">Automático · si usa la CPU, %1$d pt (%2$s a 2×)</string>
     <string name="settings_lock_screen">Pantalla de bloqueo</string>
-    <string name="settings_lock_screen_detail">Bloquea iOS cuando sales de iDroid o se apaga la pantalla de Android. No hay código, así que esto no es protección; el bloqueo de Android sí lo es.</string>
+    <string name="settings_lock_screen_detail">Bloquea iOS cuando sales de Hydra 18 o se apaga la pantalla de Android. No hay código, así que esto no es protección; el bloqueo de Android sí lo es.</string>
 </resources>

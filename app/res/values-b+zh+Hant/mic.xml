@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="mic_input">麥克風</string>
-    <string name="mic_denied">請在 Android 設定中允許 iDroid 使用麥克風，然後回到這裡開啟麥克風。</string>
+    <string name="mic_denied">請在 Android 設定中允許 Hydra 18 使用麥克風，然後回到這裡開啟麥克風。</string>
 </resources>

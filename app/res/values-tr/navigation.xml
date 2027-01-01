@@ -33,7 +33,7 @@
     <string name="companion_switch">Sistem değiştirmek hem iPhone\'u hem Apple Watch\'u kapatır. Önce iki cihazdaki çalışmanızı kaydedin. Yazılımı olmayan bir sistem onu indirir.</string>
     <string name="companion_restart">iPhone yeniden başlatılsın ve Apple Watch kapatılsın mı? Önce iki cihazdaki çalışmanızı kaydedin.</string>
     <string name="companion_pip">Yüzdür</string>
-    <string name="companion_pip_failed">Resim içinde resim kullanılamıyor. iDroid için Android iznini denetleyin.</string>
+    <string name="companion_pip_failed">Resim içinde resim kullanılamıyor. Hydra 18 için Android iznini denetleyin.</string>
     <string name="companion_alarms">Yeni Apple Watch alarmlarını eşitle</string>
     <string name="companion_alarms_detail">Yeni tek seferlik alarmlar, ikisi de bağlıyken uyumlu kalır. Yeniden başlatmadan sonra önce her birinde alarm listesini açın. Birini ilk dakikasında durdurmak ikisini de durdurabilir.</string>
 </resources>

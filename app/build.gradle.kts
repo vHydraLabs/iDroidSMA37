@@ -28,7 +28,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.idroid.panel"
+        // The fork's own package (TRADEMARKS.md): it installs beside the project's iDroid, whose
+        // iOS it can take over (ImportOfficial). The code keeps its Java package, dev.idroid.panel.
+        applicationId = "io.github.vhydralabs.hydra18"
         minSdk = 26
         targetSdk = 37
         versionName = version.getProperty("name", "0.0-unknown")

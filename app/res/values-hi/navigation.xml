@@ -32,7 +32,7 @@
     <string name="companion_switch">सिस्टम बदलने पर iPhone और Apple Watch दोनों बंद हो जाएंगे। पहले दोनों डिवाइस पर अपना काम सेव करें। जिस सिस्टम में फ़र्मवेयर नहीं है, वह उसे डाउनलोड करेगा।</string>
     <string name="companion_restart">iPhone रीस्टार्ट करें और Apple Watch बंद करें? पहले दोनों डिवाइस पर अपना काम सेव करें।</string>
     <string name="companion_pip">फ़्लोट करें</string>
-    <string name="companion_pip_failed">पिक्चर-इन-पिक्चर उपलब्ध नहीं है। Android में iDroid की अनुमति जांचें।</string>
+    <string name="companion_pip_failed">पिक्चर-इन-पिक्चर उपलब्ध नहीं है। Android में Hydra 18 की अनुमति जांचें।</string>
     <string name="companion_alarms">Apple Watch के नए अलार्म सिंक करें</string>
     <string name="companion_alarms_detail">दोनों के कनेक्ट रहने पर नए एक-बार वाले अलार्म एक साथ चलते रहते हैं। रीस्टार्ट के बाद पहले दोनों पर अलार्म सूची खोलें। किसी एक को उसके पहले मिनट में रोकने से दोनों रुक सकते हैं।</string>
     <string name="nav_home_cores">होम स्क्रीन टच बूस्ट (प्रयोगात्मक)</string>

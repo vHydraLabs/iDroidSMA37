@@ -13,7 +13,7 @@
     <string name="back">Voltar</string>
     <string name="retry">Verificar novamente</string>
 
-    <string name="welcome_title">Bem-vindo ao iDroid</string>
+    <string name="welcome_title">Bem-vindo ao Hydra 18</string>
     <string name="welcome_note">O firmware é baixado dos servidores da Apple e preparado uma vez; você pode sair do app enquanto isso. É o software da Apple: ao baixá-lo, você concorda em usá-lo sob a licença da Apple.</string>
     <string name="welcome_start">Começar</string>
     <string name="welcome_choose">Escolha o que executar. Os outros podem ser adicionados depois, nas Configurações.</string>
@@ -76,13 +76,13 @@
     <string name="phantom_adb_xiaomi">Em telefones Xiaomi, Redmi e POCO ative primeiro <b>Depuração USB (configurações de segurança)</b> nas Opções do desenvolvedor: sem isso o último comando é recusado.</string>
     <string name="phantom_adb_note">O app não consegue ler o limite definido pelo ADB. Reiniciar o dispositivo pode desfazê-lo; se o iOS parar após uma reinicialização, execute os comandos novamente.</string>
     <string name="battery_item">Otimização de bateria</string>
-    <string name="battery_off">Desativada para o iDroid</string>
+    <string name="battery_off">Desativada para o Hydra 18</string>
     <string name="battery_on">Ativada: o Android pode encerrar o download ou o iOS em segundo plano</string>
     <string name="battery_allow">Permitir execução em segundo plano</string>
-    <string name="vendor_hint">Em alguns telefones (Xiaomi, Huawei, OPPO, vivo…), permita também que o iDroid inicie automaticamente e execute em segundo plano nas configurações de apps do sistema.</string>
+    <string name="vendor_hint">Em alguns telefones (Xiaomi, Huawei, OPPO, vivo…), permita também que o Hydra 18 inicie automaticamente e execute em segundo plano nas configurações de apps do sistema.</string>
 
     <string name="firmware_title">Firmware do iOS</string>
-    <string name="firmware_body">%5$s %1$s (%2$s) para %3$s, dos servidores da Apple: %4$s para baixar, apenas as partes que o iDroid usa.</string>
+    <string name="firmware_body">%5$s %1$s (%2$s) para %3$s, dos servidores da Apple: %4$s para baixar, apenas as partes que o Hydra 18 usa.</string>
     <string name="firmware_metered">Esta é uma conexão limitada (dados móveis?). O download é de %1$s.</string>
     <string name="firmware_download">Baixar</string>
     <string name="firmware_pause">Pausar</string>
@@ -126,14 +126,14 @@
 
     <string name="first_boot_title">A primeira inicialização</string>
     <string name="first_boot_body">A primeira inicialização do iOS cria o registro de apps e a Tela de Início. Isso leva <b>cerca de um minuto</b>. As próximas inicializações são mais rápidas.</string>
-    <string name="first_boot_keep_open">Mantenha o iDroid aberto e a tela ligada. Não deslize-o para fora dos apps recentes: isso pode interromper a configuração.</string>
+    <string name="first_boot_keep_open">Mantenha o Hydra 18 aberto e a tela ligada. Não deslize-o para fora dos apps recentes: isso pode interromper a configuração.</string>
     <string name="first_boot_power">Melhor na tomada: ele exige muito do processador.</string>
     <string name="first_boot_back">O gesto de voltar do Android na borda esquerda é o Voltar do iOS. As teclas de volume são as do iPhone.</string>
     <string name="first_boot_body_mac">A primeira inicialização do macOS vai até o LoginWindow e cria a sessão de desktop. Isso leva <b>cerca de um minuto</b>. As próximas inicializações são mais rápidas.</string>
     <string name="first_boot_mac_login">Faça login no LoginWindow com a conta <b>darwin</b> e a senha inicial <b>darwin</b>.</string>
     <string name="first_boot_mac_touch">O toque funciona diretamente na tela por padrão. Puxe para baixo (ou toque) a pequena aba do notch no centro superior para abrir a barra do Mac e alternar ao vivo entre toque nativo e o modo <b>Trackpad</b> (um dedo move o ponteiro, toque para clicar, segure meio segundo e deslize para arrastar, dois dedos para clicar com o botão direito ou rolar).</string>
     <string name="first_boot_mac_keyboard">Abra o teclado do Android e as teclas modificadoras do Mac pela barra superior ou pelo botão flutuante <b>⌨</b> no canto inferior direito (que pode ser ocultado nas Configurações).</string>
-    <string name="first_boot_mac_open">Mantenha o iDroid aberto e a tela ligada. Melhor na tomada: ele exige muito do processador.</string>
+    <string name="first_boot_mac_open">Mantenha o Hydra 18 aberto e a tela ligada. Melhor na tomada: ele exige muito do processador.</string>
     <string name="first_boot_start">Iniciar o iOS</string>
     <string name="first_boot_no_firmware">O firmware ainda não está instalado.</string>
 
@@ -142,36 +142,36 @@
 
     <string name="notification_channel">Download do firmware</string>
     <string name="notification_title">Baixando o firmware do iOS</string>
-    <!-- Installing an IPA file shared to iDroid or opened with it (InstallActivity, Installer). -->
+    <!-- Installing an IPA file shared to Hydra 18 or opened with it (InstallActivity, Installer). -->
     <string name="ipa_pick">Instalar IPA</string>
-    <string name="share_install">iDroid Assistant</string>
+    <string name="share_install">Hydra 18 Assistant</string>
     <string name="folder_title">Pasta compartilhada do Android</string>
-    <string name="folder_detail">Escolha uma pasta para acesso somente leitura por apps do iOS e conecte-se no iDroid Assistant. As cópias baixadas ficam no iOS.</string>
+    <string name="folder_detail">Escolha uma pasta para acesso somente leitura por apps do iOS e conecte-se no Hydra 18 Assistant. As cópias baixadas ficam no iOS.</string>
     <string name="folder_selected">Compartilhando %1$s. As cópias baixadas ficam no iOS quando o compartilhamento termina.</string>
     <string name="folder_choose">Escolher pasta</string>
     <string name="folder_stop">Parar de compartilhar</string>
-    <string name="folder_ready">Pasta aprovada. Conecte-se no iDroid Assistant no iOS.</string>
+    <string name="folder_ready">Pasta aprovada. Conecte-se no Hydra 18 Assistant no iOS.</string>
     <string name="folder_failed">Não é possível manter o acesso de leitura a esta pasta</string>
     <string name="share_detail">Gerencie o app do iOS para arquivos IPA e TIPA compartilhados e transferências da área de transferência</string>
     <string name="share_detail_pad">Gerencie o app do iPad para instalar arquivos IPA e TIPA compartilhados</string>
-    <string name="helper_install_pad">Instalar o iDroid Assistant para abrir arquivos IPA e TIPA compartilhados no iPad?</string>
-    <string name="helper_remove_pad">Desinstalar o iDroid Assistant e sua extensão de compartilhamento do iPad?</string>
-    <string name="helper_unavailable">Esta versão não inclui o iDroid Assistant.</string>
-    <string name="helper_install_confirm">Instalar o iDroid Assistant no iOS? Ele substitui o iDroid Clip.</string>
-    <string name="helper_remove_confirm">Desinstalar o iDroid Assistant? Isso remove as transferências da área de transferência e a extensão de compartilhamento do iOS.</string>
+    <string name="helper_install_pad">Instalar o Hydra 18 Assistant para abrir arquivos IPA e TIPA compartilhados no iPad?</string>
+    <string name="helper_remove_pad">Desinstalar o Hydra 18 Assistant e sua extensão de compartilhamento do iPad?</string>
+    <string name="helper_unavailable">Esta versão não inclui o Hydra 18 Assistant.</string>
+    <string name="helper_install_confirm">Instalar o Hydra 18 Assistant no iOS? Ele substitui o Hydra 18 Clip.</string>
+    <string name="helper_remove_confirm">Desinstalar o Hydra 18 Assistant? Isso remove as transferências da área de transferência e a extensão de compartilhamento do iOS.</string>
     <string name="helper_install">Instalar</string>
     <string name="helper_update">Atualizar assistente</string>
     <string name="helper_remove">Desinstalar</string>
     <string name="helper_offline">Inicie o iOS antes de desinstalar o assistente</string>
-    <string name="share_pending">Instalando no iOS. Aguarde o ícone do iDroid.</string>
-    <string name="share_failed">Não foi possível carregar o iDroid Assistant</string>
+    <string name="share_pending">Instalando no iOS. Aguarde o ícone do Hydra 18.</string>
+    <string name="share_failed">Não foi possível carregar o Hydra 18 Assistant</string>
     <string name="ipa_no_picker">Nenhum seletor de arquivos disponível.</string>
     <string name="ipa_invalid_selection">Não foi possível ler a seleção. Escolha um arquivo IPA local.</string>
-    <string name="ipa_target">Instalar IPA com o iDroid</string>
+    <string name="ipa_target">Instalar IPA com o Hydra 18</string>
     <string name="ipa_not_ipa">Selecione um arquivo IPA ou TIPA: %1$s</string>
     <string name="ipa_not_zip">%1$s não é um arquivo IPA (não é um arquivo ZIP).</string>
     <string name="ipa_no_payload">%1$s não contém nenhum app (sem pasta Payload).</string>
-    <string name="ipa_no_ios">Configure o iOS no iDroid primeiro.</string>
+    <string name="ipa_no_ios">Configure o iOS no Hydra 18 primeiro.</string>
     <string name="ipa_storage_full">O armazenamento encheu ao descompactar o IPA. Libere espaço e tente novamente.</string>
     <string name="ipa_no_space">Armazenamento insuficiente: %1$s necessários, %2$s livres.</string>
     <string name="ipa_phone_only">Apps são instalados no iPhone ou no iPad: mude para um deles nas Configurações primeiro.</string>
@@ -227,8 +227,8 @@
     <string name="settings_audio_effects">Efeitos de áudio do sistema</string>
     <string name="settings_camera">Câmera do iPhone</string>
     <string name="settings_camera_detail">Desative para reduzir o uso de memória e GPU quando não precisar da câmera.</string>
-    <string name="bluetooth_permission_off">Para descobrir dispositivos Bluetooth no iOS, permita Dispositivos próximos nas permissões de apps do Android para o iDroid e ative o Bluetooth novamente no iOS.</string>
-    <string name="camera_permission_off">Permita o acesso à câmera nas configurações de apps do Android do iDroid.</string>
+    <string name="bluetooth_permission_off">Para descobrir dispositivos Bluetooth no iOS, permita Dispositivos próximos nas permissões de apps do Android para o Hydra 18 e ative o Bluetooth novamente no iOS.</string>
+    <string name="camera_permission_off">Permita o acesso à câmera nas configurações de apps do Android do Hydra 18.</string>
     <string name="camera_wide">Preferir ultra wide</string>
     <string name="settings_pip">Picture-in-picture</string>
     <string name="settings_pip_on">Mostrar %1$s em uma janela pequena quando você vai para a Tela de Início no Android</string>
@@ -254,7 +254,7 @@
     <string name="settings_delete_system_installing">Um app está sendo instalado. Tente novamente quando terminar.</string>
     <string name="settings_shutdown_all">Desligar todas as instâncias</string>
     <string name="settings_shutdown_all_confirm">Desligar todas as instâncias?</string>
-    <string name="settings_shutdown_all_confirm_detail">Todos os sistemas iDroid em execução param e o app fecha. Apps e dados instalados permanecem.</string>
+    <string name="settings_shutdown_all_confirm_detail">Todos os sistemas Hydra 18 em execução param e o app fecha. Apps e dados instalados permanecem.</string>
     <string name="settings_shutdown_all_action">Desligar</string>
     <string name="settings_mac_touch">Entrada de toque do macOS</string>
     <string name="settings_mac_touchscreen">Tela sensível ao toque nativa</string>
@@ -297,9 +297,8 @@
     <string name="about_site">Site</string>
     <string name="about_source">Código-fonte</string>
     <string name="about_releases">Todas as versões</string>
-    <string name="about_firmware">O firmware do iOS é software da Apple, baixado dos servidores da Apple e usado sob a licença da Apple; o iDroid não contém nada dele. O iDroid não é afiliado à Apple nem ao Google.</string>
-    <string name="about_trademark">O nome iDroid e sua imagem são do projeto: a licença do código não concede direitos sobre eles (TRADEMARKS.md no código-fonte).</string>
-    <string name="licenses_body">O iDroid é software livre: você pode redistribuí-lo e modificá-lo sob a GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior. Ele vem sem garantia.</string>
+    <string name="about_firmware">O firmware do iOS é software da Apple, baixado dos servidores da Apple e usado sob a licença da Apple; o Hydra 18 não contém nada dele. O Hydra 18 não é afiliado à Apple nem ao Google.</string>
+    <string name="licenses_body">O Hydra 18 é software livre: você pode redistribuí-lo e modificá-lo sob a GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior. Ele vem sem garantia.</string>
     <string name="licenses_gpl">GNU General Public License</string>
     <string name="licenses_notices">Avisos dos componentes</string>
     <string name="licenses_components">Partes de terceiros</string>
@@ -307,7 +306,7 @@
     <string name="licenses_missing">Esta versão não tem %1$s.</string>
 
     <!-- New versions (UpdateCheck). -->
-    <string name="update_title">iDroid %1$s está disponível (esta é %2$s)</string>
+    <string name="update_title">Hydra 18 %1$s está disponível (esta é %2$s)</string>
     <string name="update_title_beta">A versão beta %1$s está disponível (esta é %2$s)</string>
     <string name="update_no_notes">Esta versão não tem notas.</string>
     <string name="update_download">Baixar</string>
@@ -357,7 +356,7 @@
     <string name="settings_tweaks_detail">Carrega os tweaks instalados no SpringBoard, nos apps do convidado e nos daemons do sistema que eles nomearem.</string>
     <string name="settings_tweaks_confirm">Ativar a injeção de tweaks?</string>
     <string name="settings_tweaks_enable">Ativar injeção</string>
-    <string name="settings_tweaks_warning">Desligado por padrão. Esta configuração entra em vigor na próxima inicialização e só carrega tweaks se um injetor compatível e tweaks estiverem instalados. Os tweaks rodam dentro do SpringBoard, dos apps do convidado e dos daemons do sistema que eles nomearem. Eles podem ler ou alterar dados do convidado, causar falhas ou impedir o sistema convidado de iniciar. Instale apenas tweaks confiáveis e compatíveis com esta versão do iOS.\n\nApós falhas repetidas do SpringBoard, o iDroid tenta iniciá-lo sem tweaks e mostra um aviso de modo de segurança; isso pode não recuperar todas as falhas. Para recuperar, desligue esta chave e reinicie o sistema convidado, depois remova o tweak problemático no Irisin. Desligar a chave não desinstala pacotes nem desfaz suas alterações.</string>
+    <string name="settings_tweaks_warning">Desligado por padrão. Esta configuração entra em vigor na próxima inicialização e só carrega tweaks se um injetor compatível e tweaks estiverem instalados. Os tweaks rodam dentro do SpringBoard, dos apps do convidado e dos daemons do sistema que eles nomearem. Eles podem ler ou alterar dados do convidado, causar falhas ou impedir o sistema convidado de iniciar. Instale apenas tweaks confiáveis e compatíveis com esta versão do iOS.\n\nApós falhas repetidas do SpringBoard, o Hydra 18 tenta iniciá-lo sem tweaks e mostra um aviso de modo de segurança; isso pode não recuperar todas as falhas. Para recuperar, desligue esta chave e reinicie o sistema convidado, depois remova o tweak problemático no Irisin. Desligar a chave não desinstala pacotes nem desfaz suas alterações.</string>
     <string name="safemode_channel">Alertas do modo de segurança</string>
     <string name="safemode_title">Iniciado no Modo de Segurança</string>
     <string name="safemode_body_culprit">O SpringBoard falhou repetidamente com os tweaks ativados, então os tweaks foram desativados temporariamente.\n\nTweak suspeito: %1$s\n\nAbra o Irisin para remover este tweak.</string>
@@ -382,7 +381,7 @@
     <string name="settings_right_edge_home">Gesto de voltar pela borda direita vai ao Início</string>
     <string name="settings_pin_screen">Fixar tela para bloquear gestos do Android</string>
     <string name="settings_background_audio">Reproduzir em segundo plano</string>
-    <string name="settings_background_audio_detail">O iOS continua reproduzindo após você sair do iDroid ou bloquear a tela, com controles na notificação e no fone de ouvido.</string>
+    <string name="settings_background_audio_detail">O iOS continua reproduzindo após você sair do Hydra 18 ou bloquear a tela, com controles na notificação e no fone de ouvido.</string>
     <string name="media_play">Reproduzir</string>
     <string name="media_pause">Pausar</string>
     <string name="media_next">Próxima</string>
@@ -391,12 +390,12 @@
     <string name="device_memory_bad">%1$s: são necessários pelo menos 6 GB. O iOS não roda com menos.</string>
     <string name="device_supported_list">Ver dispositivos compatíveis</string>
     <string name="battery_warn_title">A otimização de bateria pode causar lentidão</string>
-    <string name="battery_warn_body">A otimização de bateria ainda está ativa para o iDroid. O Android pode limitar o desempenho, causar engasgos fortes quando você volta, congelar ou reiniciar o iOS (fechando os apps abertos) ou interromper o download do firmware.</string>
+    <string name="battery_warn_body">A otimização de bateria ainda está ativa para o Hydra 18. O Android pode limitar o desempenho, causar engasgos fortes quando você volta, congelar ou reiniciar o iOS (fechando os apps abertos) ou interromper o download do firmware.</string>
     <string name="battery_skip_confirm">Continuar mesmo assim</string>
     <string name="battery_dont_ask">Não me lembrar</string>
     <string name="battery_settings_banner_detail">Toque para desativar a otimização de bateria e evitar engasgos, retomadas lentas ou reinícios inesperados do iOS.</string>
     <string name="settings_mac_capture_keys">Enviar todas as teclas para o macOS</string>
-    <string name="settings_mac_capture_keys_on">Enquanto o iDroid estiver em primeiro plano, o teclado físico pertence só ao macOS: Win/Command, Ctrl, Alt e seus atalhos (Command-Tab, Control-Space…) chegam ao Mac em vez do Android.</string>
+    <string name="settings_mac_capture_keys_on">Enquanto o Hydra 18 estiver em primeiro plano, o teclado físico pertence só ao macOS: Win/Command, Ctrl, Alt e seus atalhos (Command-Tab, Control-Space…) chegam ao Mac em vez do Android.</string>
     <string name="settings_mac_capture_keys_needs_bridge">Precisa da ponte privilegiada (Shizuku ou Root) abaixo. Até lá, o Android guarda para si Win/Command, Alt-Tab, Ctrl-Space e outros atalhos do sistema.</string>
     <string name="settings_mac_orientation">Orientação da tela</string>
     <string name="settings_mac_orientation_landscape">Paisagem</string>
@@ -443,7 +442,7 @@
     <string name="settings_bootstrap_uninstalled">Bootstrap removido. O convidado não foi reiniciado.</string>
     <string name="settings_bootstrap_uninstall_failed">Não foi possível remover o bootstrap.\n\n%1$s</string>
     <string name="settings_bootstrap_legacy_title">Remover o ambiente antigo em /var/jb</string>
-    <string name="settings_bootstrap_legacy_detail">Foi encontrado um bootstrap iDroid mais antigo em /var/jb. Exclua-o antes de instalar um novo bootstrap.</string>
+    <string name="settings_bootstrap_legacy_detail">Foi encontrado um bootstrap Hydra 18 mais antigo em /var/jb. Exclua-o antes de instalar um novo bootstrap.</string>
     <string name="settings_bootstrap_legacy_confirm">Excluir permanentemente o bootstrap antigo em /var/jb e todos os pacotes instalados nele?</string>
     <string name="settings_bootstrap_legacy_delete">Excluir</string>
     <string name="settings_bootstrap_legacy_deleting">Excluindo o ambiente antigo em /var/jb…</string>

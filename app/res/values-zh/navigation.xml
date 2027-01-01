@@ -33,7 +33,7 @@
     <string name="companion_switch">切换系统将关闭 iPhone 和 Apple Watch。请先保存两台设备上的工作。未安装的系统将先下载固件。</string>
     <string name="companion_restart">重新启动 iPhone 并关闭 Apple Watch？请先保存两台设备上的工作。</string>
     <string name="companion_pip">小窗</string>
-    <string name="companion_pip_failed">无法使用画中画，请检查 Android 的 iDroid 画中画权限。</string>
+    <string name="companion_pip_failed">无法使用画中画，请检查 Android 的 Hydra 18 画中画权限。</string>
     <string name="companion_alarms">同步 Apple Watch 新闹钟</string>
     <string name="companion_alarms_detail">连接期间，两边新建的单次闹钟保持一致。重启后，请先分别打开两边的闹钟列表。响铃后一分钟内停止一边，另一边也可能停止。</string>
 </resources>

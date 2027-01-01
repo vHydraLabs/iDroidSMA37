@@ -2,5 +2,5 @@
 <resources>
     <string name="cellular_status">Semnal mobil</string>
     <string name="cellular_status_detail">Arată semnalul, operatorul și tipul de rețea ale acestui telefon în bara de stare a iOS. Doar afișare.</string>
-    <string name="cellular_status_denied">Permite permisiunea Telefon pentru iDroid în setările Android, apoi revino aici și activează Semnal mobil.</string>
+    <string name="cellular_status_denied">Permite permisiunea Telefon pentru Hydra 18 în setările Android, apoi revino aici și activează Semnal mobil.</string>
 </resources>

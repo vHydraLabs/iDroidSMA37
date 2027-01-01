@@ -31,7 +31,7 @@
     <string name="companion_switch">การสลับระบบจะปิดทั้ง iPhone และ Apple Watch โปรดบันทึกงานบนทั้งสองอุปกรณ์ก่อน ระบบที่ยังไม่มีเฟิร์มแวร์จะดาวน์โหลดของตัวเอง</string>
     <string name="companion_restart">รีสตาร์ท iPhone และปิด Apple Watch หรือไม่ โปรดบันทึกงานบนทั้งสองอุปกรณ์ก่อน</string>
     <string name="companion_pip">ลอยหน้าต่าง</string>
-    <string name="companion_pip_failed">ภาพซ้อนภาพไม่พร้อมใช้งาน โปรดตรวจสอบสิทธิ์ของ iDroid ใน Android</string>
+    <string name="companion_pip_failed">ภาพซ้อนภาพไม่พร้อมใช้งาน โปรดตรวจสอบสิทธิ์ของ Hydra 18 ใน Android</string>
     <string name="companion_alarms">ซิงค์นาฬิกาปลุกใหม่ของ Apple Watch</string>
     <string name="companion_alarms_detail">นาฬิกาปลุกแบบครั้งเดียวที่ตั้งใหม่จะตรงกันขณะที่ทั้งสองเชื่อมต่อกัน หลังรีสตาร์ท โปรดเปิดรายการนาฬิกาปลุกบนแต่ละเครื่องก่อน การหยุดนาฬิกาปลุกในช่วงนาทีแรกอาจหยุดทั้งสองเครื่อง</string>
     <string name="nav_home_cores">เพิ่มการตอบสนองหน้าจอโฮม (ทดลอง)</string>

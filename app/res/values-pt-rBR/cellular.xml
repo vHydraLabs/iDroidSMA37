@@ -3,5 +3,5 @@
 <resources>
     <string name="cellular_status">Sinal móvel</string>
     <string name="cellular_status_detail">Mostra o sinal, a operadora e o tipo de rede deste telefone na barra de status do iOS. Apenas exibição.</string>
-    <string name="cellular_status_denied">Permita o acesso a Telefone para o iDroid nas configurações do Android, depois volte aqui e ative Sinal móvel.</string>
+    <string name="cellular_status_denied">Permita o acesso a Telefone para o Hydra 18 nas configurações do Android, depois volte aqui e ative Sinal móvel.</string>
 </resources>

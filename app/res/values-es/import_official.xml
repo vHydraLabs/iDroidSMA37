@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="import_row">Usar el iOS de iDroid</string>
+    <string name="import_row_detail">iDroid está instalado y tiene iOS: copialo acá en vez de descargarlo de nuevo.</string>
+    <string name="import_title">Usar el iOS de iDroid</string>
+    <string name="import_body">Copia el iOS instalado en iDroid, con sus apps y datos, a Hydra 18. iDroid se detiene durante la copia y conserva su propio iOS. La copia ocupa otro tanto de espacio, hasta que desinstales iDroid.\n\nAndroid no deja que una app lea los datos de otra. Esta lo hace con Shizuku, que iniciás en este mismo celular con la depuración inalámbrica, o con root.</string>
+    <string name="import_grant">Permitir Shizuku</string>
+    <string name="import_start">Copiar iOS</string>
+    <string name="import_uninstall">Desinstalar iDroid</string>
+    <string name="import_continue">Continuar</string>
+    <string name="import_access_shizuku">Shizuku está en marcha y permitido.</string>
+    <string name="import_access_root">Hay root: Android te va a pedir que lo permitas.</string>
+    <string name="import_access_grant">Shizuku está en marcha: permití que Hydra 18 lo use.</string>
+    <string name="import_access_none">Shizuku no está en marcha. Instalalo, inicialo con la depuración inalámbrica (su guía explica cómo) y volvé acá.</string>
+    <string name="import_stopping">Deteniendo iDroid…</string>
+    <string name="import_measuring">Midiendo el iOS de iDroid…</string>
+    <string name="import_copying">Copiando iOS: %1$s de %2$s. Dejá esta pantalla abierta.</string>
+    <string name="import_placing">Poniendo iOS en su lugar…</string>
+    <string name="import_done">iOS está listo en Hydra 18. Podés desinstalar iDroid para recuperar su espacio; esta copia se queda.</string>
+    <string name="import_nothing">iDroid no tiene iOS instalado para copiar.</string>
+    <string name="import_failed">La copia no terminó: %1$s</string>
+    <string name="import_no_official">iDroid no está instalado.</string>
+    <string name="import_no_access">No hay Shizuku ni root.</string>
+    <string name="import_no_room">No hay espacio suficiente: la copia necesita %1$s y hay %2$s libres.</string>
+</resources>

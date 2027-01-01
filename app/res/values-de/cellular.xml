@@ -2,5 +2,5 @@
 <resources>
     <string name="cellular_status">Mobilfunksignal</string>
     <string name="cellular_status_detail">Zeigt Signal, Anbieter und Netztyp dieses Telefons in der iOS-Statusleiste. Nur Anzeige.</string>
-    <string name="cellular_status_denied">Erlaube iDroid die Telefon-Berechtigung in den Android-Einstellungen, komm hierher zurück und schalte Mobilfunksignal ein.</string>
+    <string name="cellular_status_denied">Erlaube Hydra 18 die Telefon-Berechtigung in den Android-Einstellungen, komm hierher zurück und schalte Mobilfunksignal ein.</string>
 </resources>

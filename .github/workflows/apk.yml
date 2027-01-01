@@ -4,7 +4,7 @@
 # once (not a pre-release), which the app's check for new versions offers (UpdateCheck.java).
 #
 # A build of main (a push, or a run by hand) is the beta: the pre-release "beta", its tag
-# moved to the commit, its APK always iDroid-beta.apk, its name "iDroid beta VERSION", from
+# moved to the commit, its APK always Hydra18-beta.apk, its name "Hydra 18 beta VERSION", from
 # which the app reads the version (UpdateCheck.java) where the user turned on beta builds in
 # the settings.
 #
@@ -28,7 +28,7 @@ name: APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, app-mode]   # app-mode: Hydra 18's own line, built and published as main is
     tags: ['v*']
     paths-ignore: ['site/**', '**/*.md', '.github/workflows/site.yml', '.github/workflows/issues.yml', '.github/workflows/pr-review.yml', '.github/workflows/docker.yml', '.github/workflows/cache-prune.yml', '.github/ISSUE_TEMPLATE/**', '.github/scripts/**', '.github/prompts/**']
   pull_request:
@@ -63,7 +63,7 @@ jobs:
       # key as a changed one is. Not scripts/gpu-sources.sh: a change to it changes no source.
       - id: key
         run: |
-          INPUTS=$(git ls-files -s -- guest site/idroid-logo.svg scripts/build-camera.sh scripts/build-airplay.sh \
+          INPUTS=$(git ls-files -s -- guest assets/hydra18-logo.svg scripts/build-camera.sh scripts/build-airplay.sh \
             scripts/build-audio.sh scripts/build-gamepad.sh scripts/build-installer.sh scripts/build-dns.sh \
             scripts/build-location.sh scripts/build-hooks.sh scripts/build-daemon.sh scripts/build-stopwatch.sh \
             scripts/test-ftvc.sh tests/host/FtvcEncoderTest.m tests/host/ftvctimingtest.c \
@@ -151,6 +151,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # all of the history and its tags: the app's version (scripts/build-apk.sh)
+      # A fork carries no tags of its own: the version counts from the project's last one
+      # ("0.9-120-gabc1234": iDroid 0.9 and what came after it), which git describe then finds.
+      - name: Tags of the project
+        if: github.repository != 'tiann/iDroid'
+        run: git fetch --no-tags https://github.com/tiann/iDroid.git 'refs/tags/v*:refs/tags/v*' || true
 
       # What `ios` has just made, or the kept one, which is kept here: saved and read on Linux
       # alike, and only after `ios` passed. Before all that builds, so that a step that fails
@@ -342,7 +347,7 @@ jobs:
             unzip -p build/apk/idroid.apk "assets/$lib" | cmp - "build/guest-stopwatch/$lib"
           done
           unzip -l build/apk/idroid.apk > build/apk-contents.txt
-          for lib in libidroid_vulkan.so libvulkan_freedreno.so libvulkan_panfrost.so; do
+          for lib in libhydraioscopy.so libidroid_vulkan.so libvulkan_freedreno.so libvulkan_panfrost.so; do
             grep -q "lib/arm64-v8a/$lib\$" build/apk-contents.txt ||
               { echo "::error::APK has no lib/arm64-v8a/$lib"; exit 1; }
           done
@@ -353,8 +358,8 @@ jobs:
               { echo "::error::APK has no $asset"; exit 1; }
           done
           echo "version=$(sed -n 's/^build-apk.sh: version \([^ ]*\) .*/\1/p' build/apk.log)" >> "$GITHUB_OUTPUT"
-          NAME=iDroid-${GITHUB_REF_NAME//\//-}
-          [[ "$GITHUB_REF" == refs/tags/* ]] || NAME=iDroid-$(git rev-parse --short HEAD)
+          NAME=Hydra18-${GITHUB_REF_NAME//\//-}
+          [[ "$GITHUB_REF" == refs/tags/* ]] || NAME=Hydra18-$(git rev-parse --short HEAD)
           mkdir -p out && cp build/apk/idroid.apk "out/$NAME.apk"
           (cd out && sha256sum "$NAME.apk" | tee "$NAME.apk.sha256")
           echo "NAME=$NAME" >> "$GITHUB_ENV"
@@ -417,7 +422,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: iDroid-*   # the APK's, not ios's parts
+          pattern: Hydra18-*   # the APK's, not ios's parts
           path: out
           merge-multiple: true
       # A release this job publishes raises no release event (GitHub starts no workflow for
@@ -432,7 +437,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" out/*.apk --clobber
           else
-            gh release create "$TAG" out/*.apk --title "iDroid ${TAG#v}" --latest --generate-notes \
+            gh release create "$TAG" out/*.apk --title "Hydra 18 ${TAG#v}" --latest --generate-notes \
               --verify-tag
             gh workflow run issues.yml --ref "${{ github.event.repository.default_branch }}" -f release_tag="$TAG" \
               || echo "::warning::could not start the Issues workflow for $TAG"
@@ -446,7 +451,8 @@ jobs:
   # as a release's (UpdateCheck.notes), list main's commits since the latest release.
   beta:
     if: >-
-      !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main'
+      !cancelled() && needs.build.result == 'success'
+      && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-mode')
       && needs.build.outputs.signed == 'true'
     needs: build
     runs-on: ubuntu-latest
@@ -455,7 +461,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: iDroid-*   # the APK's, not ios's parts
+          pattern: Hydra18-*   # the APK's, not ios's parts
           path: out
           merge-multiple: true
       - name: Beta
@@ -468,8 +474,8 @@ jobs:
           TAG=beta
           [ -n "$VERSION" ]
           mkdir beta
-          mv out/*.apk beta/iDroid-beta.apk
-          (cd beta && sha256sum iDroid-beta.apk | tee iDroid-beta.apk.sha256)
+          mv out/*.apk beta/Hydra18-beta.apk
+          (cd beta && sha256sum Hydra18-beta.apk | tee Hydra18-beta.apk.sha256)
           SHORT=${GITHUB_SHA:0:7}
           LATEST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
           LOG=""
@@ -503,9 +509,9 @@ jobs:
             gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" beta/iDroid-beta.apk beta/iDroid-beta.apk.sha256 --clobber
-            gh release edit "$TAG" --prerelease --latest=false --title "iDroid beta $VERSION" --notes-file notes.md
+            gh release upload "$TAG" beta/Hydra18-beta.apk beta/Hydra18-beta.apk.sha256 --clobber
+            gh release edit "$TAG" --prerelease --latest=false --title "Hydra 18 beta $VERSION" --notes-file notes.md
           else
-            gh release create "$TAG" beta/iDroid-beta.apk beta/iDroid-beta.apk.sha256 --verify-tag \
-              --prerelease --latest=false --title "iDroid beta $VERSION" --notes-file notes.md
+            gh release create "$TAG" beta/Hydra18-beta.apk beta/Hydra18-beta.apk.sha256 --verify-tag \
+              --prerelease --latest=false --title "Hydra 18 beta $VERSION" --notes-file notes.md
           fi

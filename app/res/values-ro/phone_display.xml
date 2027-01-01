@@ -20,5 +20,5 @@
     <string name="settings_dynamic_island_activities">Cu Activități live</string>
     <string name="settings_dynamic_island_always">Întotdeauna</string>
     <string name="settings_lock_screen">Ecran de blocare</string>
-    <string name="settings_lock_screen_detail">Blochează iOS când pleci din iDroid sau când ecranul Android se stinge. Nu există cod, deci aceasta nu este o protecție; blocarea Android este.</string>
+    <string name="settings_lock_screen_detail">Blochează iOS când pleci din Hydra 18 sau când ecranul Android se stinge. Nu există cod, deci aceasta nu este o protecție; blocarea Android este.</string>
 </resources>

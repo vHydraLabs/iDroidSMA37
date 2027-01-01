@@ -14,7 +14,7 @@
     <string name="back">Zpět</string>
     <string name="retry">Zkontrolovat znovu</string>
 
-    <string name="welcome_title">Vítejte v iDroidu</string>
+    <string name="welcome_title">Vítejte v Hydra 18u</string>
     <string name="welcome_note">Firmware se stáhne ze serverů Apple a jednou připraví; mezitím můžete aplikaci opustit. Jde o software společnosti Apple: jeho stažením souhlasíte s jeho používáním podle licence Apple.</string>
     <string name="welcome_start">Začít</string>
     <string name="welcome_choose">Vyberte, co chcete spustit. Ostatní systémy lze přidat později v Nastavení.</string>
@@ -81,13 +81,13 @@
     <string name="phantom_adb_xiaomi">Na telefonech Xiaomi, Redmi a POCO nejprve zapněte <b>Ladění USB (Nastavení zabezpečení)</b> v Možnostech pro vývojáře: bez toho bude poslední příkaz odmítnut.</string>
     <string name="phantom_adb_note">Aplikace nemůže přečíst limit nastavený přes ADB. Restart zařízení jej může vrátit; pokud se iOS po restartu zastaví, spusťte příkazy znovu.</string>
     <string name="battery_item">Optimalizace baterie</string>
-    <string name="battery_off">Vypnuto pro iDroid</string>
+    <string name="battery_off">Vypnuto pro Hydra 18</string>
     <string name="battery_on">Zapnuto: Android může zastavit stahování nebo iOS na pozadí</string>
     <string name="battery_allow">Povolit běh na pozadí</string>
-    <string name="vendor_hint">Na některých telefonech (Xiaomi, Huawei, OPPO, vivo…) povolte iDroidu v systémovém nastavení aplikací také automatické spouštění a běh na pozadí.</string>
+    <string name="vendor_hint">Na některých telefonech (Xiaomi, Huawei, OPPO, vivo…) povolte Hydra 18u v systémovém nastavení aplikací také automatické spouštění a běh na pozadí.</string>
 
     <string name="firmware_title">Firmware iOS</string>
-    <string name="firmware_body">%5$s %1$s (%2$s) pro %3$s, ze serverů Apple: %4$s ke stažení, pouze části, které iDroid používá.</string>
+    <string name="firmware_body">%5$s %1$s (%2$s) pro %3$s, ze serverů Apple: %4$s ke stažení, pouze části, které Hydra 18 používá.</string>
     <string name="firmware_metered">Toto je účtované připojení (mobilní data?). Stažení má velikost %1$s.</string>
     <string name="firmware_download">Stáhnout</string>
     <string name="firmware_pause">Pozastavit</string>
@@ -131,14 +131,14 @@
 
     <string name="first_boot_title">První spuštění</string>
     <string name="first_boot_body">První spuštění iOS sestaví registr aplikací a plochu. Trvá to <b>asi minutu</b>. Další spuštění jsou rychlejší.</string>
-    <string name="first_boot_keep_open">Nechte iDroid otevřený a obrazovku zapnutou. Neodstraňujte jej z nedávných aplikací: mohlo by to přerušit nastavení.</string>
+    <string name="first_boot_keep_open">Nechte Hydra 18 otevřený a obrazovku zapnutou. Neodstraňujte jej z nedávných aplikací: mohlo by to přerušit nastavení.</string>
     <string name="first_boot_power">Lepší na nabíječce: procesor je silně vytížen.</string>
     <string name="first_boot_back">Gesto zpět z levého okraje Androidu funguje jako zpět v iOS. Tlačítka hlasitosti fungují jako na iPhonu.</string>
     <string name="first_boot_body_mac">První spuštění macOS naběhne do LoginWindow a sestaví desktopovou relaci. Trvá to <b>asi minutu</b>. Další spuštění jsou rychlejší.</string>
     <string name="first_boot_mac_login">V LoginWindow se přihlaste účtem <b>darwin</b> a počátečním heslem <b>darwin</b>.</string>
     <string name="first_boot_mac_touch">Dotyk ve výchozím nastavení funguje přímo na obrazovce. Stažením (nebo klepnutím) malého výřezu uprostřed nahoře otevřete lištu Macu a můžete za chodu přepínat mezi nativním dotykem a režimem <b>Trackpad</b> (jedním prstem pohybujete ukazatelem, klepnutím kliknete, podržením půl sekundy a tažením táhnete, dvěma prsty kliknete pravým tlačítkem nebo posouváte).</string>
     <string name="first_boot_mac_keyboard">Klávesnici Androidu a modifikační klávesy Macu otevřete z horní lišty nebo plovoucího tlačítka <b>⌨</b> v pravém dolním rohu (lze skrýt v Nastavení).</string>
-    <string name="first_boot_mac_open">Nechte iDroid otevřený a obrazovku zapnutou. Lepší na nabíječce: procesor je silně vytížen.</string>
+    <string name="first_boot_mac_open">Nechte Hydra 18 otevřený a obrazovku zapnutou. Lepší na nabíječce: procesor je silně vytížen.</string>
     <string name="first_boot_start">Spustit iOS</string>
     <string name="first_boot_no_firmware">Firmware ještě není nainstalován.</string>
 
@@ -147,36 +147,36 @@
 
     <string name="notification_channel">Stahování firmwaru</string>
     <string name="notification_title">Stahování firmwaru iOS</string>
-    <!-- Installing an IPA file shared to iDroid or opened with it (InstallActivity, Installer). -->
+    <!-- Installing an IPA file shared to Hydra 18 or opened with it (InstallActivity, Installer). -->
     <string name="ipa_pick">Instalovat IPA</string>
-    <string name="share_install">iDroid Assistant</string>
+    <string name="share_install">Hydra 18 Assistant</string>
     <string name="folder_title">Sdílená složka Androidu</string>
-    <string name="folder_detail">Vyberte složku pro přístup jen pro čtení z aplikací iOS a poté se připojte v iDroid Assistant. Stažené kopie zůstanou v iOS.</string>
+    <string name="folder_detail">Vyberte složku pro přístup jen pro čtení z aplikací iOS a poté se připojte v Hydra 18 Assistant. Stažené kopie zůstanou v iOS.</string>
     <string name="folder_selected">Sdílí se %1$s. Po ukončení sdílení zůstanou stažené kopie v iOS.</string>
     <string name="folder_choose">Vybrat složku</string>
     <string name="folder_stop">Ukončit sdílení</string>
-    <string name="folder_ready">Složka schválena. Připojte se v iDroid Assistant v iOS.</string>
+    <string name="folder_ready">Složka schválena. Připojte se v Hydra 18 Assistant v iOS.</string>
     <string name="folder_failed">Nelze zachovat přístup ke čtení pro tuto složku</string>
     <string name="share_detail">Spravovat aplikaci iOS pro sdílené soubory IPA a TIPA a přenosy schránky</string>
     <string name="share_detail_pad">Spravovat aplikaci pro iPad k instalaci sdílených souborů IPA a TIPA</string>
-    <string name="helper_install_pad">Nainstalovat iDroid Assistant pro otevírání sdílených souborů IPA a TIPA na iPadu?</string>
-    <string name="helper_remove_pad">Odinstalovat iDroid Assistant a jeho rozšíření pro sdílení na iPadu?</string>
-    <string name="helper_unavailable">Toto sestavení neobsahuje iDroid Assistant.</string>
-    <string name="helper_install_confirm">Nainstalovat iDroid Assistant do iOS? Nahradí iDroid Clip.</string>
-    <string name="helper_remove_confirm">Odinstalovat iDroid Assistant? Tím odstraníte přenosy schránky a rozšíření sdílení v iOS.</string>
+    <string name="helper_install_pad">Nainstalovat Hydra 18 Assistant pro otevírání sdílených souborů IPA a TIPA na iPadu?</string>
+    <string name="helper_remove_pad">Odinstalovat Hydra 18 Assistant a jeho rozšíření pro sdílení na iPadu?</string>
+    <string name="helper_unavailable">Toto sestavení neobsahuje Hydra 18 Assistant.</string>
+    <string name="helper_install_confirm">Nainstalovat Hydra 18 Assistant do iOS? Nahradí Hydra 18 Clip.</string>
+    <string name="helper_remove_confirm">Odinstalovat Hydra 18 Assistant? Tím odstraníte přenosy schránky a rozšíření sdílení v iOS.</string>
     <string name="helper_install">Nainstalovat</string>
     <string name="helper_update">Aktualizovat asistenta</string>
     <string name="helper_remove">Odinstalovat</string>
     <string name="helper_offline">Před odinstalováním asistenta spusťte iOS</string>
-    <string name="share_pending">Instalace v iOS. Počkejte na ikonu iDroid.</string>
-    <string name="share_failed">Nelze načíst iDroid Assistant</string>
+    <string name="share_pending">Instalace v iOS. Počkejte na ikonu Hydra 18.</string>
+    <string name="share_failed">Nelze načíst Hydra 18 Assistant</string>
     <string name="ipa_no_picker">Není k dispozici žádný výběr souborů.</string>
     <string name="ipa_invalid_selection">Výběr nelze přečíst. Vyberte místní soubor IPA.</string>
-    <string name="ipa_target">Instalovat IPA přes iDroid</string>
+    <string name="ipa_target">Instalovat IPA přes Hydra 18</string>
     <string name="ipa_not_ipa">Vyberte soubor IPA nebo TIPA: %1$s</string>
     <string name="ipa_not_zip">%1$s není soubor IPA (není to archiv ZIP).</string>
     <string name="ipa_no_payload">%1$s neobsahuje žádnou aplikaci (chybí složka Payload).</string>
-    <string name="ipa_no_ios">Nejprve v iDroidu nastavte iOS.</string>
+    <string name="ipa_no_ios">Nejprve v Hydra 18u nastavte iOS.</string>
     <string name="ipa_storage_full">Při rozbalování IPA došlo úložiště. Uvolněte místo a zkuste to znovu.</string>
     <string name="ipa_no_space">Nedostatek úložiště: potřeba %1$s, volné %2$s.</string>
     <string name="ipa_phone_only">Aplikace se instalují na iPhone nebo iPad: nejprve na některý z nich přepněte v Nastavení.</string>
@@ -237,8 +237,8 @@
     <string name="settings_audio_effects">Systémové zvukové efekty</string>
     <string name="settings_camera">Fotoaparát iPhonu</string>
     <string name="settings_camera_detail">Vypněte pro snížení využití paměti a GPU, když fotoaparát nepotřebujete.</string>
-    <string name="bluetooth_permission_off">Chcete-li v iOS objevovat zařízení Bluetooth, povolte Zařízení v okolí v oprávněních aplikace Android pro iDroid a poté v iOS znovu zapněte Bluetooth.</string>
-    <string name="camera_permission_off">Povolte přístup k fotoaparátu v nastavení aplikací Androidu pro iDroid.</string>
+    <string name="bluetooth_permission_off">Chcete-li v iOS objevovat zařízení Bluetooth, povolte Zařízení v okolí v oprávněních aplikace Android pro Hydra 18 a poté v iOS znovu zapněte Bluetooth.</string>
+    <string name="camera_permission_off">Povolte přístup k fotoaparátu v nastavení aplikací Androidu pro Hydra 18.</string>
     <string name="camera_wide">Preferovat ultraširokoúhlý</string>
     <string name="settings_pip">Obraz v obraze</string>
     <string name="settings_pip_on">Zobrazit %1$s v malém okně při přechodu na plochu Androidu</string>
@@ -264,7 +264,7 @@
     <string name="settings_delete_system_installing">Aplikace se právě instaluje. Zkuste to znovu po dokončení.</string>
     <string name="settings_shutdown_all">Vypnout všechny instance</string>
     <string name="settings_shutdown_all_confirm">Vypnout všechny instance?</string>
-    <string name="settings_shutdown_all_confirm_detail">Všechny běžící systémy iDroid se zastaví a aplikace se zavře. Nainstalované aplikace a data zůstanou.</string>
+    <string name="settings_shutdown_all_confirm_detail">Všechny běžící systémy Hydra 18 se zastaví a aplikace se zavře. Nainstalované aplikace a data zůstanou.</string>
     <string name="settings_shutdown_all_action">Vypnout</string>
     <string name="settings_mac_touch">Dotykový vstup macOS</string>
     <string name="settings_mac_touchscreen">Nativní dotyková obrazovka</string>
@@ -307,9 +307,8 @@
     <string name="about_site">Webové stránky</string>
     <string name="about_source">Zdrojový kód</string>
     <string name="about_releases">Všechna vydání</string>
-    <string name="about_firmware">Firmware iOS je software společnosti Apple stažený ze serverů Apple a používaný pod licencí Apple; iDroid žádný neobsahuje. iDroid není spojen se společností Apple ani Google.</string>
-    <string name="about_trademark">Název iDroid a jeho obrázek patří projektu: licence kódu k nim neuděluje žádná práva (TRADEMARKS.md ve zdrojovém kódu).</string>
-    <string name="licenses_body">iDroid je svobodný software: můžete jej šířit a upravovat pod licencí GNU General Public License verze 3 nebo (podle vašeho uvážení) jakékoli novější verze. Poskytuje se bez jakékoli záruky.</string>
+    <string name="about_firmware">Firmware iOS je software společnosti Apple stažený ze serverů Apple a používaný pod licencí Apple; Hydra 18 žádný neobsahuje. Hydra 18 není spojen se společností Apple ani Google.</string>
+    <string name="licenses_body">Hydra 18 je svobodný software: můžete jej šířit a upravovat pod licencí GNU General Public License verze 3 nebo (podle vašeho uvážení) jakékoli novější verze. Poskytuje se bez jakékoli záruky.</string>
     <string name="licenses_gpl">GNU General Public License</string>
     <string name="licenses_notices">Upozornění k součástem</string>
     <string name="licenses_components">Součásti třetích stran</string>
@@ -317,7 +316,7 @@
     <string name="licenses_missing">Toto sestavení neobsahuje %1$s.</string>
 
     <!-- New versions (UpdateCheck). -->
-    <string name="update_title">Je k dispozici iDroid %1$s (nyní máte %2$s)</string>
+    <string name="update_title">Je k dispozici Hydra 18 %1$s (nyní máte %2$s)</string>
     <string name="update_title_beta">Je k dispozici betaverze %1$s (nyní máte %2$s)</string>
     <string name="update_no_notes">Toto vydání nemá žádné poznámky.</string>
     <string name="update_download">Stáhnout</string>
@@ -367,7 +366,7 @@
     <string name="settings_tweaks_detail">Načítá nainstalované tweaky do SpringBoardu, aplikací hosta a systémových démonů, které uvádějí.</string>
     <string name="settings_tweaks_confirm">Povolit vkládání tweaků?</string>
     <string name="settings_tweaks_enable">Povolit vkládání</string>
-    <string name="settings_tweaks_warning">Ve výchozím nastavení vypnuto. Toto nastavení se projeví při příštím spuštění a načte tweaky pouze tehdy, jsou-li nainstalovány kompatibilní injektor a tweaky. Tweaky běží uvnitř SpringBoardu, aplikací hosta a systémových démonů, které uvádějí. Mohou číst nebo měnit data hosta, způsobovat pády nebo bránit spuštění systému hosta. Instalujte pouze tweaky, kterým důvěřujete a které podporují tuto verzi iOS.\n\nPo opakovaných pádech SpringBoardu se jej iDroid pokusí spustit bez tweaků a zobrazí upozornění na nouzový režim; to však nemusí opravit každé selhání. Pro obnovení tento přepínač vypněte a restartujte systém hosta, poté problematický tweak odeberte v Sileu. Vypnutí přepínače neodinstaluje balíčky ani nevrátí jejich změny.</string>
+    <string name="settings_tweaks_warning">Ve výchozím nastavení vypnuto. Toto nastavení se projeví při příštím spuštění a načte tweaky pouze tehdy, jsou-li nainstalovány kompatibilní injektor a tweaky. Tweaky běží uvnitř SpringBoardu, aplikací hosta a systémových démonů, které uvádějí. Mohou číst nebo měnit data hosta, způsobovat pády nebo bránit spuštění systému hosta. Instalujte pouze tweaky, kterým důvěřujete a které podporují tuto verzi iOS.\n\nPo opakovaných pádech SpringBoardu se jej Hydra 18 pokusí spustit bez tweaků a zobrazí upozornění na nouzový režim; to však nemusí opravit každé selhání. Pro obnovení tento přepínač vypněte a restartujte systém hosta, poté problematický tweak odeberte v Sileu. Vypnutí přepínače neodinstaluje balíčky ani nevrátí jejich změny.</string>
     <string name="safemode_channel">Upozornění nouzového režimu</string>
     <string name="safemode_title">Spuštěno v nouzovém režimu</string>
     <string name="safemode_body_culprit">SpringBoard opakovaně spadl se zapnutými tweaky, takže byly tweaky dočasně zakázány.\n\nPodezřelý tweak: %1$s\n\nOtevřete Irisin a tento tweak odeberte.</string>
@@ -386,17 +385,17 @@
     <string name="media_play">Přehrát</string>
     <string name="media_previous">Předchozí</string>
     <string name="settings_background_audio">Přehrávat na pozadí</string>
-    <string name="settings_background_audio_detail">iOS pokračuje v přehrávání po opuštění iDroidu nebo zamčení obrazovky s ovládáním v oznámení a na sluchátkách.</string>
+    <string name="settings_background_audio_detail">iOS pokračuje v přehrávání po opuštění Hydra 18u nebo zamčení obrazovky s ovládáním v oznámení a na sluchátkách.</string>
     <string name="welcome_more">Další systémy</string>
     <string name="device_memory_bad">%1$s: je potřeba alespoň 6 GB. iOS s menším množstvím neběží.</string>
     <string name="device_supported_list">Zobrazit podporovaná zařízení</string>
     <string name="battery_warn_title">Optimalizace baterie může způsobit zadrhávání</string>
-    <string name="battery_warn_body">Optimalizace baterie je pro iDroid stále zapnutá. Android může omezit výkon, způsobit silné zadrhávání při návratu, zmrazit nebo restartovat iOS (přijdete o otevřené aplikace) nebo přerušit stahování firmwaru.</string>
+    <string name="battery_warn_body">Optimalizace baterie je pro Hydra 18 stále zapnutá. Android může omezit výkon, způsobit silné zadrhávání při návratu, zmrazit nebo restartovat iOS (přijdete o otevřené aplikace) nebo přerušit stahování firmwaru.</string>
     <string name="battery_skip_confirm">Přesto pokračovat</string>
     <string name="battery_dont_ask">Nepřipomínat</string>
     <string name="battery_settings_banner_detail">Klepnutím vypnete optimalizaci baterie a předejdete zadrhávání, pomalému obnovení nebo nečekaným restartům iOS.</string>
     <string name="settings_mac_capture_keys">Posílat všechny klávesy do macOS</string>
-    <string name="settings_mac_capture_keys_on">Dokud je iDroid vpředu, patří fyzická klávesnice jen macOS: Win/Command, Ctrl, Alt a jejich zkratky (Command-Tab, Control-Space…) jdou do Macu místo do Androidu.</string>
+    <string name="settings_mac_capture_keys_on">Dokud je Hydra 18 vpředu, patří fyzická klávesnice jen macOS: Win/Command, Ctrl, Alt a jejich zkratky (Command-Tab, Control-Space…) jdou do Macu místo do Androidu.</string>
     <string name="settings_mac_capture_keys_needs_bridge">Vyžaduje privilegovaný most (Shizuku nebo Root) níže. Do té doby si Android nechává Win/Command, Alt-Tab, Ctrl-Space a další systémové zkratky pro sebe.</string>
     <string name="settings_mac_orientation">Orientace obrazovky</string>
     <string name="settings_mac_orientation_landscape">Na šířku</string>
@@ -443,7 +442,7 @@
     <string name="settings_bootstrap_uninstalled">Bootstrap odstraněn. Host nebyl restartován.</string>
     <string name="settings_bootstrap_uninstall_failed">Bootstrap se nepodařilo odstranit.\n\n%1$s</string>
     <string name="settings_bootstrap_legacy_title">Odstranit staré prostředí /var/jb</string>
-    <string name="settings_bootstrap_legacy_detail">V /var/jb byl nalezen starší bootstrap iDroid. Před instalací nového bootstrapu jej smažte.</string>
+    <string name="settings_bootstrap_legacy_detail">V /var/jb byl nalezen starší bootstrap Hydra 18. Před instalací nového bootstrapu jej smažte.</string>
     <string name="settings_bootstrap_legacy_confirm">Trvale smazat starý bootstrap v /var/jb a všechny v něm nainstalované balíčky?</string>
     <string name="settings_bootstrap_legacy_delete">Smazat</string>
     <string name="settings_bootstrap_legacy_deleting">Mazání starého prostředí /var/jb…</string>

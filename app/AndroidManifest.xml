@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- The package's name, its versions and the SDK levels are in app/build.gradle.kts. -->
 
+    <!-- To offer the project's iDroid's uninstall once its iOS is copied (ImportActivity). -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -48,13 +50,15 @@
 
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- The project's iDroid, whose iOS the setup guide offers to copy (ImportOfficial). -->
+        <package android:name="dev.idroid.panel" />
     </queries>
 
     <!-- Debuggable in every build, so that run-as reaches the app's data directory. -->
     <application
         android:name=".IdroidApp"
         android:debuggable="true"
-        android:label="iDroid"
+        android:label="Hydra 18"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
@@ -116,6 +120,12 @@
             android:label="@string/app_mode_list_title"
             android:theme="@style/Theme.Idroid"
             android:taskAffinity="dev.idroid.panel.apps" />
+        <!-- Copying the iOS of the project's iDroid (ImportOfficial), from the setup guide. -->
+        <activity
+            android:name=".ImportActivity"
+            android:exported="false"
+            android:label="@string/import_title"
+            android:theme="@style/Theme.Idroid" />
         <activity
             android:name=".SetupActivity"
             android:exported="false"
@@ -123,23 +133,23 @@
             android:screenOrientation="portrait" />
         <provider
             android:name=".WatchSettings"
-            android:authorities="dev.idroid.panel.watchsettings"
+            android:authorities="${applicationId}.watchsettings"
             android:exported="false" />
         <!-- The logs' archives, to the app they are shared with (LogShare). -->
         <provider
             android:name=".LogProvider"
-            android:authorities="dev.idroid.panel.logs"
+            android:authorities="${applicationId}.logs"
             android:exported="false"
             android:grantUriPermissions="true" />
         <!-- What iOS's AirDrop shares, to Quick Share (GuestAirDrop). -->
         <provider
             android:name=".AirDropProvider"
-            android:authorities="dev.idroid.panel.airdrop"
+            android:authorities="${applicationId}.airdrop"
             android:exported="false"
             android:grantUriPermissions="true" />
         <provider
             android:name=".PrivilegeBinderProvider"
-            android:authorities="dev.idroid.panel.privilege"
+            android:authorities="${applicationId}.privilege"
             android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
@@ -230,7 +240,7 @@
         <!-- iOS's files in Android's Files app and file pickers (IosFiles). -->
         <provider
             android:name=".IosFiles"
-            android:authorities="dev.idroid.panel.files"
+            android:authorities="${applicationId}.files"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">

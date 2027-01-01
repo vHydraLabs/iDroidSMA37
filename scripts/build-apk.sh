@@ -39,6 +39,9 @@ STRIP="$(dirname "$CC")/llvm-strip"
 "$CC" -O2 -Wall -Wextra -fPIE -pie -o "$O/lib/arm64-v8a/libidroidrelay.so" tools/display-relay.c
 # The keyboard's taker (app/jni/keygrab.c), run as the shell user or root (KeyboardCapture.java).
 "$CC" -O2 -Wall -Wextra -fPIE -pie -o "$O/lib/arm64-v8a/libidroidkeygrab.so" app/jni/keygrab.c
+# The copier of an iOS from the project's iDroid (tools/ios-copy.c), run as that app through
+# run-as and Shizuku, or su, and as this one (ImportOfficial.java).
+"$CC" -O2 -Wall -Wextra -fPIE -pie -o "$O/lib/arm64-v8a/libhydraioscopy.so" tools/ios-copy.c
 # Hardware rendering, where it is built (scripts/build-gpu.sh; gpu/README.md): the GPU's
 # host, its library and the library's compile helper, programs named as libraries like
 # ikernel, without their debug information; and iOS's side, the Metal bundle, as assets

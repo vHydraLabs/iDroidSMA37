@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="mic_input">Micrô</string>
-    <string name="mic_denied">Hãy cấp quyền micrô cho iDroid trong cài đặt Android, rồi quay lại đây và bật micrô.</string>
+    <string name="mic_denied">Hãy cấp quyền micrô cho Hydra 18 trong cài đặt Android, rồi quay lại đây và bật micrô.</string>
 </resources>

@@ -20,5 +20,5 @@
     <string name="phone_immersive">เต็มหน้าจอ</string>
     <string name="phone_immersive_detail">เพิ่มพื้นที่แนวตั้งให้เลย์เอาต์ iPhone บนโทรศัพท์ที่ยาวกว่า 21:9 สูงสุด 22.5:9 เพื่อให้ภาพคงสัดส่วนและเต็มหน้าจอโดยไม่มีขอบดำ</string>
     <string name="settings_lock_screen">หน้าจอล็อก</string>
-    <string name="settings_lock_screen_detail">ล็อก iOS เมื่อคุณออกจาก iDroid หรือหน้าจอ Android ดับ และปลุกไปยังหน้าจอล็อกของ iOS เมื่อกลับมา ไม่มีรหัสผ่านในระบบเกสต์จึงไม่ใช่ระบบป้องกัน ความปลอดภัยอยู่ที่การล็อกของ Android</string>
+    <string name="settings_lock_screen_detail">ล็อก iOS เมื่อคุณออกจาก Hydra 18 หรือหน้าจอ Android ดับ และปลุกไปยังหน้าจอล็อกของ iOS เมื่อกลับมา ไม่มีรหัสผ่านในระบบเกสต์จึงไม่ใช่ระบบป้องกัน ความปลอดภัยอยู่ที่การล็อกของ Android</string>
 </resources>

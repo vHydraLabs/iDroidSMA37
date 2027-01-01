@@ -20,5 +20,5 @@
     <string name="phone_immersive">Meeslepend</string>
     <string name="phone_immersive_detail">Geeft de iPhone-indeling meer verticale ruimte op telefoons langer dan 21:9, tot 22.5:9, zodat het beeld zijn verhouding behoudt en het scherm vult zonder zwarte balken.</string>
     <string name="settings_lock_screen">Toegangsscherm</string>
-    <string name="settings_lock_screen_detail">Vergrendelt iOS wanneer je iDroid verlaat of het Android-scherm uitgaat, en opent bij terugkeer het eigen toegangsscherm van iOS. Er is geen toegangscode in de gast, dus dit is geen beveiliging; de Android-vergrendeling wel.</string>
+    <string name="settings_lock_screen_detail">Vergrendelt iOS wanneer je Hydra 18 verlaat of het Android-scherm uitgaat, en opent bij terugkeer het eigen toegangsscherm van iOS. Er is geen toegangscode in de gast, dus dit is geen beveiliging; de Android-vergrendeling wel.</string>
 </resources>

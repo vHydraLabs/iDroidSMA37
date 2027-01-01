@@ -17,7 +17,7 @@
     <string name="phone_points_auto_fallback">自動 · %1$d 點（%3$d× 下 %2$s）</string>
     <string name="phone_points_auto_cpu">自動 · %1$d 點（CPU 2× 下 %2$s）</string>
     <string name="settings_lock_screen">鎖定畫面</string>
-    <string name="settings_lock_screen_detail">離開 iDroid 或安卓螢幕熄滅時鎖定 iOS，返回時喚醒到 iOS 自己的鎖定畫面。訪客沒有密碼，這不提供保護；請依靠安卓的鎖定畫面。</string>
+    <string name="settings_lock_screen_detail">離開 Hydra 18 或安卓螢幕熄滅時鎖定 iOS，返回時喚醒到 iOS 自己的鎖定畫面。訪客沒有密碼，這不提供保護；請依靠安卓的鎖定畫面。</string>
     <string name="phone_points_iphone14">iPhone 14 · 390 × 844 pt（適用於鍵盤遮擋的 App）</string>
     <string name="phone_immersive">沉浸模式</string>
     <string name="phone_immersive_detail">在比 21:9 更修長（最高 22.5:9）的手機上為 iPhone 版面提供更多垂直空間，使畫面保持比例並填滿螢幕，避免黑邊。</string>

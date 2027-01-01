@@ -4,6 +4,10 @@ Developer and technical documentation for iDroid.
 
 ## Documents
 
+- [Hydra 18](hydra18.md) — this fork as its own app: its package, copying the iOS installed in
+  iDroid, and building it on GitHub with the GPU.
+- [Apps only](app-mode.md) — iOS in the background, each of its apps an entry of Android's
+  launcher, with no Home Screen.
 - [Architecture & layout](architecture.md) — how `ikernel`, the Android app, firmware
   preparation (`fwprep`), and the panel/audio links work, plus the full repository layout.
 - [Layered architecture](layers.md) — the layers that let iDroid run on hosts other than

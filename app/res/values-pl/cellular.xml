@@ -3,5 +3,5 @@
 <resources>
     <string name="cellular_status">Sygnał komórkowy</string>
     <string name="cellular_status_detail">Pokazuje zasięg, operatora i typ sieci tego telefonu na pasku stanu iOS. Tylko do wyświetlania.</string>
-    <string name="cellular_status_denied">Przyznaj iDroidowi uprawnienie Telefon w ustawieniach Androida, następnie wróć tutaj i włącz Sygnał komórkowy.</string>
+    <string name="cellular_status_denied">Przyznaj Hydra 18owi uprawnienie Telefon w ustawieniach Androida, następnie wróć tutaj i włącz Sygnał komórkowy.</string>
 </resources>

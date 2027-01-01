@@ -3,5 +3,5 @@
 <resources>
     <string name="cellular_status">모바일 신호</string>
     <string name="cellular_status_detail">iOS 상태 막대에 이 휴대전화의 신호, 통신사 및 네트워크 유형을 표시합니다. 표시 전용입니다.</string>
-    <string name="cellular_status_denied">Android 설정에서 iDroid에 전화 권한을 허용한 다음 여기로 돌아와 모바일 신호를 켜세요.</string>
+    <string name="cellular_status_denied">Android 설정에서 Hydra 18에 전화 권한을 허용한 다음 여기로 돌아와 모바일 신호를 켜세요.</string>
 </resources>

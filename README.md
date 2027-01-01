@@ -1,8 +1,14 @@
 <p align="center">
-  <img src="assets/idroid-logo.svg" alt="iDroid" width="96" height="96">
+  <img src="assets/hydra18-logo.svg" alt="Hydra 18" width="96" height="96">
 </p>
 
-<h1 align="center">iDroid</h1>
+<h1 align="center">Hydra 18</h1>
+
+> **Hydra 18 is a fork of [iDroid](https://github.com/tiann/iDroid)**, not made or endorsed by
+> that project (TRADEMARKS.md). It is its own app (`io.github.vhydralabs.hydra18`), installed
+> beside iDroid, whose iOS it can copy ([docs/hydra18.md](docs/hydra18.md)), and it can show iOS's
+> apps alone, without its Home Screen ([docs/app-mode.md](docs/app-mode.md)). What follows is
+> iDroid's own description.
 
 <p align="center">
   Run unmodified iOS natively on Android, inside an ordinary app.<br>

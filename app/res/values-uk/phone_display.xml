@@ -20,5 +20,5 @@
     <string name="phone_immersive">Повноекранний</string>
     <string name="phone_immersive_detail">Надає макету iPhone більше вертикального простору на телефонах, довших за 21:9 (до 22.5:9), щоб зображення зберігало пропорції та заповнювало екран без чорних смуг.</string>
     <string name="settings_lock_screen">Екран блокування</string>
-    <string name="settings_lock_screen_detail">Блокує iOS під час виходу з iDroid або вимкнення екрана Android і відкриває власний екран блокування iOS після повернення. Гостьового код-пароля немає, тому це не захист; захищає блокування Android.</string>
+    <string name="settings_lock_screen_detail">Блокує iOS під час виходу з Hydra 18 або вимкнення екрана Android і відкриває власний екран блокування iOS після повернення. Гостьового код-пароля немає, тому це не захист; захищає блокування Android.</string>
 </resources>

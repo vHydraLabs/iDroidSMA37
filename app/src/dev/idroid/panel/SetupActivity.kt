@@ -897,6 +897,11 @@ class SetupActivity : ScreenActivity() {
                     listOfNotNull(
                         storage(false),
                         RowItem(
+                            getString(R.string.import_row), getString(R.string.import_row_detail),
+                            icon = Tile(Signs.Copy, Hue.Green), mark = Mark.NEXT,
+                        ) { startActivity(Intent(this, ImportActivity::class.java)) }
+                            .takeIf { s.have == 0L && ImportOfficial.offered(this) },
+                        RowItem(
                             words(R.string.local_open).toString(), words(R.string.local_hint),
                             icon = Tile(Signs.File, Hue.Purple), mark = Mark.NEXT,
                         ) { pickLocal() }.takeIf { s.have == 0L && s.roomLocal },

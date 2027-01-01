@@ -22,5 +22,5 @@
     <string name="settings_dynamic_island_activities">С Live Activities</string>
     <string name="settings_dynamic_island_always">Всегда</string>
     <string name="settings_lock_screen">Экран блокировки</string>
-    <string name="settings_lock_screen_detail">Блокирует iOS, когда вы выходите из iDroid или гаснет экран Android. Код-пароля нет, поэтому это не защита; защищает блокировка Android.</string>
+    <string name="settings_lock_screen_detail">Блокирует iOS, когда вы выходите из Hydra 18 или гаснет экран Android. Код-пароля нет, поэтому это не защита; защищает блокировка Android.</string>
 </resources>

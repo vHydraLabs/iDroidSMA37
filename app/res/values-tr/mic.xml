@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="mic_input">Mikrofon</string>
-    <string name="mic_denied">Android ayarlarında iDroid için mikrofon erişimine izin verin, sonra buraya dönüp mikrofonu açın.</string>
+    <string name="mic_denied">Android ayarlarında Hydra 18 için mikrofon erişimine izin verin, sonra buraya dönüp mikrofonu açın.</string>
 </resources>

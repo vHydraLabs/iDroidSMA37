@@ -20,5 +20,5 @@
     <string name="settings_dynamic_island_activities">Dengan Aktivitas Langsung</string>
     <string name="settings_dynamic_island_always">Selalu</string>
     <string name="settings_lock_screen">Layar Terkunci</string>
-    <string name="settings_lock_screen_detail">Mengunci iOS saat Anda keluar dari iDroid atau layar Android mati. Tidak ada kode sandi, jadi fitur ini bukan pengaman; perlindungan tetap bergantung pada kunci layar Android.</string>
+    <string name="settings_lock_screen_detail">Mengunci iOS saat Anda keluar dari Hydra 18 atau layar Android mati. Tidak ada kode sandi, jadi fitur ini bukan pengaman; perlindungan tetap bergantung pada kunci layar Android.</string>
 </resources>

@@ -28,7 +28,7 @@
     <string name="companion_switch">切換系統將關閉 iPhone 和 Apple Watch。請先儲存兩部裝置上的工作。尚未安裝的系統將先下載韌體。</string>
     <string name="companion_restart">重新啟動 iPhone 並關閉 Apple Watch？請先儲存兩部裝置上的工作。</string>
     <string name="companion_pip">小窗</string>
-    <string name="companion_pip_failed">無法使用子母畫面，請檢查 Android 的 iDroid 子母畫面權限。</string>
+    <string name="companion_pip_failed">無法使用子母畫面，請檢查 Android 的 Hydra 18 子母畫面權限。</string>
     <string name="companion_alarms">同步 Apple Watch 新鬧鐘</string>
     <string name="companion_alarms_detail">連線期間，兩邊新增的單次鬧鐘保持一致。重新啟動後，請先分別開啟兩邊的鬧鐘列表。響鈴後一分鐘內停止一邊，另一邊也可能停止。</string>
     <string name="nav_pin">釘選畫面</string>

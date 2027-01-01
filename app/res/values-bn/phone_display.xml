@@ -20,5 +20,5 @@
     <string name="phone_immersive">ইমার্সিভ</string>
     <string name="phone_immersive_detail">21:9-এর চেয়ে লম্বা (22.5:9 পর্যন্ত) ফোনে iPhone লেআউটের জন্য বেশি উল্লম্ব জায়গা দেয়, যাতে কালো বর্ডার ছাড়াই ছবি সঠিক অনুপাতে স্ক্রিন জুড়ে থাকে।</string>
     <string name="settings_lock_screen">লক স্ক্রিন</string>
-    <string name="settings_lock_screen_detail">আপনি iDroid ছেড়ে গেলে বা Android স্ক্রিন বন্ধ হলে iOS লক হয়, এবং ফিরে এলে নিজস্ব লক স্ক্রিন দেখায়। গেস্ট পাসকোড নেই, তাই এটি নিরাপত্তা নয়; Android-এর লকই আসল সুরক্ষা।</string>
+    <string name="settings_lock_screen_detail">আপনি Hydra 18 ছেড়ে গেলে বা Android স্ক্রিন বন্ধ হলে iOS লক হয়, এবং ফিরে এলে নিজস্ব লক স্ক্রিন দেখায়। গেস্ট পাসকোড নেই, তাই এটি নিরাপত্তা নয়; Android-এর লকই আসল সুরক্ষা।</string>
 </resources>

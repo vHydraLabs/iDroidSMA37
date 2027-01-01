@@ -6,11 +6,11 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
 
 ## What the person sees
 
-- iDroid's icon opens **iOS apps** (`IosAppsActivity`): the installed apps, **Install IPA**,
+- Hydra 18's icon opens **iOS apps** (`IosAppsActivity`): the installed apps, **Install IPA**,
   **Start iOS** and the settings. A tap opens an app; a long press adds it to Android's home
   screen or uninstalls it. An app installed since the list was first read is offered for the
   home screen once (Android lets only an app in the foreground ask the launcher).
-- Every app is also a dynamic shortcut (the menu of iDroid's icon and the launcher's search), as
+- Every app is also a dynamic shortcut (the menu of Hydra 18's icon and the launcher's search), as
   many as the launcher allows. A pinned app that is uninstalled in iOS is disabled, not left
   to open nothing.
 - Opening an app covers the window with its icon and name (`AppCover`) until iOS has it in front;
@@ -42,5 +42,5 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
   not only the Home Screen: nothing is on the screen without it. It runs, unseen.
 - iOS has to be running for an app to open, so the first app after a boot waits for the boot.
 - A swipe up from the bottom edge still reaches iOS first: its Home Screen can show for a moment
-  (up to one poll) before the cover. Launcher entries are shortcuts of iDroid, not apps of their
+  (up to one poll) before the cover. Launcher entries are shortcuts of Hydra 18, not apps of their
   own in the app drawer.

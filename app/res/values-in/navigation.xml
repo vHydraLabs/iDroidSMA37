@@ -28,10 +28,10 @@
     <string name="companion_on">Layar menyala</string>
     <string name="companion_off">Layar mati</string>
     <string name="companion_unavailable">Tidak terhubung. Buka kedua sistem terlebih dahulu.</string>
-    <string name="companion_switch">Beralih sistem akan mematikan iPhone dan Apple Watch. Simpan pekerjaan Anda di kedua perangkat dulu. Jika firmware sistem belum ada, iDroid akan mengunduhnya.</string>
+    <string name="companion_switch">Beralih sistem akan mematikan iPhone dan Apple Watch. Simpan pekerjaan Anda di kedua perangkat dulu. Jika firmware sistem belum ada, Hydra 18 akan mengunduhnya.</string>
     <string name="companion_restart">Mulai ulang iPhone dan matikan Apple Watch? Simpan pekerjaan Anda di kedua perangkat dulu.</string>
     <string name="companion_pip">Mengambang</string>
-    <string name="companion_pip_failed">Picture-in-picture tidak tersedia. Periksa izin Android untuk iDroid.</string>
+    <string name="companion_pip_failed">Picture-in-picture tidak tersedia. Periksa izin Android untuk Hydra 18.</string>
     <string name="companion_alarms">Sinkronkan alarm Apple Watch baru</string>
     <string name="companion_alarms_detail">Alarm satu kali yang baru tetap sinkron saat keduanya terhubung. Setelah memulai ulang, buka dulu daftar alarm di masing-masing perangkat. Menghentikan satu alarm pada menit pertama bisa ikut menghentikan alarm lainnya.</string>
     <string name="nav_home_cores">Peningkatan sentuhan Layar Utama (eksperimental)</string>

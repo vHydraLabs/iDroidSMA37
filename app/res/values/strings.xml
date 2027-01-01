@@ -13,7 +13,7 @@
     <string name="back">Back</string>
     <string name="retry">Check again</string>
 
-    <string name="welcome_title">Welcome to iDroid</string>
+    <string name="welcome_title">Welcome to Hydra 18</string>
     <string name="welcome_note">The firmware comes from Apple\'s servers and is downloaded once. It is Apple\'s software: by downloading it you agree to Apple\'s license.</string>
     <string name="welcome_start">Start</string>
     <string name="welcome_choose">Choose the system to run. The others can be added later.</string>
@@ -83,18 +83,18 @@
     <string name="phantom_adb_xiaomi">On Xiaomi, Redmi and POCO phones first turn on <b>USB debugging (Security settings)</b> in Developer options: without it the last command is refused.</string>
     <string name="phantom_adb_note">The app cannot read the limit ADB sets. A device restart may undo it; if iOS stops after a restart, run the commands again.</string>
     <string name="battery_item">Battery optimization</string>
-    <string name="battery_off">Off for iDroid</string>
+    <string name="battery_off">Off for Hydra 18</string>
     <string name="battery_on">Still on: iOS may stutter, or restart in the background</string>
     <string name="battery_allow">Allow running in the background</string>
     <string name="battery_warn_title">Battery optimization may cause lag</string>
-    <string name="battery_warn_body">Battery optimization is still on for iDroid. Android may throttle performance, cause severe stuttering when you switch back, freeze or restart iOS (losing open apps), or interrupt firmware downloads.</string>
+    <string name="battery_warn_body">Battery optimization is still on for Hydra 18. Android may throttle performance, cause severe stuttering when you switch back, freeze or restart iOS (losing open apps), or interrupt firmware downloads.</string>
     <string name="battery_skip_confirm">Continue anyway</string>
     <string name="battery_dont_ask">Don\'t remind me</string>
     <string name="battery_settings_banner_detail">Tap to turn off battery optimization to avoid stuttering, slow resumes, or unexpected iOS restarts.</string>
-    <string name="vendor_hint">On some phones (Xiaomi, Huawei, OPPO, vivo…) also allow iDroid to auto-start and to run in the background in the system\'s app settings.</string>
+    <string name="vendor_hint">On some phones (Xiaomi, Huawei, OPPO, vivo…) also allow Hydra 18 to auto-start and to run in the background in the system\'s app settings.</string>
 
     <string name="firmware_title">iOS firmware</string>
-    <string name="firmware_body">%5$s %1$s (%2$s) for %3$s, from Apple\'s servers: %4$s to download, only the parts iDroid uses.</string>
+    <string name="firmware_body">%5$s %1$s (%2$s) for %3$s, from Apple\'s servers: %4$s to download, only the parts Hydra 18 uses.</string>
     <string name="firmware_metered">This is a metered connection (mobile data?). The download is %1$s.</string>
     <string name="firmware_download">Download</string>
     <string name="firmware_pause">Pause</string>
@@ -138,14 +138,14 @@
 
     <string name="first_boot_title">The first start</string>
     <string name="first_boot_body">It takes <b>about a minute</b>. Later starts are faster.</string>
-    <string name="first_boot_keep_open">Keep iDroid open. Do not swipe it away from the recent apps.</string>
+    <string name="first_boot_keep_open">Keep Hydra 18 open. Do not swipe it away from the recent apps.</string>
     <string name="first_boot_power">Better plugged in: the processor works hard.</string>
     <string name="first_boot_back">A swipe from the left edge is iOS\'s back. The volume keys are the iPhone\'s.</string>
     <string name="first_boot_body_mac">It takes <b>about a minute</b>. Later starts are faster.</string>
     <string name="first_boot_mac_login">Sign in as <b>darwin</b> with the password <b>darwin</b>.</string>
     <string name="first_boot_mac_touch">Touch works on the screen directly. Pull down the small tab at the top for the Mac bar, where you can change to <b>Trackpad</b> mode.</string>
     <string name="first_boot_mac_keyboard">The Mac bar and the <b>⌨</b> button at the bottom right open the keyboard.</string>
-    <string name="first_boot_mac_open">Keep iDroid open, better plugged in.</string>
+    <string name="first_boot_mac_open">Keep Hydra 18 open, better plugged in.</string>
     <string name="first_boot_start">Start iOS</string>
     <string name="first_boot_no_firmware">The firmware is not installed yet.</string>
 
@@ -154,36 +154,36 @@
 
     <string name="notification_channel">Firmware download</string>
     <string name="notification_title">Downloading the iOS firmware</string>
-    <!-- Installing an IPA file shared to iDroid or opened with it (InstallActivity, Installer). -->
+    <!-- Installing an IPA file shared to Hydra 18 or opened with it (InstallActivity, Installer). -->
     <string name="ipa_pick">Install IPA</string>
-    <string name="share_install">iDroid Assistant</string>
+    <string name="share_install">Hydra 18 Assistant</string>
     <string name="folder_title">Shared Android folder</string>
-    <string name="folder_detail">Choose a folder for read-only access by iOS apps, then connect in iDroid Assistant. Downloaded copies stay in iOS.</string>
+    <string name="folder_detail">Choose a folder for read-only access by iOS apps, then connect in Hydra 18 Assistant. Downloaded copies stay in iOS.</string>
     <string name="folder_selected">Sharing %1$s. Downloaded copies stay in iOS when sharing stops.</string>
     <string name="folder_choose">Choose folder</string>
     <string name="folder_stop">Stop sharing</string>
-    <string name="folder_ready">Folder approved. Connect in iDroid Assistant in iOS.</string>
+    <string name="folder_ready">Folder approved. Connect in Hydra 18 Assistant in iOS.</string>
     <string name="folder_failed">Cannot retain read access to this folder</string>
     <string name="share_detail">Manage the iOS app for shared IPA and TIPA files and clipboard transfers</string>
     <string name="share_detail_pad">Manage the iPad app for installing shared IPA and TIPA files</string>
-    <string name="helper_install_pad">Install iDroid Assistant to open shared IPA and TIPA files on iPad?</string>
-    <string name="helper_remove_pad">Uninstall iDroid Assistant and its iPad share extension?</string>
-    <string name="helper_unavailable">This build does not include iDroid Assistant.</string>
-    <string name="helper_install_confirm">Install iDroid Assistant in iOS? It replaces iDroid Clip.</string>
-    <string name="helper_remove_confirm">Uninstall iDroid Assistant? This removes clipboard transfers and the iOS share extension.</string>
+    <string name="helper_install_pad">Install Hydra 18 Assistant to open shared IPA and TIPA files on iPad?</string>
+    <string name="helper_remove_pad">Uninstall Hydra 18 Assistant and its iPad share extension?</string>
+    <string name="helper_unavailable">This build does not include Hydra 18 Assistant.</string>
+    <string name="helper_install_confirm">Install Hydra 18 Assistant in iOS? It replaces Hydra 18 Clip.</string>
+    <string name="helper_remove_confirm">Uninstall Hydra 18 Assistant? This removes clipboard transfers and the iOS share extension.</string>
     <string name="helper_install">Install</string>
     <string name="helper_update">Update assistant</string>
     <string name="helper_remove">Uninstall</string>
     <string name="helper_offline">Start iOS before uninstalling the assistant</string>
-    <string name="share_pending">Installing in iOS. Wait for the iDroid icon.</string>
-    <string name="share_failed">Cannot load iDroid Assistant</string>
+    <string name="share_pending">Installing in iOS. Wait for the Hydra 18 icon.</string>
+    <string name="share_failed">Cannot load Hydra 18 Assistant</string>
     <string name="ipa_no_picker">No file picker available.</string>
     <string name="ipa_invalid_selection">Cannot read the selection. Choose a local IPA file.</string>
-    <string name="ipa_target">Install IPA with iDroid</string>
+    <string name="ipa_target">Install IPA with Hydra 18</string>
     <string name="ipa_not_ipa">Select an IPA or TIPA file: %1$s</string>
     <string name="ipa_not_zip">%1$s is not an IPA file (not a ZIP archive).</string>
     <string name="ipa_no_payload">%1$s has no app in it (no Payload folder).</string>
-    <string name="ipa_no_ios">Set up iOS in iDroid first.</string>
+    <string name="ipa_no_ios">Set up iOS in Hydra 18 first.</string>
     <string name="ipa_storage_full">Storage filled up while unpacking the IPA. Free space and try again.</string>
     <string name="ipa_no_space">Not enough storage: %1$s needed, %2$s free.</string>
     <string name="ipa_phone_only">Apps are installed on the iPhone, iPad, or Apple TV: switch to one in Settings first.</string>
@@ -243,15 +243,15 @@
     <string name="location_access">Android location permission</string>
     <string name="settings_audio_effects">System audio effects</string>
     <string name="settings_background_audio">Play in the background</string>
-    <string name="settings_background_audio_detail">iOS keeps playing after you leave iDroid or lock the screen, with controls in the notification and on your headset.</string>
+    <string name="settings_background_audio_detail">iOS keeps playing after you leave Hydra 18 or lock the screen, with controls in the notification and on your headset.</string>
     <string name="media_play">Play</string>
     <string name="media_pause">Pause</string>
     <string name="media_next">Next</string>
     <string name="media_previous">Previous</string>
     <string name="settings_camera">iPhone camera</string>
     <string name="settings_camera_detail">Turn off to reduce memory and GPU use when you don’t need the camera.</string>
-    <string name="bluetooth_permission_off">To discover Bluetooth devices in iOS, allow Nearby devices in Android’s app permissions for iDroid, then turn Bluetooth back on in iOS.</string>
-    <string name="camera_permission_off">Allow camera access in iDroid’s Android app settings.</string>
+    <string name="bluetooth_permission_off">To discover Bluetooth devices in iOS, allow Nearby devices in Android’s app permissions for Hydra 18, then turn Bluetooth back on in iOS.</string>
+    <string name="camera_permission_off">Allow camera access in Hydra 18’s Android app settings.</string>
     <string name="camera_wide">Prefer ultra wide</string>
     <string name="settings_pip">Picture-in-picture</string>
     <string name="settings_pip_on">Show the %1$s in a small window when you go Home on Android</string>
@@ -277,7 +277,7 @@
     <string name="settings_delete_system_installing">An app is being installed. Try again when it is done.</string>
     <string name="settings_shutdown_all">Shut down all instances</string>
     <string name="settings_shutdown_all_confirm">Shut down all instances?</string>
-    <string name="settings_shutdown_all_confirm_detail">Every running iDroid system stops and the app closes. Installed apps and data stay.</string>
+    <string name="settings_shutdown_all_confirm_detail">Every running Hydra 18 system stops and the app closes. Installed apps and data stay.</string>
     <string name="settings_shutdown_all_action">Shut down</string>
     <string name="settings_mac_touch">macOS touch input</string>
     <string name="settings_mac_touchscreen">Native touchscreen</string>
@@ -287,7 +287,7 @@
     <string name="settings_mac_keyboard_button">Floating keyboard button</string>
     <string name="settings_mac_top_handle">Top shortcut pull-down handle</string>
     <string name="settings_mac_capture_keys">Send all keys to macOS</string>
-    <string name="settings_mac_capture_keys_on">While iDroid is in front, a physical keyboard belongs to macOS alone: Win/Command, Ctrl, Alt and their shortcuts (Command-Tab, Control-Space…) reach the Mac instead of Android.</string>
+    <string name="settings_mac_capture_keys_on">While Hydra 18 is in front, a physical keyboard belongs to macOS alone: Win/Command, Ctrl, Alt and their shortcuts (Command-Tab, Control-Space…) reach the Mac instead of Android.</string>
     <string name="settings_mac_capture_keys_needs_bridge">Needs the privileged bridge (Shizuku or Root) below. Until then Android keeps Win/Command, Alt-Tab, Ctrl-Space and other system shortcuts for itself.</string>
     <string name="mac_bar_handle_desc">Open Mac controls bar</string>
     <string name="settings_mac_resolution">Display resolution</string>
@@ -326,9 +326,9 @@
     <string name="about_site">Website</string>
     <string name="about_source">Source code</string>
     <string name="about_releases">All releases</string>
-    <string name="about_firmware">The iOS firmware is Apple\'s software, downloaded from Apple\'s servers and used under Apple\'s license; iDroid contains none of it. iDroid is not affiliated with Apple or Google.</string>
-    <string name="about_trademark">The name iDroid and its picture are the project\'s: the license of the code grants no rights to them (TRADEMARKS.md in the source).</string>
-    <string name="licenses_body">iDroid is free software: you can pass it on and change it under the GNU General Public License, version 3 or (at your option) any later version. It comes with no warranty.</string>
+    <string name="about_firmware">The iOS firmware is Apple\'s software, downloaded from Apple\'s servers and used under Apple\'s license; Hydra 18 contains none of it. Hydra 18 is not affiliated with Apple or Google.</string>
+    <string name="about_trademark">Hydra 18 is a fork of iDroid (github.com/tiann/iDroid), not made or endorsed by that project. The name iDroid and its picture are the project\'s: the license of the code grants no rights to them (TRADEMARKS.md in the source).</string>
+    <string name="licenses_body">Hydra 18 is free software: you can pass it on and change it under the GNU General Public License, version 3 or (at your option) any later version. It comes with no warranty.</string>
     <string name="licenses_gpl">GNU General Public License</string>
     <string name="licenses_notices">Notices of the parts</string>
     <string name="licenses_components">Parts from others</string>
@@ -336,7 +336,7 @@
     <string name="licenses_missing">This build has no %1$s.</string>
 
     <!-- New versions (UpdateCheck). -->
-    <string name="update_title">iDroid %1$s is available (this is %2$s)</string>
+    <string name="update_title">Hydra 18 %1$s is available (this is %2$s)</string>
     <string name="update_title_beta">Beta build %1$s is available (this is %2$s)</string>
     <string name="update_no_notes">This release has no notes.</string>
     <string name="update_download">Download</string>
@@ -386,7 +386,7 @@
     <string name="settings_tweaks_detail">Loads installed tweaks into SpringBoard, guest apps and the system daemons they name.</string>
     <string name="settings_tweaks_confirm">Enable tweak injection?</string>
     <string name="settings_tweaks_enable">Enable injection</string>
-    <string name="settings_tweaks_warning">Off by default. This setting takes effect on the next boot and only loads tweaks if a compatible injector and tweaks are installed. Tweaks run inside SpringBoard, guest apps and the system daemons they name. They can read or change guest data, cause crashes, or prevent the guest system from starting. Install only tweaks you trust and that support this iOS version.\n\nAfter repeated SpringBoard crashes, iDroid tries to start it without tweaks and shows a safe mode notice; this may not recover every failure. To recover, turn this switch off and restart the guest system, then remove the problem tweak in Irisin. Turning the switch off does not uninstall packages or undo their changes.</string>
+    <string name="settings_tweaks_warning">Off by default. This setting takes effect on the next boot and only loads tweaks if a compatible injector and tweaks are installed. Tweaks run inside SpringBoard, guest apps and the system daemons they name. They can read or change guest data, cause crashes, or prevent the guest system from starting. Install only tweaks you trust and that support this iOS version.\n\nAfter repeated SpringBoard crashes, Hydra 18 tries to start it without tweaks and shows a safe mode notice; this may not recover every failure. To recover, turn this switch off and restart the guest system, then remove the problem tweak in Irisin. Turning the switch off does not uninstall packages or undo their changes.</string>
     <string name="settings_bootstrap_section">Package environment</string>
     <string name="settings_bootstrap_status">Bootstrap</string>
     <string name="settings_bootstrap_layout_roothide">RootHide</string>
@@ -429,7 +429,7 @@
     <string name="settings_bootstrap_uninstalled">Bootstrap removed. The guest was not restarted.</string>
     <string name="settings_bootstrap_uninstall_failed">Unable to remove the bootstrap.\n\n%1$s</string>
     <string name="settings_bootstrap_legacy_title">Remove legacy /var/jb environment</string>
-    <string name="settings_bootstrap_legacy_detail">Found an older iDroid bootstrap under /var/jb. Delete it before installing a new bootstrap.</string>
+    <string name="settings_bootstrap_legacy_detail">Found an older Hydra 18 bootstrap under /var/jb. Delete it before installing a new bootstrap.</string>
     <string name="settings_bootstrap_legacy_confirm">Permanently delete the legacy /var/jb bootstrap and all packages installed in it?</string>
     <string name="settings_bootstrap_legacy_delete">Delete</string>
     <string name="settings_bootstrap_legacy_deleting">Deleting legacy /var/jb environment…</string>
