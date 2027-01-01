@@ -83,6 +83,11 @@ final class AppCover extends FrameLayout {
         status.setText(what);
     }
 
+    /** What the wait is at now, with the spinner still turning. */
+    void status(CharSequence what) {
+        if (progress.getVisibility() == VISIBLE) status.setText(what);
+    }
+
     /** Something went wrong: said, with no spinner. */
     void fail(CharSequence why) {
         progress.setVisibility(GONE);
@@ -92,7 +97,7 @@ final class AppCover extends FrameLayout {
     /** The app is in front: the cover fades away. */
     void reveal() {
         if (getVisibility() != VISIBLE) return;
-        animate().alpha(0f).setDuration(180).withEndAction(() -> setVisibility(GONE)).start();
+        animate().alpha(0f).setDuration(120).withEndAction(() -> setVisibility(GONE)).start();
     }
 
     boolean up() {

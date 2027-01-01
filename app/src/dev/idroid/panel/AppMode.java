@@ -225,6 +225,25 @@ final class AppMode {
         }
     }
 
+    // ---- How long the last app took to show (AppSession) ----
+
+    private static final String LAST_OPEN = "app_mode_last_open";
+
+    static void lastOpen(Context c, String timing) {
+        prefs(c).edit().putString(LAST_OPEN, timing).apply();
+    }
+
+    /** "2.4 s: wake 0.1, boot 0, launch 1.9, show 0.4", or null before the first. */
+    static String lastOpenText(Context c) {
+        String t = prefs(c).getString(LAST_OPEN, null);
+        if (t == null) return null;
+        String[] f = t.split("\\|");
+        if (f.length < 7) return null;
+        return c.getString(R.string.app_mode_last_open, f[0], f[1], f[2], f[3], f[4],
+                c.getString("true".equals(f[6]) ? R.string.app_mode_last_open_front
+                        : "true".equals(f[5]) ? R.string.app_mode_last_open_paused : R.string.app_mode_last_open_running));
+    }
+
     // ---- The cache of apps and icons ----
 
     private static File cacheDir(Context c) {

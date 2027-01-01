@@ -774,6 +774,7 @@ public class MainActivity extends Activity {
                 else appCover.fail(getString(R.string.app_mode_installing_leave));
                 return;
             }
+            appPhaseTicker.removeCallbacks(appPhaseTick);
             AppMode.wake(MainActivity.this);
             appCover.reveal();
         }
@@ -786,7 +787,30 @@ public class MainActivity extends Activity {
 
         @Override
         public void failed(String why) {
+            appPhaseTicker.removeCallbacks(appPhaseTick);
             appCover.fail(why);
+        }
+
+        @Override
+        public void phase(int what) {
+            appPhase = what;
+            appPhaseSince = android.os.SystemClock.uptimeMillis();
+            appPhaseTick.run();
+        }
+    };
+
+    /** The cover's words for the wait, and its seconds: where a slow opening spends them. */
+    private int appPhase;
+    private long appPhaseSince;
+    private final android.os.Handler appPhaseTicker = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable appPhaseTick = new Runnable() {
+        @Override
+        public void run() {
+            appPhaseTicker.removeCallbacks(this);
+            if (appCover == null || !appCover.up() || appPhase == 0) return;
+            long s = (android.os.SystemClock.uptimeMillis() - appPhaseSince) / 1000;
+            appCover.status(s > 0 ? getString(appPhase) + " · " + s + " s" : getString(appPhase));
+            appPhaseTicker.postDelayed(this, 500);
         }
     };
 

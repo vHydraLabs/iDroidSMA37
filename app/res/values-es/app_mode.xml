@@ -26,4 +26,12 @@
     <string name="app_mode_state_paused">iOS está en pausa: no usa batería hasta que abras una app.</string>
     <string name="app_mode_light_title">Modo liviano</string>
     <string name="app_mode_quit_early">%1$s se cerró al abrirse. Puede que todavía no funcione en este iPhone.</string>
+    <string name="app_mode_phase_wake">Despertando iOS…</string>
+    <string name="app_mode_phase_boot">iOS está arrancando…</string>
+    <string name="app_mode_phase_launch">Abriendo la app…</string>
+    <string name="app_mode_phase_show">Esperando que la app se muestre…</string>
+    <string name="app_mode_last_open">Última apertura: %1$s s (despertar %2$s, arranque de iOS %3$s, abrir %4$s, mostrar %5$s; %6$s)</string>
+    <string name="app_mode_last_open_front">seguía abierta</string>
+    <string name="app_mode_last_open_paused">iOS estaba en pausa</string>
+    <string name="app_mode_last_open_running">iOS estaba andando</string>
 </resources>

@@ -31,4 +31,12 @@
     <string name="app_mode_state_paused">iOS is paused: it uses no battery until you open an app.</string>
     <string name="app_mode_light_title">Light mode</string>
     <string name="app_mode_quit_early">%1$s closed as it opened. It may not work in this iPhone yet.</string>
+    <string name="app_mode_phase_wake">Waking iOS…</string>
+    <string name="app_mode_phase_boot">iOS is starting…</string>
+    <string name="app_mode_phase_launch">Opening the app…</string>
+    <string name="app_mode_phase_show">Waiting for the app to show…</string>
+    <string name="app_mode_last_open">Last opening: %1$s s (wake %2$s, iOS start %3$s, open %4$s, show %5$s; %6$s)</string>
+    <string name="app_mode_last_open_front">it was still open</string>
+    <string name="app_mode_last_open_paused">iOS was paused</string>
+    <string name="app_mode_last_open_running">iOS was running</string>
 </resources>

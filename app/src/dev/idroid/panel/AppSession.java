@@ -27,6 +27,8 @@ final class AppSession {
         void wentHome();
         /** The app could not be opened (why: for the person). */
         void failed(String why);
+        /** What the wait is at now (a string resource), shown on the cover with its seconds. */
+        default void phase(int what) { }
     }
 
     private static final String TAG = "iDroid";
@@ -79,8 +81,13 @@ final class AppSession {
 
     private void run(int mine, String bundleId) {
         try {
+            long t0 = SystemClock.uptimeMillis();
+            tell(mine, () -> host.phase(R.string.app_mode_phase_wake));
+            boolean wasPaused = GuestRest.frozen();
             GuestRest.use(GuestRest.GRACE_MS);  // iOS stopped while no app was shown: on again
-            long until = SystemClock.uptimeMillis() + BOOT_WAIT_MS;
+            long tWake = SystemClock.uptimeMillis();
+            long until = tWake + BOOT_WAIT_MS;
+            if (!AppMode.guestReady(app)) tell(mine, () -> host.phase(R.string.app_mode_phase_boot));
             while (!AppMode.guestReady(app)) {
                 if (SystemClock.uptimeMillis() > until) {
                     tell(mine, () -> host.failed(app.getString(R.string.app_mode_boot_slow)));
@@ -89,13 +96,17 @@ final class AppSession {
                 Thread.sleep(READY_POLL_MS);
                 if (!live(mine)) return;
             }
+            long tReady = SystemClock.uptimeMillis();
             AppMode.applyTrimIfPending(app);
             if (bundleId == null) {
                 tell(mine, () -> host.shown(null));
                 AppMode.refresh(app);
                 return;
             }
-            if (!bundleId.equals(AppMode.foreground(app))) {
+            long tLaunch = tReady, tFront = tReady;
+            boolean inFront = bundleId.equals(AppMode.foreground(app));
+            if (!inFront) {
+                tell(mine, () -> host.phase(R.string.app_mode_phase_launch));
                 IOException last = null;
                 for (int i = 0; i < LAUNCH_TRIES && live(mine); i++) {
                     try {
@@ -115,13 +126,22 @@ final class AppSession {
                             why == null ? "" : why)));
                     return;
                 }
-                long shownBy = SystemClock.uptimeMillis() + SHOW_WAIT_MS;
+                tLaunch = SystemClock.uptimeMillis();
+                tell(mine, () -> host.phase(R.string.app_mode_phase_show));
+                long shownBy = tLaunch + SHOW_WAIT_MS;
                 while (live(mine) && SystemClock.uptimeMillis() < shownBy
                         && !bundleId.equals(AppMode.foreground(app))) Thread.sleep(SHOW_POLL_MS);
                 if (!live(mine)) return;
+                tFront = SystemClock.uptimeMillis();
                 Thread.sleep(SETTLE_MS);
             }
             tell(mine, () -> host.shown(bundleId));
+            // Where the time went, for the list's state line and the log: each step's seconds.
+            String timing = String.format(java.util.Locale.ROOT, "%.1f|%.1f|%.1f|%.1f|%.1f|%s|%s",
+                    (SystemClock.uptimeMillis() - t0) / 1000.0, (tWake - t0) / 1000.0, (tReady - tWake) / 1000.0,
+                    (tLaunch - tReady) / 1000.0, (tFront - tLaunch) / 1000.0, wasPaused, inFront);
+            Log.i(TAG, "app mode: " + bundleId + " shown: total|wake|boot|launch|front|paused|in front = " + timing);
+            AppMode.lastOpen(app, timing);
             long shownAt = SystemClock.uptimeMillis();
             // From here on, the Home Screen in front means the app is gone.
             while (live(mine)) {
