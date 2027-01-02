@@ -64,8 +64,7 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
   The first three take effect at the next boot of iOS.
 - The profile is applied again once at each boot of iOS (idempotent), off the opening's path.
   fwprep turns `launchdReenabledLabels` on again at each boot, so a profile label among them
-  does not stay off. The result goes to `files/app-mode.log`, which the logs take along, and to
-  the settings' footer.
+  does not stay off. The result is a `profile` line of the measurements (see Validation).
 - Turning the mode on applies the daemon's `trimmed` service profile (`GuestServiceProfile.swift`:
   Siri, Find My, Wallet, iCloud sync, telemetry and more; about −29% memory and −26% idle CPU as
   measured there). It takes effect at the next boot of iOS; turning the mode off applies `none`,
@@ -78,3 +77,28 @@ Home Screen in sight, and each app installed in it opens alone from Android's la
   not only the Home Screen: nothing is on the screen without it. It runs, unseen.
 - iOS has to be running for an app to open, so the first app after a boot waits for the boot.
 - Launcher entries are shortcuts of Hydra 18, not apps of their own in the app drawer.
+
+## Validation
+
+A change to apps-only mode is measured on a phone before it stays:
+
+- `AppModeMetrics` writes one JSON object per line to `files/app-mode-metrics.jsonl` (kept with
+  `.1`, 256 KiB each). The logs take it along. Nothing of it shows on the screen.
+- `scripts/app-mode-metrics.py BASELINE.zip CANDIDATE.zip` summarizes both. It exits with 1
+  when the candidate meets a rollback condition.
+
+| Metric | From | Rollback when |
+| --- | --- | --- |
+| M1 iOS's footprint: Pss + SwapPss of its processes, at the first rest of each boot | `rest.fp` | over 5% above the baseline |
+| M2 iOS's processes at that rest | `rest.fp.procs` | (reported) |
+| M3 warm opening: visit start to the app reported in front, P50/P90 | `open` with `cold` false | P90 over 5% above the baseline |
+| M4 share of openings that started the app from nothing | `open.cold` (its process changed in the boot) | (reported) |
+| M5 processor time while hidden: in the grace period, and while stopped | `rest.grace_cpu_ms`, `top_cpu`; `wake.stopped_cpu_ms` | a process over 5 s of processor time in one grace period of 10 s |
+| M6 crash reports | `rest.fp.crashes` | more than the baseline |
+
+- A footprint walks every process's mappings, so it is taken only when iOS stops: at the first
+  rest of a boot and then at most every 10 minutes. It is never taken on an opening's path.
+- `wake.ms` is what continuing iOS costs an opening, its `/proc` scan included.
+- `stopped_cpu_ms` also counts the moments between the measurement and the SIGSTOP, and between
+  the SIGCONT and the measurement, so about 0 means iOS stayed stopped.
+

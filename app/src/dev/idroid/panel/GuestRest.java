@@ -15,6 +15,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -84,7 +85,18 @@ final class GuestRest {
         init(c);
         if (holds > 0) holds--;
         awake(GRACE_MS);
+        // For the rest's measurement: what iOS's processes used from here until it stops.
+        if (holds == 0) handler.post(() -> {
+            Map<Integer, Long> cpu = AppModeMetrics.cpu(guest(android.os.Process.myPid(), android.os.Process.myUid()));
+            synchronized (GuestRest.class) {
+                if (holds == 0 && !frozen) leaveCpu = cpu;
+            }
+        });
     }
+
+    /** iOS's processor time when the last visit ended, and when it stopped: AppModeMetrics. */
+    private static Map<Integer, Long> leaveCpu, restCpu;
+    private static long restAt;
 
     /** iOS is asked for something: it runs, and for `ms` after. */
     static synchronized void use(long ms) {
@@ -151,6 +163,9 @@ final class GuestRest {
     private static void freezeLocked() {
         long began = SystemClock.uptimeMillis();
         int self = android.os.Process.myPid(), uid = android.os.Process.myUid();
+        Set<Integer> before = guest(self, uid);
+        Map<Integer, Long> atRest = AppModeMetrics.cpu(before);
+        began = SystemClock.uptimeMillis();
         for (int pass = 0; pass < PASSES; pass++) {
             int sent = 0;
             for (int pid : guest(self, uid)) {
@@ -166,12 +181,21 @@ final class GuestRest {
         }
         frozen = true;
         unknown = false;
-        Log.i(TAG, "app mode: iOS stopped, " + stopped.size() + " processes, "
-                + (SystemClock.uptimeMillis() - began) + " ms");
+        long stopMs = SystemClock.uptimeMillis() - began;
+        Log.i(TAG, "app mode: iOS stopped, " + stopped.size() + " processes, " + stopMs + " ms");
+        restCpu = atRest;
+        restAt = SystemClock.uptimeMillis();
+        Map<Integer, Long> atLeave = leaveCpu;
+        leaveCpu = null;
+        Set<Integer> pids = new HashSet<>(stopped);
+        int count = stopped.size();
+        handler.post(() -> AppModeMetrics.rest(app, atLeave, atRest, count, stopMs, pids));
     }
 
     private static void thawLocked() {
         if (!frozen && !unknown) return;
+        long began = SystemClock.uptimeMillis();
+        boolean wasFrozen = frozen;
         int self = android.os.Process.myPid(), uid = android.os.Process.myUid();
         int sent = 0;
         // Those this process stopped; and, the first time, any of iOS's left stopped before it.
@@ -182,7 +206,15 @@ final class GuestRest {
                 sent++;
             } catch (ErrnoException ignored) { }
         }
-        if (frozen || sent > 0) Log.i(TAG, "app mode: iOS continued, " + sent + " processes");
+        long ms = SystemClock.uptimeMillis() - began;
+        if (frozen || sent > 0) Log.i(TAG, "app mode: iOS continued, " + sent + " processes, " + ms + " ms");
+        if (wasFrozen && app != null) {
+            Map<Integer, Long> atRest = restCpu;
+            long stoppedMs = SystemClock.uptimeMillis() - restAt;
+            Set<Integer> pids = new HashSet<>(stopped);
+            restCpu = null;
+            handler.post(() -> AppModeMetrics.wake(app, ms, stoppedMs, atRest, AppModeMetrics.cpu(pids)));
+        }
         stopped.clear();
         frozen = false;
         unknown = false;

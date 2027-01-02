@@ -147,6 +147,17 @@ final class AppMode {
         }
     }
 
+    /** The guest pid of the app in front if it is `bundleId`, else 0. */
+    static int foregroundPid(Context c, String bundleId) {
+        try {
+            Map<String, Object> r = call(c, "apps.foreground", params(), 3000);
+            return bundleId.equals(r.get("bundle_id")) && r.get("pid") instanceof Number
+                    ? ((Number) r.get("pid")).intValue() : 0;
+        } catch (IOException e) {
+            return 0;
+        }
+    }
+
     /** Brings the app to the front of iOS, starting it if it is not running. */
     static void launch(Context c, String bundleId) throws IOException {
         call(c, "apps.launch", params("bundle_id", bundleId), 20_000);
@@ -206,27 +217,27 @@ final class AppMode {
             Map<String, Object> params = params("profile", on ? "trimmed" : "none", "force", true);
             if (strong) params.put("disable", java.util.Arrays.asList(STRONG));
             Map<String, Object> r = call(c, "services.profile.apply", params, 60_000);
-            int owned = r.get("owned") instanceof Number ? ((Number) r.get("owned")).intValue() : 0;
-            int failed = r.get("failed") instanceof List ? ((List<?>) r.get("failed")).size() : 0;
-            boolean reboot = Boolean.TRUE.equals(r.get("reboot_required"));
-            trimLog(c, "applied " + (on ? "trimmed" : "none") + (strong ? " + strong" : "") + ": owned " + owned
-                    + ", disabled now " + r.get("disabled") + ", enabled now " + r.get("enabled")
-                    + ", failed " + r.get("failed") + ", skipped " + r.get("skipped") + ", reboot " + reboot);
-            p.edit().putString(TRIM_STATUS, on ? c.getString(reboot ? R.string.app_mode_trim_reboot
-                            : failed > 0 ? R.string.app_mode_trim_failed_some : R.string.app_mode_trim_done, owned, failed)
-                            : null)
-                    .putLong(TRIM_BOOT, boot).apply();
+            org.json.JSONObject m = new org.json.JSONObject();
+            try {
+                m.put("profile", on ? "trimmed" : "none").put("strong", strong);
+                for (String k : new String[]{"owned", "disabled", "enabled", "failed", "skipped", "reboot_required"})
+                    m.put(k, org.json.JSONObject.wrap(r.get(k)));
+            } catch (org.json.JSONException ignored) { }
+            AppModeMetrics.profile(c, m);
+            p.edit().putLong(TRIM_BOOT, boot).apply();
             reduceMotion(c, light(c));
             p.edit().putBoolean(TRIM_PENDING, false).apply();
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "app mode: cannot apply the service profile", e);
-            trimLog(c, "cannot apply the service profile: " + e);
-            if (on) p.edit().putString(TRIM_STATUS, c.getString(R.string.app_mode_trim_error, String.valueOf(e.getMessage()))).apply();
+            org.json.JSONObject m = new org.json.JSONObject();
+            try {
+                m.put("error", String.valueOf(e));
+            } catch (org.json.JSONException ignored) { }
+            AppModeMetrics.profile(c, m);
         }
     }
 
     private static final String TRIM_BOOT = "app_mode_trim_boot";
-    private static final String TRIM_STATUS = "app_mode_trim_status";
 
     /**
      * With light mode, launchd jobs beyond the trimmed profile's list: daemons that ran on a 6 GB
@@ -241,28 +252,6 @@ final class AppMode {
             "com.apple.mobilerepaird", "com.apple.metrickitd", "com.apple.spaceattributiond",
             "com.apple.GSSCred", "com.apple.manageddeviced",
     };
-
-    /** What the last apply of the profile did, for the settings, or null. */
-    static String trimStatus(Context c) {
-        return on(c) ? prefs(c).getString(TRIM_STATUS, null) : null;
-    }
-
-    /** files/app-mode.log, which the logs take along: what the profile did, and when. */
-    static synchronized void trimLog(Context c, String line) {
-        File f = new File(Kernel.home(c), "app-mode.log");
-        try {
-            if (f.length() > 64 * 1024) {
-                File old = new File(f.getPath() + ".1");
-                old.delete();
-                f.renameTo(old);
-            }
-            try (OutputStream o = new java.io.FileOutputStream(f, true)) {
-                o.write((new java.util.Date() + " " + line + "\n").getBytes(StandardCharsets.UTF_8));
-            }
-        } catch (IOException e) {
-            Log.w(TAG, "app mode: cannot write app-mode.log", e);
-        }
-    }
 
     /**
      * Reduce Motion, which makes an app's opening a short fade instead of a zoom out of the Home
@@ -361,25 +350,6 @@ final class AppMode {
         }
         Log.i(TAG, "app mode: loaded " + ids + " ahead in "
                 + (android.os.SystemClock.uptimeMillis() - began) + " ms");
-    }
-
-    // ---- How long the last app took to show (AppSession) ----
-
-    private static final String LAST_OPEN = "app_mode_last_open";
-
-    static void lastOpen(Context c, String timing) {
-        prefs(c).edit().putString(LAST_OPEN, timing).apply();
-    }
-
-    /** "2.4 s: wake 0.1, boot 0, launch 1.9, show 0.4", or null before the first. */
-    static String lastOpenText(Context c) {
-        String t = prefs(c).getString(LAST_OPEN, null);
-        if (t == null) return null;
-        String[] f = t.split("\\|");
-        if (f.length < 7) return null;
-        return c.getString(R.string.app_mode_last_open, f[0], f[1], f[2], f[3], f[4],
-                c.getString("true".equals(f[6]) ? R.string.app_mode_last_open_front
-                        : "true".equals(f[5]) ? R.string.app_mode_last_open_paused : R.string.app_mode_last_open_running));
     }
 
     // ---- The cache of apps and icons ----

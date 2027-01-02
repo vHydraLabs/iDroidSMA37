@@ -129,10 +129,8 @@ public class IosAppsActivity extends Activity {
         // A stopped iOS (GuestRest) is not woken for the list: the cache is what it had.
         boolean paused = GuestRest.frozen();
         boolean up = AppMode.guestReady(this) && !paused;
-        CharSequence now = getString(paused ? R.string.app_mode_state_paused
+        state.setText(paused ? R.string.app_mode_state_paused
                 : up ? R.string.app_mode_state_running : R.string.app_mode_state_off);
-        String last = AppMode.lastOpenText(this);
-        state.setText(last == null ? now : now + "\n" + last);
         if (up && !refreshing) {
             refreshing = true;
             android.content.Context app = getApplicationContext();

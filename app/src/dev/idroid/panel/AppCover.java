@@ -83,11 +83,6 @@ final class AppCover extends FrameLayout {
         status.setText(what);
     }
 
-    /** What the wait is at now, with the spinner still turning. */
-    void status(CharSequence what) {
-        if (progress.getVisibility() == VISIBLE) status.setText(what);
-    }
-
     /** Something went wrong: said, with no spinner. */
     void fail(CharSequence why) {
         progress.setVisibility(GONE);
